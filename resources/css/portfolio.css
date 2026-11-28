@@ -1,0 +1,1097 @@
+/* วิเคราะห์พอร์ตทรัพย์ (/portfolio) - ผู้บริหารโครงการ
+   โครงหน้า ส่วนประกอบ และภาพเคลื่อนไหวมาจาก happyest /host/portfolio (public/assets/css/owner-portfolio.css)
+   หน้าตาเป็นของระบบผู้บริหารโครงการ (user, 2026-11-28: "ต้องใช้ css ของผู้บริหารโครงการ ตอนนี้เหมือนคนละระบบ"):
+   - ฟอนต์ของระบบ (--font-sans) · สีแบรนด์/เทาจากธีม Tailwind ใน app.css (--color-brand-*, --color-gray-*) ผ่านตัวแปร --opf-* ด้านล่าง
+   - หัวหน้า = การ์ดเขียวเข้มแบบหน้าหลัก/บันทึกมิเตอร์ (คลาส Tailwind + hero-* ของ app.css อยู่ใน view) หน้าปัดและเส้นขอบฟ้าอยู่ในการ์ดนั้น
+   - การ์ด bg-white rounded-2xl border-gray-100 shadow-sm · ไอคอนกล่องไล่สี · ตัวเลขหลักแบบการ์ดสถิติหน้าหลัก · ตัวกรอง = แคปซูลเทา
+   - ขนาดตามความกว้างพื้นที่เนื้อหา (@container บน .opf-cq) ไม่ใช่ความกว้างจอ: แอปนี้มีแถบเมนูซ้าย 256px ตั้งแต่ 1024px
+   - โหมดนำเสนอซ่อนแถบเมนู/หัว/ท้ายของ layouts/app ([data-layout])
+   กฎในไฟล์นี้ไม่อยู่ใน layer จึงชนะคลาส Tailwind เสมอ - อย่าตั้งค่าให้ element ทั่วไป (h2, p) ที่หัวหน้าใช้คลาส Tailwind
+   แนวคิด "เส้นขอบฟ้าของพอร์ต": ทรัพย์ 1 หลัง = ตึก 1 หลัง (กว้าง/สูงตาม ตร.ม.) ไฟติด = มีผู้เช่า ธง = ว่าง
+   วงอัตราการเช่า = หน้าปัด 60 ขีด · กราฟรายเดือน = อิฐ 1 ก้อน 1 หลัง
+   สีสถานะในป้ายและแถบทำเล = สีจาก hr_property_statuses (ส่งมาใน style) · ภาพเคลื่อนไหวหลักเล่นครั้งเดียวเมื่อเลื่อนมาเห็น */
+
+/* ฟอนต์ 'IBM Plex Sans Thai' + 'IBM Plex Sans Thai Num' (ตัวเลขบนลูกล้อหน้าปัดมิเตอร์) ประกาศที่ font.css ไฟล์เดียว */
+:root { --opf-font: var(--font-sans, ui-sans-serif, system-ui, sans-serif); }
+.opf-page {
+    /* สีของระบบ (ธีม Tailwind ใน app.css) - ชื่อตัวแปรเดิมของหน้าต้นทาง ค่าเป็นสีแบรนด์/เทาของระบบ */
+    --opf-g950: var(--color-brand-950, #112009);
+    --opf-g900: var(--color-brand-900, #1c3514);
+    --opf-g800: var(--color-brand-800, #2a4f1f);
+    --opf-g700: var(--color-brand-700, #38692a);
+    --opf-g600: var(--color-brand-600, #468432);
+    --opf-g500: var(--color-brand-500, #52a038);
+    --opf-g300: var(--color-brand-300, #9ad872);
+    --opf-g200: var(--color-brand-200, #c3ea8e);
+    --opf-g100: var(--color-brand-100, #dff5bc);
+    --opf-g50: var(--color-brand-50, #f2fbea);
+    --opf-gray50: var(--color-gray-50, #f9fafb);
+    --opf-gray100: var(--color-gray-100, #f3f4f6);
+    --opf-gray200: var(--color-gray-200, #e5e7eb);
+    --opf-gray300: var(--color-gray-300, #d1d5db);
+    --opf-gray900: var(--color-gray-900, #111827);
+    --opf-gold: #FFB020;
+    --opf-gold-d: #E89A0C;
+    --opf-ink: var(--color-gray-800, #1f2937);
+    /* ตัวหนังสือรองเข้มขึ้น 1 เฉด (เดิม faint = gray-400 คมชัด 2.6:1 ต่ำกว่าเกณฑ์ 4.5:1) ลำดับ muted > faint เหมือนเดิม */
+    --opf-muted: var(--color-gray-600, #4b5563);
+    --opf-faint: var(--color-gray-500, #6b7280);
+    --opf-line: var(--color-gray-200, #e5e7eb);
+    --opf-bg: var(--color-gray-50, #f9fafb);
+    --opf-soon: #F59E0B;
+    --opf-soon-ink: #B45309;
+    --opf-soon-bg: #FFF4DB;
+    --opf-ready: #15803D;
+    --opf-ready-bg: #E6F6EC;
+    --opf-teal: #0F766E;
+    --opf-teal-bg: #DDF4F0;
+    --opf-other: #A8B3AD;
+    /* ช่วงวันในเดือน = อำพันอ่อน→เข้ม สีเดียวกับ "จะว่าง" ทั้งหน้า · เขียว = ว่างแล้วเท่านั้น */
+    --opf-r0: #FCD34D;
+    --opf-r1: #F59E0B;
+    --opf-r2: #C2690A;
+    /* ไม่ว่าง/จอง ในกราฟ/แถบสถานะการ์ด = เทาเข้มนิ่งๆ (สิ่งที่ดีของพอร์ต ไม่ใช่สัญญาณเตือน) · ป้ายสถานะยังเป็นสีระบบ */
+    --opf-leased: #44545E;
+    --opf-leased-bg: #EEF1F3;
+    --opf-shadow: var(--shadow-sm, 0 1px 3px 0 #0000001a, 0 1px 2px -1px #0000001a);
+    --opf-shadow-hover: var(--shadow-lg, 0 10px 15px -3px #0000001a, 0 4px 6px -4px #0000001a);
+    --opf-ease: cubic-bezier(.2, .8, .2, 1);
+    font-family: var(--opf-font);
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: break-word;
+    color: var(--opf-ink);
+}
+/* ขนาดทั้งหน้าคิดจากความกว้างพื้นที่เนื้อหา (container) ไม่ใช่ความกว้างจอ - แถบเมนูซ้าย 256px ทำให้ 1280px เหลือพื้นที่ 1024px
+   (position: fixed ของแถบนำเสนอ .opf-deck อยู่นอกกล่องนี้) */
+.opf-cq { container-type: inline-size; }
+/* หัวข้อแบบ h1-h6 ของ happyest property.css (น้ำหนัก 600, line-height 1.3) - :where ไม่เพิ่มความเจาะจง คลาสของหน้ายังชนะเสมอ */
+:where(.opf-main) :where(h1, h2, h3) { font-weight: 600; line-height: 1.3; }
+.opf-page h1, .opf-page h2, .opf-page h3, .opf-page button, .opf-page summary { font-family: var(--opf-font); }
+.opf-page .bi { font-family: bootstrap-icons; line-height: 1; }
+.opf-page .bi::before { vertical-align: 0; }
+.opf-num { font-family: var(--opf-font); font-variant-numeric: tabular-nums; }
+.opf-wrap { width: 100%; }
+
+/* ── ภาพเคลื่อนไหว ──
+   .opf-rise  = เล่นตอนโหลด (ฮีโร่) ด้วย CSS ล้วน
+   [data-opf-reveal] = ซ่อนไว้จนเลื่อนมาเห็น แล้วค่อยลอยขึ้นครั้งเดียว (JS ใส่ .is-in · ไม่มี JS = ไม่ซ่อน) */
+@keyframes opfRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes opfFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes opfDrift { from { transform: translateX(0); } to { transform: translateX(calc(100vw + 520px)); } }
+@keyframes opfWave { 0%, 100% { transform: scaleX(1) skewY(0); } 50% { transform: scaleX(.72) skewY(7deg); } }
+@keyframes opfTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+@keyframes opfFlash { 0% { box-shadow: 0 0 0 0 rgba(255, 176, 32, 0); } 15%, 70% { box-shadow: 0 0 0 5px rgba(255, 176, 32, .85); } 100% { box-shadow: 0 0 0 0 rgba(255, 176, 32, 0); } }
+@keyframes opfShine { from { transform: translateX(-140%) skewX(-18deg); } to { transform: translateX(260%) skewX(-18deg); } }
+.opf-rise { animation: opfRise .6s var(--opf-ease) both; animation-delay: var(--d, 0ms); }
+[data-opf-reveal] {
+    transition: opacity .55s ease var(--d, 0ms), transform .55s var(--opf-ease) var(--d, 0ms), box-shadow .2s ease, border-color .2s ease;
+}
+.opf-js [data-opf-reveal]:not(.is-in) { opacity: 0; transform: translateY(14px); }
+
+/* ── ไอคอนในช่องสี่เหลี่ยมมน (ใช้ทุกที่: หัวการ์ด, ตัวเลขหลัก, ความมั่นใจ) ──
+   ไอคอนอยู่กลางช่องด้วย flex + line-height 1 + ขนาดเป็น px เลขคู่ */
+.opf-ico {
+    flex: none; width: 36px; height: 36px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(to bottom right, var(--opf-g500), var(--opf-g700)); color: #fff;
+    box-shadow: var(--opf-shadow);
+}
+.opf-ico .bi { font-size: 18px; }
+.opf-ico--sm { width: 30px; height: 30px; border-radius: 9px; }
+.opf-ico--sm .bi { font-size: 16px; }
+.opf-ico--lg { width: 60px; height: 60px; border-radius: 18px; margin: 0 auto 14px; }
+.opf-ico--lg .bi { font-size: 28px; }
+/* ตึกในไอคอน buildings วาดเอียงซ้ายราว .6px จากกึ่งกลางกล่อง (วัดด้วย --centre) */
+.opf-ico .bi-buildings { position: relative; left: .6px; }
+/* list-ul วาดสูงกว่ากึ่งกลางกล่องราว .75px (วัดที่ 375px) */
+.opf-ico .bi-list-ul { position: relative; top: .5px; }
+.opf-ico--win { background: #CFF1DB; color: var(--opf-ready); box-shadow: none; }
+.opf-ico--gold { background: linear-gradient(180deg, #FFC24D, #E08A00); color: #fff; box-shadow: 0 4px 10px -4px rgba(224, 138, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .35); }
+
+/* ── Hero: การ์ดเขียวอ่อนของระบบ (.ag-hero ใน layout.css - พื้น ขอบมน หยดสี เงาแสง = คลาส Tailwind/hero-* ใน view)
+   ตัวหนังสือเขียวเข้มบนพื้นอ่อน (user 2026-11-28: เขียวแก่ไม่สบายตา) · เส้นขอบฟ้าเป็นเมืองตอนกลางวัน: ตึกเขียวหม่น หน้าต่างไฟเหลือง ── */
+.opf-hero { scroll-margin-top: 24px; }
+.opf-hero-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* ปุ่มบนหัวหน้า: หลัก = เขียวเต็ม (แบบ "เริ่มจดมิเตอร์" หน้าบันทึกมิเตอร์) · รอง = แผ่นขาวใส */
+.opf-hero-link {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 40px; padding: 0 16px; border-radius: 12px;
+    background: rgba(255, 255, 255, .72); border: 1px solid #d3e6c7;
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    color: var(--opf-g800); font: inherit; font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+@media (hover: hover) { .opf-hero-link:hover { background: #fff; color: var(--opf-g800); } }
+.opf-hero-link.is-primary { background: var(--opf-g600); border-color: var(--opf-g600); color: #fff; box-shadow: var(--opf-shadow); }
+@media (hover: hover) { .opf-hero-link.is-primary:hover { background: var(--opf-g700); color: #fff; } }
+.opf-hero-link:focus-visible { outline: 2px solid var(--opf-g600); outline-offset: 2px; }
+.opf-hero-link svg { flex: none; width: 16px; height: 16px; }
+/* มือถือ: ปุ่มสองปุ่มอยู่แถวเดียวกัน */
+@container (max-width: 419.98px) { .opf-hero-link { min-height: 38px; padding: 0 12px; gap: 6px; font-size: 13px; } }
+.opf-hl { color: var(--opf-g600); white-space: nowrap; }
+/* "มีสัญญาเช่ารองรับ" ไม่หักหลัง "มี" (จอแคบมาก + ตัวอักษรใหญ่ยังหักได้ ไม่ล้นจอ) */
+@container (min-width: 328px) { .opf-keep { white-space: nowrap; } }
+.opf-sub { font-size: 12px; line-height: 1.6; color: #627557; margin: 6px 0 0; max-width: 760px; }
+/* จุดเขียวนิ่ง (ไม่กะพริบ) = ข้อมูลจากระบบจริง */
+.opf-live { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--opf-g500); box-shadow: 0 0 0 3px rgba(82, 160, 56, .2); vertical-align: 1px; }
+
+/* แผงในการ์ด: หน้าปัด + ตัวเลขพื้นที่ + สถานะ + เส้นขอบฟ้า (แทนแถบสถิติของการ์ดหัวหน้าในหน้าอื่น - เส้นแบ่งบางด้านบน) */
+.opf-hero-panel {
+    position: relative; z-index: 2;
+    display: grid; grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "ring main" "chips chips" "sky sky";
+    align-items: center; gap: 14px 16px;
+    margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(70, 132, 50, .2);
+}
+/* ขนาดวงเป็น em (ฐาน 16px) เพื่อให้โตตามตัวอักษรที่ผู้ใช้ขยาย ตัวเลขกลางวงจะไม่ล้นวง */
+.opf-ring { grid-area: ring; position: relative; font-size: 16px; width: 7em; height: 7em; }
+.opf-ring svg { width: 100%; height: 100%; overflow: visible; }
+.opf-tick { stroke: rgba(70, 132, 50, .18); stroke-width: 2.4; stroke-linecap: round; }
+.opf-tick.is-major { stroke: rgba(70, 132, 50, .32); stroke-width: 3; }
+.opf-tick.is-on { stroke: var(--opf-g500); transition: stroke .3s ease calc(var(--k) * 24ms + .35s); }
+.opf-tick.is-on.is-major { stroke: var(--opf-g600); }
+.opf-tick.is-end { stroke: var(--opf-g800); }
+.opf-js .opf-ring:not(.is-in) .opf-tick.is-on { stroke: rgba(70, 132, 50, .18); }
+.opf-ring-text {
+    position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+}
+.opf-ring-text b { font-size: 26px; font-weight: 900; line-height: 1.1; color: var(--opf-g900); letter-spacing: -.02em; }
+.opf-ring-text b small { font-size: 14px; font-weight: 700; margin-left: 1px; }
+.opf-ring-text span { font-size: 12px; line-height: 1.3; color: #627557; margin-top: 2px; }
+.opf-hero-main { grid-area: main; min-width: 0; }
+.opf-hero-cap { font-size: 12px; font-weight: 500; line-height: 1.5; color: #627557; margin: 0 0 2px; }
+.opf-hero-big { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; margin: 0 0 8px; font-size: 13px; color: #3d4f36; }
+.opf-hero-big b { font-size: 32px; font-weight: 900; line-height: 1.2; color: var(--opf-g900); letter-spacing: -.02em; }
+.opf-hero-big .opf-num { color: var(--opf-g900); font-weight: 800; }
+.opf-hero-note { font-size: 13px; color: #3d4f36; margin: 0 0 8px; }
+.opf-hero-total { display: flex; align-items: flex-start; gap: 6px; font-size: 12px; line-height: 1.6; color: #3d4f36; margin: 0; }
+.opf-hero-total .bi { font-size: 14px; flex: none; margin-top: 1px; }
+.opf-hero-total b { color: var(--opf-g900); }
+
+/* สถานะ: แคปซูลกระจก จุดสีระบบ + ชื่อ + จำนวน (รอบ 8: เดิมป้ายสีทึบ แดง "ไม่ว่าง" ตัวใหญ่เด่นเกินไป) */
+.opf-status-list { grid-area: chips; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; }
+.opf-status-list li {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 34px;
+    padding: 0 12px 0 10px; border-radius: 12px; font-size: 12px; font-weight: 600; line-height: 20px; color: #3d4f36;
+    background: rgba(255, 255, 255, .72); border: 1px solid #d3e6c7;
+}
+.opf-sdot { flex: none; width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 0 2px #fff; }
+.opf-status-list li b { font-size: 15px; font-weight: 800; color: var(--opf-g900); }
+
+/* ป้ายสถานะ = แบบ .pd-badge ของหน้าประกาศ (สีทึบจากระบบ ตัวอักษรขาว เงามัน) */
+.opf-pill {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    padding: 3px 9px 3px 7px; border-radius: 8px;
+    font-size: 12px; font-weight: 600; line-height: 1.35; color: #fff; white-space: nowrap;
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, .25) 0%, rgba(255, 255, 255, 0) 55%);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .16), inset 0 1px 0 rgba(255, 255, 255, .3);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, .22);
+}
+.opf-pill .bi { font-size: 12px; }
+
+/* ── เส้นขอบฟ้าของพอร์ต ── */
+.opf-sky-wrap { grid-area: sky; min-width: 0; width: 100%; justify-self: stretch; display: flex; flex-direction: column; }
+.opf-sky {
+    --opf-code-extra: 0px;
+    position: relative; order: 1; box-sizing: border-box;
+    display: flex; align-items: flex-end; justify-content: flex-start; gap: 3px;
+    /* ช่องว่างด้านบน 62px = ป้ายรหัสแนวนอนแบบสลับระดับและธงทอง; JS เพิ่มเฉพาะเมื่อรหัสยาวต้องใช้ระดับเพิ่ม */
+    height: calc(168px + var(--opf-code-extra)); padding: calc(62px + var(--opf-code-extra)) 4px 0;
+    border-bottom: 2px solid rgba(70, 132, 50, .35); border-radius: 14px 14px 0 0;
+    background: linear-gradient(180deg, rgba(154, 216, 114, 0) 25%, rgba(154, 216, 114, .28) 100%);
+}
+.opf-bldg {
+    position: relative; display: block; flex: var(--g, 4) 1 0px; min-width: 11px; max-width: 92px;
+    height: var(--h, 60%); color: inherit; text-decoration: none;
+    padding: 0; border: 0; background: none; font: inherit; cursor: pointer;
+}
+/* ตึกโตขึ้นจากพื้น: ยืดเฉพาะตัวตึก (.opf-bldg-b) ไม่ยืดทั้งปุ่ม ป้ายรหัสกับธงจึงไม่บิดตามตัวอักษรตอนตึกโต */
+.opf-js .opf-sky:not(.is-in) .opf-bldg-b { transform: scaleY(0); }
+.opf-bldg:first-child { margin-left: auto; }
+.opf-bldg:last-child { margin-right: auto; }
+.opf-bldg:focus-visible { outline: 2px solid var(--opf-g800); outline-offset: 2px; }
+/* ทรัพย์เยอะจนตึกไม่พอที่ (ตึกละ 11px ขึ้นไป เพื่อให้มีรหัสบนยอดทุกหลัง) = เลื่อนซ้าย-ขวาในกรอบเส้นขอบฟ้า JS ใส่ .is-scroll */
+.opf-sky.is-scroll { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.opf-sky.is-scroll::-webkit-scrollbar { display: none; }
+/* พอร์ตใหญ่มีปุ่มเลื่อนจริง + ช่วงที่กำลังเห็น ไม่ปล่อยให้ผู้ใช้เดาจากข้อความหรือ scrollbar ที่ซ่อนอยู่ */
+.opf-sky-controls {
+    order: 2; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px;
+    width: min(100%, 560px); margin: 10px auto 0;
+}
+.opf-sky-controls[hidden] { display: none; }
+.opf-sky-step {
+    min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 0; border: 1px solid #d3e6c7; border-radius: 12px;
+    background: #fff; color: var(--opf-g800); font: inherit; font-size: 12px; font-weight: 700; line-height: 1;
+    box-shadow: 0 3px 10px -6px rgba(28, 53, 20, .4); cursor: pointer;
+    transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.opf-sky-step > span { display: none; }
+.opf-sky-step .bi { font-size: 17px; line-height: 1; }
+@media (hover: hover) { .opf-sky-step:hover:not(:disabled) { background: var(--opf-g50); border-color: var(--opf-g200); box-shadow: 0 6px 14px -8px rgba(28, 53, 20, .5); } }
+.opf-sky-step:focus-visible { outline: 3px solid #FFD27A; outline-offset: 2px; }
+.opf-sky-step:disabled { background: rgba(255, 255, 255, .5); border-color: #e3eedc; color: #9ca3af; box-shadow: none; cursor: default; }
+.opf-sky-state { min-width: 0; display: grid; justify-items: center; gap: 3px; text-align: center; color: var(--opf-g900); }
+.opf-sky-state strong { max-width: 100%; font-size: 12px; font-weight: 700; line-height: 1.25; white-space: nowrap; }
+.opf-sky-state small { min-width: 0; max-width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 12px; line-height: 1.25; color: #627557; }
+.opf-sky-state small > span { min-width: 0; }
+.opf-sky-state small .bi { flex: none; font-size: 12px; }
+.opf-sky-progress { position: relative; display: block; width: min(100%, 160px); height: 4px; overflow: hidden; border-radius: 999px; background: rgba(70, 132, 50, .15); }
+.opf-sky-progress > i { position: absolute; top: 0; left: 0; width: 24px; height: 100%; border-radius: inherit; background: var(--opf-g500); }
+.opf-bldg-b {
+    position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: block;
+    clip-path: var(--roof, none); transform-origin: bottom center; box-sizing: border-box;
+    background-color: #34602a; background-image: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 45%);
+    transition: filter .2s ease, transform .85s cubic-bezier(.2, .9, .3, 1.12) calc(var(--i, 0) * 34ms + .15s);
+}
+.opf-bldg.is-roof1 { --roof: polygon(0 12%, 50% 0, 100% 12%, 100% 100%, 0 100%); }
+.opf-bldg.is-roof2 { --roof: polygon(0 100%, 0 26%, 33% 0, 33% 26%, 66% 0, 66% 26%, 100% 0, 100% 100%); }
+/* หน้าต่าง: จุดไฟเรียงเป็นตาราง ติดตามหลังตึกขึ้นครบ */
+.opf-bldg-b::after {
+    content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+    background-image: radial-gradient(var(--win, rgba(255, 224, 130, .96)) 1.2px, transparent 1.7px);
+    background-size: 6px 7px; background-position: 2px 10px;
+    transition: opacity .7s ease calc(var(--i, 0) * 34ms + .75s);
+}
+.opf-js .opf-sky:not(.is-in) .opf-bldg-b::after { opacity: 0; }
+.opf-sky.is-in .opf-bldg.is-safe:nth-child(3n + 1) .opf-bldg-b::after { animation: opfTwinkle 5.2s ease-in-out calc(var(--i, 0) * -.9s) infinite; }
+@media (hover: hover) { .opf-bldg:hover .opf-bldg-b { filter: brightness(1.2); } }
+.opf-bldg.is-soon .opf-bldg-b::after { --win: rgba(255, 170, 50, .97); }
+.opf-bldg.is-ready .opf-bldg-b, .opf-bldg.is-project .opf-bldg-b { background-image: none; }
+/* ตึกที่วาดเป็นเส้นขอบ (ว่าง/โครงการ): หลังคาเรียบ + ขอบ 2px จริง (border ปัดเป็นพิกเซลเต็ม ไม่หายตอนความกว้างเป็นเศษ)
+   เดิมใช้เงาด้านใน 1.5px ใต้ clip-path หลังคา เส้นบน/เส้นเฉียงถูกตัดทิ้ง ตึกเลยเห็นขอบไม่ครบ */
+.opf-bldg.is-ready, .opf-bldg.is-project { --roof: none; }
+/* ว่าง = เขียว (สีเดียวกับสถานะว่างของระบบ) ไม่ใช่เหลือง: ตึกที่มีผู้เช่าเป็นหน้าต่างไฟเหลือง ตึกว่างเป็นเขียวสดทึบให้เห็นทันที */
+.opf-bldg.is-ready .opf-bldg-b { background-color: var(--opf-g500); border: 2px solid var(--opf-g300); }
+.opf-bldg.is-ready .opf-bldg-b::after, .opf-bldg.is-none .opf-bldg-b::after, .opf-bldg.is-project .opf-bldg-b::after { display: none; }
+.opf-bldg.is-project .opf-bldg-b { background-color: rgba(14, 159, 179, .08); background-image: repeating-linear-gradient(135deg, rgba(14, 159, 179, .45) 0 2px, transparent 2px 6px); border: 2px solid #0e9fb3; }
+.opf-bldg.is-none .opf-bldg-b { background-color: rgba(70, 132, 50, .18); background-image: none; }
+/* ธงทองบนตึกว่าง */
+.opf-bldg.is-ready::before {
+    content: ""; position: absolute; left: calc(50% - .75px); bottom: 100%; width: 1.5px; height: 13px; background: var(--opf-g600);
+    transition: opacity .4s ease calc(var(--i, 0) * 34ms + 1s);
+}
+.opf-bldg.is-ready::after {
+    content: ""; position: absolute; left: 50%; bottom: calc(100% + 6px); width: 9px; height: 7px; background: var(--opf-g500);
+    clip-path: polygon(0 0, 100% 50%, 0 100%); transform-origin: left center;
+    transition: opacity .4s ease calc(var(--i, 0) * 34ms + 1s);
+}
+.opf-js .opf-sky:not(.is-in) .opf-bldg.is-ready::before, .opf-js .opf-sky:not(.is-in) .opf-bldg.is-ready::after { opacity: 0; }
+.opf-sky.is-in .opf-bldg.is-ready::after { animation: opfWave 2.6s ease-in-out calc(var(--i, 0) * -.5s) infinite; }
+/* รหัสทรัพย์อ่านแนวนอนทุกหลัง · JS ยกป้ายเป็นระดับต่ำสุดที่ไม่ชนกัน และเส้นบางชี้กลับมายังตึก */
+.opf-bcode {
+    --opf-code-base: 4px; --opf-code-lift: 0px; --opf-code-shift: 0px;
+    position: absolute; left: 50%; bottom: calc(100% + var(--opf-code-base) + var(--opf-code-lift)); z-index: 2;
+    transform: translateX(calc(-50% + var(--opf-code-shift)));
+    font-family: var(--opf-font); font-size: 10px; font-weight: 700; line-height: 1; letter-spacing: .2px; white-space: nowrap;
+    color: var(--opf-g900); text-shadow: 0 1px 0 rgba(255, 255, 255, .8); pointer-events: none;
+    transition: opacity .4s ease calc(var(--i, 0) * 34ms + .9s);
+}
+.opf-bcode.has-leader::after {
+    content: ""; position: absolute; top: calc(100% + 2px); left: calc(50% - var(--opf-code-shift));
+    width: 1px; height: calc(var(--opf-code-base) + var(--opf-code-lift) - 2px); transform: translateX(-.5px);
+    background: linear-gradient(180deg, rgba(28, 53, 20, .5), rgba(28, 53, 20, .12));
+}
+.opf-bldg.is-ready .opf-bcode { --opf-code-base: 18px; color: var(--opf-g700); }
+.opf-bldg.is-project .opf-bcode { color: #0e7490; }
+.opf-js .opf-sky:not(.is-in) .opf-bcode { opacity: 0; }
+/* ป้ายบอกรหัส+ขนาด (เฉพาะเมาส์ชี้/โฟกัสคีย์บอร์ด) */
+.opf-tip {
+    position: absolute; bottom: calc(100% + 18px); left: 50%; z-index: 6; transform: translateX(-50%);
+    padding: 4px 10px; border-radius: 8px; background: #fff; color: var(--opf-ink); border: 1px solid #e5e7eb;
+    font-size: 12px; line-height: 1.4; white-space: nowrap; box-shadow: 0 6px 18px -6px rgba(28, 53, 20, .35);
+    opacity: 0; pointer-events: none; transition: opacity .15s ease;
+}
+.opf-tip b { font-weight: 700; }
+.opf-bldg:focus-visible .opf-tip { opacity: 1; }
+@media (hover: hover) { .opf-bldg:hover .opf-tip { opacity: 1; } }
+.opf-sky-legend { order: 3; list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; padding: 0; font-size: 12px; color: #3d4f36; }
+.opf-sky-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.opf-sky-legend li > i { flex: none; width: 12px; height: 12px; border-radius: 3px; }
+.opf-sky-legend b { color: var(--opf-g900); }
+.opf-sky-legend li.is-safe > i { background: #FFD54F; border: 1px solid #c99a00; }
+.opf-sky-legend li.is-soon > i { background: #FFAA32; border: 1px solid #d97f00; }
+.opf-sky-legend li.is-ready > i { border: 2px solid var(--opf-g300); background: var(--opf-g500); }
+.opf-sky-legend li.is-project > i { border: 1px solid #0e9fb3; background: repeating-linear-gradient(135deg, #0e9fb3 0 2px, transparent 2px 4px); }
+.opf-sky-legend li.is-none > i { background: rgba(70, 132, 50, .25); }
+/* วิธีอ่านกราฟ (ไม่มีที่ไหนบอกว่าความสูงตึก = ขนาดพื้นที่) · คอมชิดขวาในแถวคำอธิบายสี มือถือขึ้นบรรทัดของตัวเอง */
+.opf-sky-legend li.opf-sky-how { color: #627557; }
+@container (min-width: 768px) { .opf-sky-legend li.opf-sky-how { margin-left: auto; } }
+
+/* ── Main ── */
+.opf-main { position: relative; display: block; }
+.opf-card {
+    background: #fff;
+    border: 1px solid var(--opf-gray100);
+    border-radius: 16px;
+    box-shadow: var(--opf-shadow);
+    padding: 16px;
+    margin-bottom: 16px;
+}
+@container (min-width: 640px) { .opf-card { padding: 20px; } }
+/* ลิงก์ลัดจากการ์ดตัวเลข เลื่อนมาแล้วหัวการ์ดไม่ซ่อนใต้แถบเมนู */
+.opf-card[id] { scroll-margin-top: 76px; }
+.opf-card-hd { margin-bottom: 14px; }
+.opf-card-title { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; line-height: 1.4; margin: 0 0 6px; color: var(--opf-ink); }
+.opf-card-sub { font-size: 12px; line-height: 1.6; color: var(--opf-muted); margin: 0; }
+.opf-foot { font-size: 13px; color: var(--opf-muted); margin: 12px 0 0; }
+.opf-count {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 24px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--opf-g100);
+    background: var(--opf-g50); color: var(--opf-g700); font-size: 12px; font-weight: 600; white-space: nowrap;
+}
+
+/* ── ตัวเลขหลัก = การ์ดสถิติแบบหน้าหลักของระบบ: การ์ดแยก ชื่อเล็กเทา ตัวเลขหนาดำ ไอคอนกล่องไล่สีมุมขวา วงสีจางมุมบน ──
+   สีอยู่ที่ไอคอน: ว่าง เขียว · จะว่าง อำพัน-ส้ม · ไม่ว่าง/จอง เขียวแบรนด์ · ทำเล/คนเห็น คราม */
+.opf-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; padding: 0; }
+.opf-kpi {
+    --k-from: var(--opf-g500); --k-to: var(--opf-g700); --k-glow: rgba(70, 132, 50, .28); --k-tint: var(--opf-g50);
+    position: relative; overflow: hidden; min-width: 0;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; column-gap: 8px; row-gap: 6px; align-content: start;
+    padding: 14px; color: var(--opf-ink); text-decoration: none;
+    background: #fff; border: 1px solid var(--opf-gray100); border-radius: 16px; box-shadow: var(--opf-shadow);
+    transition: opacity .55s ease var(--d, 0ms), box-shadow .3s ease, transform .3s ease;
+}
+.opf-kpi::before { content: ""; position: absolute; top: -16px; right: -16px; width: 72px; height: 72px; border-radius: 50%; background: var(--k-tint); opacity: .7; pointer-events: none; }
+@media (hover: hover) { .opf-kpi:hover { color: var(--opf-ink); box-shadow: var(--opf-shadow-hover); transform: translateY(-2px); } }
+.opf-kpi:focus-visible { outline: 2px solid var(--opf-g500); outline-offset: 2px; }
+.opf-kpi.is-ready { --k-from: #4ade80; --k-to: #16a34a; --k-glow: rgba(22, 163, 74, .3); --k-tint: #f0fdf4; }
+.opf-kpi.is-soon { --k-from: #fbbf24; --k-to: #f97316; --k-glow: rgba(245, 158, 11, .3); --k-tint: #fffbeb; }
+.opf-kpi.is-reach { --k-from: #818cf8; --k-to: #4f46e5; --k-glow: rgba(79, 70, 229, .28); --k-tint: #eef2ff; }
+.opf-kpi-head { display: contents; }
+.opf-kpi .opf-ico {
+    position: relative; z-index: 1; grid-column: 2; grid-row: 1 / span 2; align-self: start;
+    width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(to bottom right, var(--k-from), var(--k-to)); color: #fff;
+    box-shadow: 0 4px 6px -1px var(--k-glow), 0 2px 4px -2px var(--k-glow);
+}
+.opf-kpi .opf-ico .bi { font-size: 18px; }
+.opf-kpi-label { position: relative; z-index: 1; grid-column: 1; grid-row: 1; min-width: 0; font-size: 12px; font-weight: 500; color: var(--opf-muted); line-height: 1.4; }
+.opf-kpi-val { position: relative; z-index: 1; grid-column: 1; grid-row: 2; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 6px; font-size: 13px; font-weight: 500; color: var(--opf-muted); line-height: 1.1; }
+.opf-kpi-val b { font-size: 26px; font-weight: 900; color: var(--opf-gray900); line-height: 1; letter-spacing: -.01em; }
+.opf-kpi-sub { position: relative; z-index: 1; grid-column: 1 / -1; grid-row: 3; font-size: 12px; color: var(--opf-faint); line-height: 1.5; }
+.opf-note {
+    display: flex; gap: 6px; align-items: flex-start;
+    font-size: 12px; line-height: 1.6; color: var(--opf-muted); margin: 0 2px 14px;
+}
+.opf-note .bi { font-size: 14px; margin-top: 3px; flex: none; }
+/* หมายเหตุ "นับเฉพาะทรัพย์ให้เช่า" เป็นลิงก์ไปส่วนทรัพย์อื่นท้ายหน้า: การ์ดจางสีเขียวอ่อน ไม่ใช่ตัวหนังสือเล็กลอยๆ */
+a.opf-note {
+    align-items: center; gap: 10px; padding: 10px 14px; margin: 0 0 16px; border-radius: 12px; text-decoration: none;
+    background: var(--opf-g50); border: 1px solid var(--opf-g100); color: var(--opf-ink); font-size: 13px;
+    transition: border-color .2s var(--opf-ease), box-shadow .2s var(--opf-ease);
+}
+@media (hover: hover) { a.opf-note:hover { border-color: var(--opf-g200); box-shadow: var(--opf-shadow); color: var(--opf-ink); } }
+a.opf-note:focus-visible { outline: 2px solid var(--opf-g500); outline-offset: 2px; }
+a.opf-note .bi { font-size: 16px; line-height: 1; margin-top: 0; color: var(--opf-g600); }
+a.opf-note > span { min-width: 0; }
+a.opf-note > span b { color: var(--opf-g600); font-weight: 700; white-space: nowrap; }
+
+/* ── กราฟรายเดือน: อิฐ 1 ก้อน = ทรัพย์ 1 หลัง ── */
+.opf-win {
+    display: flex; gap: 12px; align-items: center;
+    background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px;
+    padding: 12px 14px; margin-bottom: 14px;
+}
+.opf-win b { display: block; font-size: 14px; color: #14532D; }
+.opf-win span:not(.opf-ico) { display: block; font-size: 12px; color: #166534; margin-top: 2px; }
+.opf-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--opf-muted); margin-bottom: 12px; }
+.opf-legend span { display: inline-flex; align-items: flex-start; gap: 6px; line-height: 20px; }
+.opf-legend .opf-key { margin-top: 4px; }
+.opf-legend .opf-key.is-line, .opf-legend .opf-key.is-dash { margin-top: 8px; }
+.opf-key { display: inline-block; width: 12px; height: 12px; border-radius: 4px; flex: none; }
+.opf-key.is-r0, .is-r0 { background: var(--opf-r0); }
+.opf-key.is-r1, .is-r1 { background: var(--opf-r1); }
+.opf-key.is-r2, .is-r2 { background: var(--opf-r2); }
+.opf-key.is-soon, i.is-soon { background-color: var(--opf-soon); }
+.opf-key.is-other, i.is-other { background-color: var(--opf-other); }
+.opf-key.is-leased, i.is-leased { background-color: var(--opf-leased); }
+.opf-key.is-line { width: 20px; height: 3px; border-radius: 2px; background: var(--opf-g500); }
+.opf-key.is-dash { width: 20px; height: 3px; border-radius: 0; background: repeating-linear-gradient(90deg, var(--opf-g500) 0 6px, transparent 6px 10px); }
+
+.opf-chart { position: relative; padding-left: 22px; }
+.opf-chart-grid { position: absolute; left: 22px; right: 0; top: 18px; bottom: 30px; pointer-events: none; }
+.opf-chart-grid span { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--opf-gray200); }
+.opf-chart-grid span.is-zero { border-top: 1px solid var(--opf-gray300); }
+.opf-chart-grid em {
+    position: absolute; left: -22px; width: 18px; top: -8px;
+    font-style: normal; font-size: 11px; color: var(--opf-faint); text-align: right;
+    font-family: var(--opf-font);
+}
+.opf-bars { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; height: 200px; }
+.opf-bar {
+    display: flex; flex-direction: column; min-width: 0;
+    background: none; border: 0; padding: 0; border-radius: 10px; cursor: pointer;
+    font: inherit; color: inherit;
+    transition: background-color .2s ease, box-shadow .2s ease;
+}
+@media (hover: hover) { .opf-bar:hover { background-color: var(--opf-gray50); } }
+.opf-bar-plot { position: relative; flex: 1 1 auto; margin-top: 18px; display: flex; align-items: flex-end; justify-content: center; }
+.opf-bar-stack {
+    display: flex; flex-direction: column-reverse; gap: 2px;
+    width: 70%; max-width: 34px; min-height: 0;
+}
+.opf-bar-stack i {
+    display: block; flex: 1 1 0; min-height: 4px; border-radius: 5px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .42), inset 0 -2px 0 rgba(0, 0, 0, .08);
+    transition: transform .65s cubic-bezier(.3, 1.45, .5, 1), opacity .25s ease;
+    transition-delay: calc(var(--i, 0) * 60ms + var(--k, 0) * 90ms + .1s);
+}
+.opf-js .opf-bars:not(.is-in) .opf-bar-stack i { transform: translateY(-170px); opacity: 0; }
+.opf-bar-val {
+    position: absolute; left: 0; right: 0; margin-bottom: 3px;
+    font-size: 12px; font-weight: 700; color: var(--opf-ink); text-align: center; line-height: 16px;
+    transition: opacity .35s ease calc(var(--i, 0) * 60ms + .95s);
+}
+.opf-js .opf-bars:not(.is-in) .opf-bar-val { opacity: 0; }
+.opf-bar-label {
+    height: 30px; padding-top: 4px;
+    font-size: 11px; line-height: 1.2; color: var(--opf-muted); text-align: center; white-space: nowrap;
+}
+.opf-bar-label small { display: block; font-size: 10px; color: var(--opf-faint); font-family: var(--opf-font); }
+.opf-bar.is-current .opf-bar-label { color: var(--opf-g600); font-weight: 700; }
+.opf-bar[aria-pressed="true"] { background: var(--opf-g50); box-shadow: inset 0 0 0 1.5px var(--opf-g200); }
+.opf-bar[aria-pressed="true"] .opf-bar-label { color: var(--opf-ink); font-weight: 700; }
+.opf-bar.is-zero { cursor: default; }
+.opf-bar:focus-visible { outline: 2px solid var(--opf-g500); outline-offset: 1px; }
+
+.opf-month-panes { margin-top: 14px; }
+.opf-pane { background: var(--opf-gray50); border: 1px solid var(--opf-gray100); border-radius: 12px; padding: 14px; animation: opfFade .35s ease both; }
+.opf-pane-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.opf-pane-title { font-size: 15px; font-weight: 700; margin: 0; }
+.opf-pane-sub { font-size: 12px; font-weight: 600; color: var(--opf-muted); margin: 10px 0 4px; }
+.opf-pane-empty { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--opf-ready); margin: 6px 0 0; }
+.opf-pane-empty .bi { font-size: 16px; flex: none; }
+.opf-mini { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+.opf-mini-item {
+    position: relative;
+    display: grid; grid-template-columns: 10px auto minmax(0, 1fr); column-gap: 8px; row-gap: 4px; align-items: center;
+    width: 100%; min-height: 44px; padding: 8px 42px 8px 10px; margin: 0; border: 0; border-radius: 12px; background: transparent;
+    font: inherit; font-size: 13px; color: inherit; text-align: left; cursor: pointer;
+    box-shadow: inset 0 -1px 0 var(--opf-gray100);
+    transition: background-color .2s var(--opf-ease), box-shadow .25s var(--opf-ease);
+}
+/* ลูกศรท้ายแถว: จางๆ ตอนพัก (มือถือไม่มี hover จึงยังรู้ว่ากดได้) · ตอนชี้กลายเป็นวงกลมเขียว ลูกศรขาว ขยับไปทางขวานิดเดียว */
+.opf-mini-item::after {
+    content: ''; position: absolute; right: 10px; top: 50%; width: 24px; height: 24px; margin-top: -12px; border-radius: 50%;
+    background: var(--opf-g50) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2338692a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3.5 10.5 8 6 12.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
+    transition: background-color .2s var(--opf-ease), transform .25s var(--opf-ease), box-shadow .25s var(--opf-ease);
+}
+/* hover ทั้งไฟล์อยู่ใต้ @media (hover: hover): จอสัมผัสไม่ค้างสถานะ hover หลังแตะ (ตรวจ UX/UI 2026-11-28) */
+@media (hover: hover) {
+    .opf-mini-item:hover {
+        background: #fff;
+        box-shadow: 0 0 0 1px var(--opf-gray200), var(--opf-shadow);
+    }
+    .opf-mini-item:hover::after {
+        background-color: var(--opf-g600);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3.5 10.5 8 6 12.5'/%3E%3C/svg%3E");
+        transform: translateX(2px); box-shadow: 0 4px 10px -3px rgba(70, 132, 50, .5);
+    }
+}
+@media (hover: hover) { .opf-mini-item:hover b { color: var(--opf-g700); } }
+@media (hover: hover) { .opf-mini-item:hover .opf-mini-title { color: var(--opf-ink); } }
+.opf-mini-item .opf-dot { transition: transform .25s var(--opf-ease), box-shadow .25s var(--opf-ease); }
+@media (hover: hover) { .opf-mini-item:hover .opf-dot { transform: scale(1.3); box-shadow: 0 0 0 3px rgba(70, 132, 50, .16); } }
+.opf-mini-item:active { background: var(--opf-g50); }
+.opf-mini-item:focus-visible { outline: 2px solid var(--opf-g500); outline-offset: -2px; }
+.opf-mini b { font-weight: 700; white-space: nowrap; }
+.opf-mini-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--opf-muted); }
+.opf-mini em {
+    grid-column: 2 / -1; justify-self: start;
+    font-style: normal; font-size: 12px; font-weight: 600; color: var(--opf-soon-ink);
+    background: var(--opf-soon-bg); border-radius: 999px; padding: 1px 9px; white-space: nowrap;
+}
+.opf-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; align-self: start; margin-top: 5px; grid-row: span 2; }
+
+/* ── กราฟพื้นที่ที่มีสัญญาเช่ารองรับ (สไตล์โปรแกรมกราฟ) ──
+   เส้นโค้งเรียบ + แสงใต้เส้น + ช่วงล่วงหน้าเป็นแถบลายบางๆ · ชี้เมาส์/แตะ/ลากนิ้ว/ลูกศร = เส้นนำสายตา + จุด + กล่องข้อมูล (partials/script.blade.php)
+   padding-top = ที่ว่างเหนือเส้น 100% ให้ป้ายตัวเลข/กล่องข้อมูลของจุดบนสุดอยู่ในกรอบ ไม่ทับคำอธิบาย/ขอบการ์ด */
+.opf-trend { position: relative; padding: 40px 0 0 40px; }
+.opf-trend-plot {
+    --sx: 0%;
+    position: relative; height: 190px; outline: none; touch-action: pan-y; cursor: crosshair; -webkit-tap-highlight-color: transparent;
+    clip-path: inset(-40px -26px -8px -46px);
+    transition: clip-path 1.4s var(--opf-ease) .1s;
+}
+@container (min-width: 576px) { .opf-trend-plot { height: 230px; } }
+.opf-js .opf-trend:not(.is-in) .opf-trend-plot { clip-path: inset(-40px 100% -8px -46px); }
+.opf-trend-plot:focus-visible { outline: 2px solid var(--opf-g500); outline-offset: 8px; border-radius: 4px; }
+.opf-trend .opf-chart-grid { left: 0; top: 0; bottom: 0; }
+.opf-trend .opf-chart-grid span { border-top: 1px solid var(--opf-gray100); }
+.opf-trend .opf-chart-grid span.is-zero { border-top-color: var(--opf-gray300); }
+.opf-trend .opf-chart-grid em { left: -40px; width: 34px; white-space: nowrap; font-weight: 600; }
+/* ช่วงล่วงหน้า: ลายเส้นเฉียงบางมาก บอกว่านี่คือตัวเลขจากสัญญาที่มีอยู่ ไม่ใช่สิ่งที่เกิดขึ้นแล้ว */
+.opf-tr-future {
+    position: absolute; top: 0; right: 0; bottom: 0; border-radius: 0 10px 10px 0; pointer-events: none;
+    background-color: rgba(70, 132, 50, .03);
+    background-image: repeating-linear-gradient(135deg, rgba(70, 132, 50, .1) 0 1px, transparent 1px 9px);
+}
+.opf-trend-svg { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; overflow: visible; }
+.opf-trend-line { fill: none; stroke: var(--opf-g500); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 4px 6px rgba(70, 132, 50, .3)); }
+.opf-trend-line.is-future { stroke-dasharray: 6 5; stroke-width: 2.5; opacity: .9; filter: none; }
+.opf-trend-now { position: absolute; top: -4px; bottom: 0; border-left: 1.5px dashed var(--opf-faint); pointer-events: none; }
+.opf-tr-guide {
+    position: absolute; top: 0; bottom: 0; left: var(--sx); width: 0; border-left: 1.5px solid rgba(70, 132, 50, .5); pointer-events: none;
+    opacity: 0; transition: opacity .15s ease, left .09s ease-out;
+}
+.opf-trend.is-scrub .opf-tr-guide { opacity: 1; }
+.opf-tps { list-style: none; margin: 0; padding: 0; }
+.opf-tp { position: absolute; width: 0; height: 0; }
+/* จุดบนเส้น: โชว์เฉพาะจุดที่ติดป้าย · จุดอื่นโผล่ตอนชี้ */
+.opf-tp i {
+    position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%;
+    background: #fff; border: 2.5px solid var(--opf-g500);
+    opacity: 0; transform: scale(.4); transition: opacity .15s ease, transform .22s var(--opf-ease), box-shadow .2s ease;
+}
+.opf-tp.is-marked i, .opf-tp.is-now i { opacity: 1; transform: none; }
+.opf-tp.is-future i { width: 8px; height: 8px; left: -4px; top: -4px; border-width: 2px; }
+.opf-tp.is-now i { left: -7px; top: -7px; width: 14px; height: 14px; background: var(--opf-g500); border: 3px solid #fff; box-shadow: 0 0 0 2px var(--opf-g500), 0 4px 10px -2px rgba(56, 105, 42, .5); }
+.opf-tp.is-active i, .opf-tp.is-active.is-future i {
+    opacity: 1; left: -7px; top: -7px; width: 14px; height: 14px; border-width: 3px; transform: none;
+    background: var(--opf-g500); border-color: #fff; box-shadow: 0 0 0 2px var(--opf-g500), 0 6px 14px -4px rgba(56, 105, 42, .6);
+}
+/* วงคลื่นที่จุด "วันนี้" - ช้าๆ ใช้แค่ transform/opacity */
+.opf-tp.is-now i::after {
+    content: ""; position: absolute; left: -5px; top: -5px; right: -5px; bottom: -5px; border-radius: 50%; border: 2px solid var(--opf-g500); opacity: 0;
+}
+.opf-trend.is-in .opf-tp.is-now i::after { animation: opfPulse 2.8s ease-out 1.6s infinite; }
+@keyframes opfPulse { 0% { transform: scale(.6); opacity: .6; } 100% { transform: scale(1.9); opacity: 0; } }
+.opf-tp-val {
+    display: none; position: absolute; bottom: 11px; left: 0; transform: translateX(-50%);
+    font-size: 11px; font-weight: 700; line-height: 16px; color: var(--opf-ink); white-space: nowrap;
+    background: #fff; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--opf-gray200);
+    box-shadow: var(--opf-shadow); transition: opacity .15s ease;
+}
+.opf-tp.is-marked .opf-tp-val { display: block; }
+.opf-tp.is-below .opf-tp-val { bottom: auto; top: 11px; }
+.opf-tp.is-now .opf-tp-val { bottom: 15px; background: var(--opf-g800); border-color: var(--opf-g800); color: #fff; }
+/* ต้องอยู่หลังกฎ .is-now: ถ้ามีทั้ง top และ bottom ป้าย "วันนี้" ถูกบีบเหลือแถบดำสูง 4px (เจอ 2026-11-25 ตอน 92.9% อยู่ใต้จุดข้างเคียง) */
+.opf-tp.is-below.is-now .opf-tp-val { top: 15px; bottom: auto; }
+.opf-tp.is-first .opf-tp-val { transform: none; left: -2px; }
+.opf-tp.is-last .opf-tp-val { transform: translateX(-100%); left: 2px; }
+.opf-trend.is-scrub .opf-tp .opf-tp-val { opacity: .18; }
+/* กล่องข้อมูลของเดือนที่ชี้ */
+.opf-tr-tip {
+    position: absolute; z-index: 6; left: 0; top: 0; min-width: 152px; padding: 10px 12px 11px; border-radius: 14px;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 1px; pointer-events: none;
+    background: rgba(17, 24, 39, .95); color: #fff; font-size: 12px; line-height: 18px;
+    font-family: var(--opf-font); font-variant-numeric: tabular-nums; /* เลขกับข้อความฟอนต์เดียวกัน (เลขสไตล์ Times ปนข้อความไทยดูไม่เป็นกลุ่มเดียวกัน) */
+    box-shadow: 0 16px 32px -12px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(255, 255, 255, .07);
+}
+.opf-tr-tip[hidden] { display: none; }
+.opf-tr-tip-k { display: flex; align-items: center; gap: 6px; color: #9ca3af; white-space: nowrap; }
+.opf-tr-tip-k i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--opf-g300); }
+.opf-tr-tip.is-future .opf-tr-tip-k i { background: transparent; box-shadow: inset 0 0 0 2px var(--opf-g300); }
+.opf-tr-tip-row { display: flex; align-items: center; gap: 10px; margin: 2px 0 3px; }
+.opf-tr-tip b { font-size: 24px; line-height: 30px; font-weight: 700; letter-spacing: -.01em; }
+.opf-tr-tip-s { color: #9ca3af; white-space: nowrap; }
+.opf-tr-tip em {
+    font-style: normal; font-weight: 600; white-space: nowrap; min-height: 24px; padding: 3px 10px 0; border-radius: 999px;
+    line-height: 20px; background: rgba(255, 255, 255, .1); color: #d1d5db;
+}
+.opf-tr-tip.is-up em { color: var(--opf-g200); background: rgba(154, 216, 114, .16); }
+.opf-tr-tip.is-down em { color: #FFCB77; background: rgba(251, 176, 64, .16); }
+.opf-trend-axis { position: relative; list-style: none; margin: 10px 0 0; padding: 0; height: 28px; }
+.opf-trend-axis li {
+    position: absolute; transform: translateX(-50%);
+    font-size: 10px; color: var(--opf-muted); white-space: nowrap; text-align: center; line-height: 1.2;
+}
+.opf-trend-axis li small { display: block; font-size: 10px; color: var(--opf-faint); font-family: var(--opf-font); }
+.opf-trend-axis li.is-odd { visibility: hidden; }
+.opf-trend-axis li.is-now { visibility: visible; color: var(--opf-g600); font-weight: 700; }
+
+/* ── ตัวกรอง/แท็บ = แคปซูลเทาแบบแท็บสถานะของหน้าบันทึกมิเตอร์ (เลือกอยู่ = พื้นขาว · จำนวน = ป้ายกลมเทา/เขียวแบรนด์) ── */
+.opf-tabs, .opf-filters {
+    display: inline-flex; max-width: 100%; gap: 6px; padding: 6px; margin-bottom: 12px; border-radius: 12px; background: var(--opf-gray100);
+    overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.opf-tabs::-webkit-scrollbar, .opf-filters::-webkit-scrollbar { display: none; }
+.opf-tab, .opf-chip {
+    flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--opf-muted);
+    font: inherit; font-size: 12px; font-weight: 600; line-height: 16px; cursor: pointer; white-space: nowrap;
+    transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+@container (min-width: 640px) { .opf-tab, .opf-chip { padding: 10px 14px; } }
+@media (hover: hover) { .opf-tab:hover, .opf-chip:hover { color: var(--color-gray-700, #374151); } }
+.opf-tab[aria-selected="true"], .opf-chip[aria-pressed="true"] { background: #fff; color: var(--opf-gray900); box-shadow: var(--opf-shadow); }
+.opf-chip b {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px;
+    background: var(--opf-faint); color: #fff; font-size: 10px; font-weight: 700; line-height: 1;
+}
+.opf-chip[aria-pressed="true"] b { background: var(--opf-g600); color: #fff; }
+.opf-tab:focus-visible, .opf-chip:focus-visible { outline: 2px solid var(--opf-g500); outline-offset: 1px; }
+
+/* ── ทำเล/ประเภท: แถบแบ่งช่องมน ── */
+.opf-zones { list-style: none; margin: 0; padding: 0; }
+.opf-zone { padding: 12px 0; border-top: 1px solid var(--opf-gray100); }
+.opf-zone:first-child { border-top: 0; padding-top: 4px; }
+.opf-zone-hd { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin-bottom: 8px; font-size: 14px; }
+.opf-zone-name { display: flex; align-items: center; gap: 6px; flex: 1 1 100%; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.opf-zone-name .bi { font-size: 14px; color: var(--opf-g600); flex: none; }
+.opf-zone-total { flex: none; margin-right: auto; font-size: 12px; color: var(--opf-muted); }
+.opf-zone-total b { font-size: 14px; color: var(--opf-ink); }
+.opf-zone-rate {
+    flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 0 10px; border-radius: 999px;
+    background: var(--opf-gray50); border: 1px solid var(--opf-gray200); font-size: 12px; color: var(--opf-muted); white-space: nowrap;
+}
+.opf-zone-rate b { font-size: 13px; color: var(--opf-ink); }
+/* ตัวเลข + หน่วยในแคปซูลเป็นข้อความบรรทัดเดียวกัน (inline, baseline เดียวกัน) - เดิมเป็น flex item แยกกัน จัดกึ่งกลางกล่องแต่ตัวเลข 14px กับ "หลัง" 12px ไม่ตรงกัน */
+.opf-zt { display: block; line-height: 20px; white-space: nowrap; } /* วัด 4x: ตัวเลข/ตัวอักษรอยู่สูงกว่ากึ่งกลางแคปซูล ~1px */
+.opf-zt b { line-height: 1; }
+.opf-zone-rate.is-apart { background: var(--opf-gray50); border-color: var(--opf-gray200); }
+.opf-zone-track { min-width: 44px; }
+.opf-zone-bar {
+    display: flex; gap: 3px; height: 26px;
+    clip-path: inset(0 0 0 0);
+    transition: clip-path .9s var(--opf-ease) calc(var(--i, 0) * 70ms);
+}
+.opf-zone-bar i {
+    display: flex; align-items: center; justify-content: center; min-width: 22px; border-radius: 9px; font-style: normal;
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, .26) 0%, rgba(255, 255, 255, 0) 60%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3);
+}
+.opf-zone-bar span { font-size: 11px; font-weight: 700; line-height: 1; color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, .25); font-family: var(--opf-font); }
+.opf-js .opf-zones:not(.is-in) .opf-zone-bar { clip-path: inset(0 100% 0 0); }
+
+/* รายชื่อทรัพย์ในแต่ละทำเล/ประเภท: จำนวนหลังในหัวแถวเป็นปุ่มเปิด/ปิด (ไม่เพิ่มแถวใหม่) · จุดสีโทนเดียวกับตึก/แถบท้ายการ์ด */
+.opf-zone-tog {
+    display: inline-flex; align-items: center; gap: 5px; min-height: 24px; padding: 0 8px 0 10px; border-radius: 999px; cursor: pointer;
+    background: #fff; border: 1px solid var(--opf-gray200); font: inherit; font-size: 12px; color: var(--opf-muted);
+}
+@media (hover: hover) { .opf-zone-tog:hover { background: var(--opf-g50); } }
+.opf-zone-tog .bi { font-size: 10px; line-height: 1; color: var(--opf-g600); transition: transform .2s var(--opf-ease); position: relative; top: 0; }
+.opf-zone-tog[aria-expanded="true"] { background: var(--opf-g50); border-color: var(--opf-g200); }
+.opf-zone-tog[aria-expanded="true"] .bi { transform: rotate(180deg); }
+.opf-zone-tog:focus-visible { outline: 2px solid var(--opf-g500); outline-offset: 2px; }
+.opf-zone-list { margin-top: 8px; }
+.opf-zl { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.opf-zl li { border: 1px solid var(--opf-gray200); border-radius: 12px; overflow: hidden; }
+.opf-zl-rest { margin-top: 8px; }
+.opf-zl-rest > summary {
+    display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border-radius: 12px; cursor: pointer; list-style: none;
+    border: 1px dashed var(--opf-gray300); font-size: 13px; font-weight: 600; color: var(--opf-g600);
+}
+.opf-zl-rest > summary::-webkit-details-marker { display: none; }
+.opf-zl-rest > summary .bi { font-size: 12px; line-height: 1; transition: transform .2s var(--opf-ease); }
+.opf-zl-rest[open] > summary { display: none; }
+.opf-zl-rest > .opf-zl { margin-top: 0; }
+.opf-zl-item {
+    --zl: #9AA7A0;
+    font-family: var(--opf-font); /* วันที่/ตัวเลขในแถวฟอนต์เดียวกับข้อความ (.opf-page) */
+    display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 10px 12px; border: 0; background: #fff; text-align: left;
+    font: inherit; color: var(--opf-ink); cursor: pointer; min-height: 44px;
+}
+/* hover เป็นเทาอ่อน ไม่ใช่เขียว: สีเขียวในหน้านี้แปลว่า "ว่าง" เท่านั้น (user, 2026-11-25: หลังที่ไม่ว่างทำไมเป็นสีเขียว) */
+@media (hover: hover) { .opf-zl-item:hover { background: var(--opf-gray50); } }
+.opf-zl-item:focus-visible { outline: 2px solid var(--opf-g500); outline-offset: -2px; }
+@media (hover: hover) { .opf-zl li:hover { border-color: var(--opf-gray300); } }
+/* จุดสี = ส่วนของแถบด้านบน: ว่าง/ไม่ว่าง-จอง ใช้สีระบบจาก inline style · จะว่างใน 90 วัน ส้ม · อื่นๆ เทา */
+.opf-zl-item.is-part-soon { --zl: var(--opf-soon); }
+.opf-zl-item.is-part-other { --zl: var(--opf-other); }
+.opf-zl-item.is-part-later { --zl: var(--opf-leased); }
+.opf-zl-dot { flex: none; width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; background: var(--zl); }
+.opf-zl-main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.opf-zl-main b { font-size: 14px; line-height: 20px; }
+.opf-zl-title { font-size: 12px; line-height: 18px; color: var(--opf-muted); overflow-wrap: anywhere; }
+.opf-zl-side { flex: none; max-width: 46%; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+.opf-zl-sqm { font-size: 12px; line-height: 18px; color: var(--opf-muted); }
+.opf-zl-st { font-size: 13px; line-height: 20px; font-weight: 600; color: var(--opf-ink); }
+.opf-zl-item.is-part-vacant .opf-zl-st { color: var(--opf-ready); }
+.opf-zl-item.is-part-soon .opf-zl-st { color: var(--opf-soon-ink); }
+.opf-zl-side small { font-size: 12px; line-height: 18px; color: var(--opf-muted); }
+@container (min-width: 900px) { .opf-zl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ── รายการทีละหลัง: การ์ดต่อหลัง (รูป · รหัส/ชื่อ/ทำเล · แถบสถานะสัญญา) ──
+   แถบสถานะสัญญาทุกใบเป็นโครงเดียวกัน: ไอคอน + หัวเรื่อง + รายละเอียด (2 บรรทัดเสมอ) + ตัวนับถอยหลังด้านขวา สีตามโทนเดียวกับตึกบนเส้นขอบฟ้า */
+.opf-props { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.opf-prop { scroll-margin-top: 90px; }
+.opf-prop[hidden] { display: none; }
+.opf-props.is-live .opf-prop:not([hidden]) { animation: opfRise .45s var(--opf-ease) both; animation-delay: calc(var(--i, 0) * 30ms); }
+.opf-prop.is-flash .opf-prop-in { animation: opfFlash 2.2s ease both; }
+.opf-prop-in:focus { outline: none; }
+.opf-prop-in {
+    display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px 12px; align-items: start;
+    height: 100%; padding: 12px; border: 1px solid var(--opf-gray100); border-radius: 16px; background: #fff; box-shadow: var(--opf-shadow);
+    color: var(--opf-ink); text-decoration: none;
+    transition: box-shadow .3s ease, transform .3s ease;
+}
+@media (hover: hover) { a.opf-prop-in:hover { box-shadow: var(--opf-shadow-hover); transform: translateY(-2px); color: var(--opf-ink); } }
+a.opf-prop-in:focus-visible { outline: 2px solid var(--opf-g500); outline-offset: 2px; }
+.opf-prop-img {
+    position: relative; flex: none; width: 96px; height: 96px; border-radius: 12px; overflow: hidden;
+    background: var(--opf-gray100); display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .05);
+}
+.opf-prop-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s var(--opf-ease); }
+@media (hover: hover) { a.opf-prop-in:hover .opf-prop-img img { transform: scale(1.06); } }
+.opf-prop-img > .bi { font-size: 28px; color: var(--opf-gray300); }
+.opf-pill--img, .opf-img-area { display: none; }
+.opf-prop-body { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+/* ตัวอักษรใหญ่/จอแคบ: ป้ายสถานะลงบรรทัดใหม่ ไม่ทับรหัสทรัพย์ */
+.opf-prop-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
+.opf-prop-code { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: 16px; font-weight: 700; line-height: 1.3; }
+/* ชื่อประกาศ: ขนาดเดียวกันตลอด (เคยมีแค่ตอนชี้เมาส์ ตัวอักษรเลยหดตอน hover) · กันที่ 2 บรรทัดเสมอ ชื่อสั้น/ยาวการ์ดจึงสูงเท่ากัน */
+.opf-prop-title {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+    font-size: 13px; line-height: 20px; min-height: 40px; color: var(--opf-ink);
+}
+.opf-prop-meta { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12px; line-height: 1.6; color: var(--opf-muted); }
+/* ไอคอน + ข้อความของชิป: อยู่ในบรรทัดเดียวกัน (inline) ไม่ใช่ flex item แยก - ไอคอนกับตัวอักษรใช้ baseline เดียวกัน
+   จึงห่างกันเท่าเดิมทุกขนาดจอ/ความละเอียด (flex จัดกึ่งกลางกล่องแยกกัน แล้วเบราว์เซอร์ปัดตำแหน่งตัวอักษรกับไอคอนคนละทาง เยื้องได้ถึง 1px) */
+.opf-m { display: block; min-width: 0; line-height: 20px; }
+.opf-m .bi { display: inline-block; font-family: bootstrap-icons; font-size: 12px; line-height: 1; vertical-align: -1px; margin-right: 4px; color: var(--opf-g600); position: relative; top: 0; }
+.opf-m .bi::before { vertical-align: 0; }
+
+/* แถบสถานะสัญญา */
+.opf-prop-foot {
+    --foot-ink: var(--opf-muted); --foot-bg: linear-gradient(135deg, #f9fafb, #f3f4f6); --foot-line: var(--opf-gray200);
+    --foot-tile: linear-gradient(145deg, #9AA9A1, #75857D);
+    grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px;
+    padding: 10px 12px; border-radius: 12px; background: var(--foot-bg); border: 1px solid var(--foot-line); color: var(--foot-ink);
+}
+.opf-prop-foot.is-ready { --foot-ink: var(--opf-ready); --foot-bg: linear-gradient(135deg, #f0fdf4, #dcfce7); --foot-line: #bbf7d0; --foot-tile: linear-gradient(145deg, #22c55e, #15803d); }
+.opf-prop-foot.is-soon { --foot-ink: var(--opf-soon-ink); --foot-bg: linear-gradient(135deg, #FFF7E3, #FFEDC7); --foot-line: #F5D798; --foot-tile: linear-gradient(145deg, #F8B133, #D97706); }
+/* ไม่ว่าง/จอง = แถบเทานิ่ง ไม่ใช่เขียว (เขียวในหน้านี้ = ว่าง) รอบ 8 */
+.opf-prop-foot.is-safe { --foot-ink: var(--opf-ink); --foot-bg: linear-gradient(135deg, #F7F9FA, #EEF2F4); --foot-line: #DDE3E7; --foot-tile: linear-gradient(145deg, #5C6D77, #3A4952); }
+.opf-prop-foot.is-project { --foot-ink: var(--opf-teal); --foot-bg: linear-gradient(135deg, #E8F7F4, #D6F0EC); --foot-line: #B6E0DA; --foot-tile: linear-gradient(145deg, #1BA79B, #0F5E66); }
+.opf-foot-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.opf-foot-ico {
+    flex: none; width: 36px; height: 36px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--foot-tile); color: #fff;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, .12), inset 0 1px 0 rgba(255, 255, 255, .3);
+}
+.opf-foot-ico .bi { font-size: 18px; }
+.opf-foot-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.opf-foot-txt b { font-size: 13px; font-weight: 700; line-height: 1.4; color: var(--foot-ink); }
+.opf-foot-txt small { font-size: 12px; line-height: 1.4; color: var(--opf-muted); }
+.opf-nw { white-space: nowrap; }
+/* ตัวเลข/วันที่ในแถบสถานะ: กล่องเท่าตัวอักษร (line-height 1) ไม่ดันบรรทัดสูงกว่าบรรทัดข้างๆ - ทุกการ์ดแถบเท่ากัน */
+.opf-foot-txt .opf-num { display: inline-block; line-height: 1; }
+.opf-foot-count {
+    flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 1px;
+    padding-left: 10px; border-left: 1px solid rgba(0, 0, 0, .08); text-align: right; line-height: 1.25;
+}
+.opf-foot-count small { font-size: 12px; color: var(--opf-muted); }
+.opf-foot-count > span { font-size: 12px; font-weight: 600; color: var(--foot-ink); white-space: nowrap; }
+.opf-foot-count b { font-size: 20px; font-weight: 700; line-height: 1.1; }
+.opf-foot-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding-top: 8px; border-top: 1px dashed rgba(0, 0, 0, .1); }
+.opf-flag {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 12px; line-height: 1.6; min-height: 24px; padding: 3px 10px 0; border-radius: 999px;
+    background: rgba(255, 255, 255, .8); color: var(--opf-muted);
+}
+.opf-flag.is-good { background: #fff; color: var(--opf-ready); }
+.opf-flag .bi { font-size: 12px; }
+.opf-prop-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; font-size: 12px; line-height: 1.6; color: var(--opf-muted); }
+.opf-prop-stats > span { display: inline-flex; align-items: center; gap: 4px; }
+.opf-prop-stats .bi { font-size: 12px; }
+.opf-prop-stats .opf-num { color: var(--opf-ink); font-weight: 700; }
+.opf-prop-stats em { font-style: normal; color: var(--opf-faint); }
+.opf-props.is-folded .opf-prop.is-more { display: none; }
+.opf-more {
+    display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+    min-height: 44px; margin-top: 12px; border-radius: 12px;
+    border: 1px solid var(--opf-gray300); background: #fff; color: var(--color-gray-700, #374151);
+    font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: background-color .15s ease;
+}
+@media (hover: hover) { .opf-more:hover { background: var(--opf-gray50); } }
+.opf-more .bi { font-size: 14px; }
+.opf-more[hidden] { display: none; }
+
+.opf-btn {
+    position: relative; overflow: hidden;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 42px; padding: 0 24px; border-radius: 12px; border: 0;
+    font-size: 14px; font-weight: 600; line-height: 1.2; text-decoration: none; flex: 1 1 200px;
+    transition: background-color .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+.opf-btn .bi { font-size: 16px; }
+.opf-btn.is-primary { background: var(--opf-g600); color: #fff; }
+@media (hover: hover) { .opf-btn.is-primary:hover { background: var(--opf-g700); color: #fff; } }
+.opf-btn.is-light { background: rgba(255, 255, 255, .12); color: #fff; border: 1px solid rgba(255, 255, 255, .3); }
+@media (hover: hover) { .opf-btn.is-light:hover { background: rgba(255, 255, 255, .22); color: #fff; } }
+.opf-btn.is-gold { background: linear-gradient(180deg, #FFC24D, #E89A0C); color: #2B1A00; box-shadow: 0 8px 18px -10px rgba(224, 138, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .4); }
+.opf-btn.is-gold::after {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 38%;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .55), rgba(255, 255, 255, 0));
+    transform: translateX(-140%) skewX(-18deg); pointer-events: none;
+}
+@media (hover: hover) { .opf-btn.is-gold:hover { filter: brightness(1.05); color: #2B1A00; } }
+.opf-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* ── วิธีคิด ── */
+.opf-how summary {
+    display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none;
+    font-size: 14px; font-weight: 700; color: var(--opf-ink); min-height: 32px;
+}
+.opf-how summary::-webkit-details-marker { display: none; }
+.opf-how-t { flex: 1 1 auto; min-width: 0; }
+.opf-how-caret { flex: none; margin-left: auto; font-size: 16px; color: var(--opf-muted); transition: transform .25s ease; }
+.opf-how[open] .opf-how-caret { transform: rotate(180deg); }
+.opf-how[open] ul { animation: opfFade .35s ease both; }
+.opf-how ul { margin: 12px 0 0; padding-left: 18px; list-style: disc; font-size: 13px; line-height: 1.75; color: var(--opf-muted); }
+.opf-how li + li { margin-top: 4px; }
+.opf-how b { color: var(--opf-ink); }
+
+/* ── ว่าง ── */
+.opf-empty { text-align: center; padding: 32px 20px; }
+.opf-empty h2 { font-size: 18px; font-weight: 700; margin: 0 0 6px; }
+.opf-empty p { font-size: 14px; color: var(--opf-muted); margin: 0 auto 18px; max-width: 420px; line-height: 1.65; }
+.opf-empty .opf-btn { flex: none; }
+
+@container (min-width: 400px) {
+    .opf-ring { width: 7.75em; height: 7.75em; }
+    .opf-ring-text b { font-size: 29px; }
+}
+@container (max-width: 575.98px) {
+    .opf-chart { padding-left: 0; }
+    .opf-chart-grid { left: 0; }
+    .opf-chart .opf-chart-grid em { display: none; }
+    .opf-bars { gap: 2px; }
+    .opf-bar-stack { width: 78%; }
+    .opf-bar-label { font-size: 10px; letter-spacing: -.2px; }
+}
+@container (min-width: 576px) {
+    .opf-zone-name { flex: 1 1 auto; }
+    .opf-zone-total { margin-right: 0; }
+    .opf-bars { gap: 6px; }
+    .opf-sky { height: calc(194px + var(--opf-code-extra)); }
+    .opf-sky-controls { grid-template-columns: auto minmax(150px, 1fr) auto; gap: 10px; margin-top: 8px; }
+    .opf-sky-step { min-width: 0; min-height: 36px; padding: 0 12px 0 8px; gap: 4px; border-radius: 10px; }
+    .opf-sky-step[data-opf-sky-next] { padding: 0 8px 0 12px; }
+    .opf-sky-step > span { display: inline; }
+    .opf-sky-step .bi { font-size: 16px; }
+}
+/* คอมที่มีเมาส์: ไม่ต้องบอกวิธีใช้ (ปุ่ม + เมาส์ลาก/ล้อเลื่อนเห็นได้เอง) เหลือช่วงที่กำลังดู + แถบตำแหน่ง */
+@container (min-width: 900px) {
+    @media (hover: hover) { .opf-sky-state small { display: none; } }
+}
+@container (min-width: 768px) {
+    .opf-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .opf-kpi { padding: 16px; }
+    .opf-kpi-val b { font-size: 30px; }
+    .opf-bars { height: 230px; }
+    .opf-bar-label { font-size: 12px; }
+    .opf-trend-plot { height: 240px; }
+    .opf-trend-axis li { font-size: 11px; }
+    .opf-trend-axis li.is-odd { visibility: visible; }
+    .opf-mini-item { grid-template-columns: 10px auto minmax(0, 1fr) auto; }
+    .opf-mini em { grid-column: auto; justify-self: end; }
+    .opf-dot { grid-row: auto; align-self: center; margin-top: 0; }
+    .opf-btn { flex: 0 0 auto; }
+    /* การ์ดทรัพย์เห็นรูปเด่น: รูปด้านบน ป้ายสถานะ + ขนาดลอยบนรูป · เนื้อหากินที่ว่างที่เหลือ แถบสถานะอยู่ล่างสุดทุกใบเสมอ */
+    .opf-props { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    /* flex ในแนวตั้ง: ป้ายเจ้าของ/หัวบิลอยู่ติดใต้ชื่อ ส่วนแถบสถานะดันลงล่างสุดเสมอ (margin-top: auto) การ์ดแถวเดียวกันแถบจึงเรียงเสมอกัน */
+    .opf-prop-in { display: flex; flex-direction: column; align-items: stretch; padding: 10px; gap: 10px; }
+    /* การ์ดแถวเดียวกันสูงเท่ากัน: ส่วนที่เหลือ (ใบที่ไม่มีแถวเสริม) แบ่งเป็นช่องไฟในแถบสถานะ ไม่เหลือช่องว่างสีขาวกลางการ์ด */
+    .opf-prop-foot { margin-top: auto; flex: 1 1 auto; justify-content: center; }
+    .opf-prop-img { width: 100%; height: 160px; border-radius: 12px; }
+    .opf-prop-img::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 55%; background: linear-gradient(180deg, rgba(17, 24, 39, 0), rgba(17, 24, 39, .45)); pointer-events: none; }
+    .opf-pill--img { display: inline-flex; position: absolute; top: 10px; left: 10px; z-index: 2; }
+    .opf-img-area {
+        display: inline-flex; position: absolute; right: 10px; bottom: 10px; z-index: 2;
+        padding: 2px 10px; border-radius: 999px; background: rgba(17, 24, 39, .55); color: #fff; font-size: 12px; font-weight: 700; line-height: 1.5;
+        -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    }
+    .opf-pill--body, .opf-m--area { display: none; }
+    .opf-prop-body { padding: 0 4px; }
+    .opf-foot-txt b { font-size: 14px; line-height: 20px; }
+}
+@container (min-width: 900px) {
+    .opf-hero-panel {
+        grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.1fr);
+        grid-template-areas: "ring main chips" "sky sky sky";
+        gap: 10px 28px; margin-top: 20px; padding-top: 20px;
+    }
+    .opf-ring { width: 9.5em; height: 9.5em; }
+    .opf-ring-text b { font-size: 36px; }
+    .opf-ring-text b small { font-size: 18px; }
+    .opf-hero-big b { font-size: 40px; }
+    .opf-status-list { justify-content: flex-end; }
+    /* คอม: ตึกกว้าง ป้ายรหัสแทบไม่ต้องยก ช่องเหนือตึกเหลือ 44px (พอให้ป้ายชี้ของตึกสูงสุด) - fitCodes() เพิ่มให้เองถ้าป้ายต้องใช้ระดับมากกว่านั้น
+       ความสูงตัวตึกเท่าเดิม (220 - 62 = 202 - 44) · ฮีโร่ไม่มีแถบว่างใหญ่เหนือเส้นขอบฟ้า */
+    .opf-sky { height: calc(202px + var(--opf-code-extra)); padding-top: calc(44px + var(--opf-code-extra)); }
+}
+@container (min-width: 940px) {
+    .opf-props { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* หน้ากว้างขึ้นตามแถบเมนู: รูปการ์ดสูงขึ้นตาม ไม่เป็นแถบยาวแบน */
+@container (min-width: 1200px) { .opf-prop-img { height: 180px; } }
+@container (max-width: 327.98px) {
+    .opf-hero-panel { grid-template-columns: minmax(0, 1fr); grid-template-areas: "ring" "main" "chips" "sky"; justify-items: center; text-align: center; }
+    .opf-hero-big, .opf-hero-total { justify-content: center; }
+    .opf-status-list { justify-content: center; }
+    /* 320px + ตัวอักษรใหญ่: ตัดคำซ้ำ "กำลังดู" ออก เหลือช่วง/จำนวนที่สำคัญและให้คำแนะนำห่อได้โดยไม่ทับปุ่ม */
+    .opf-sky-range-prefix { display: none; }
+    .opf-sky-state strong { width: 100%; white-space: normal; }
+    .opf-sky-state small .bi { display: none; }
+    .opf-sky-state small > span { white-space: normal; }
+    .opf-kpi-val b { font-size: 26px; }
+    /* จอแคบมาก: ตัวนับถอยหลังลงมาเป็นบรรทัดใต้ข้อความ (ข้างๆ เหลือที่ให้ข้อความแค่ราว 85px ตัวอักษรหักเป็น 4 บรรทัด) */
+    .opf-foot-main { flex-wrap: wrap; row-gap: 6px; }
+    .opf-foot-count { flex: 1 0 100%; flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 6px; padding: 6px 0 0 46px; border-left: 0; text-align: left; }
+}
+
+/* ── ทรัพย์อื่นในพอร์ต (ที่ดิน/ทรัพย์คิดแยก · โครงการในอนาคต) ── */
+/* สองกล่องซ้ายขวาสูงเท่ากัน (user, 2026-11-25: "เห็นซ้ายขวาไหม มันไม่เท่ากัน"): กล่องยืดตามกัน · ตั้งแต่ 900px ใช้ subgrid ให้หัว/คำอธิบาย/รายการ/ปุ่ม "แสดงอีก"
+   ของสองกล่องอยู่แถวเดียวกัน แม้คำอธิบายฝั่งหนึ่งขึ้น 3 บรรทัด อีกฝั่ง 2 บรรทัด · แถวทุกแถวสูงเท่ากัน (ชื่อบรรทัดเดียว ขนาด + ป้ายสถานะ 2 ชั้น) */
+.opf-others { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.opf-other {
+    --o-c: var(--opf-g700); --o-bg: var(--opf-gray50); --o-line: var(--opf-gray100);
+    display: flex; flex-direction: column; min-width: 0; padding: 16px; border-radius: 16px; border: 1px solid var(--o-line); box-shadow: var(--opf-shadow);
+    background-color: #fff; background-image: linear-gradient(180deg, var(--o-bg) 0, rgba(255, 255, 255, 0) 170px);
+}
+/* สองกล่องสีพื้นเดียวกัน (รอบ 8 ลดสี: เดิมเขียว/ฟ้าอมเขียว) แยกกันด้วยชื่อและไอคอน */
+.opf-other-hd { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 44px; }
+.opf-other-name { flex: 1 1 9em; min-width: 0; font-size: 14px; font-weight: 700; line-height: 24px; color: var(--opf-ink); }
+.opf-other-n {
+    flex: none; display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; border-radius: 999px;
+    background: #fff; border: 1px solid var(--opf-gray200); font-size: 12px; color: var(--opf-muted); box-shadow: var(--opf-shadow);
+}
+.opf-other-n b { font-size: 20px; color: var(--o-c); }
+.opf-other-text { margin: 12px 0 14px; font-size: 13px; line-height: 1.7; color: var(--opf-muted); }
+.opf-ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; }
+.opf-ol li {
+    border: 1px solid var(--opf-gray200); border-radius: 12px; background: #fff; overflow: hidden;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+@media (hover: hover) { .opf-ol li:hover { border-color: var(--opf-gray300); box-shadow: var(--opf-shadow); } }
+.opf-ol-item { font-family: var(--opf-font); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-height: 66px; padding: 10px 12px; color: var(--opf-ink); text-decoration: none; }
+@media (hover: hover) { a.opf-ol-item:hover { color: var(--opf-ink); } }
+a.opf-ol-item:focus-visible { outline: 2px solid var(--opf-g500); outline-offset: -2px; }
+.opf-ol-tile {
+    flex: none; width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    background: var(--o-bg); color: var(--o-c); box-shadow: inset 0 0 0 1px var(--o-line);
+}
+.opf-ol-tile .bi { font-family: bootstrap-icons; font-size: 18px; line-height: 1; }
+.opf-ol-tile .bi::before { vertical-align: 0; }
+/* จอแคบมาก/ตัวอักษรใหญ่: ฝั่งขนาด+ป้ายสถานะลงไปอยู่บรรทัดใต้ชื่อ (ไม่บีบรหัสให้หัก 3 บรรทัด) */
+.opf-ol-main { flex: 1 1 7.5em; min-width: 7.5em; display: flex; flex-direction: column; gap: 2px; }
+.opf-ol-main b { font-size: 14px; line-height: 20px; white-space: nowrap; }
+.opf-ol-title { font-size: 12px; line-height: 18px; color: var(--opf-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.opf-ol-side { flex: none; margin-left: auto; max-width: 100%; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.opf-ol-sqm { font-size: 12px; line-height: 18px; color: var(--opf-muted); white-space: nowrap; }
+/* ป้ายสถานะ = ชิป .pd-badge เหมือนการ์ดทรัพย์ (สีทึบจากระบบ ตัวอักษรขาว) · ไอคอนกับข้อความอยู่บรรทัดเดียวกัน (inline) ใช้ baseline เดียวกัน */
+.opf-ol-chip {
+    display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    height: 24px; padding: 1px 10px 0; border-radius: 8px; font-size: 12px; font-weight: 600; line-height: 22px; color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, .22);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, .25) 0%, rgba(255, 255, 255, 0) 55%);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .16), inset 0 1px 0 rgba(255, 255, 255, .3);
+}
+.opf-ol-chip .bi { display: inline-block; font-family: bootstrap-icons; font-size: 12px; line-height: 1; vertical-align: -2px; margin-right: 4px; position: relative; top: 0; }
+.opf-ol-chip .bi::before { vertical-align: 0; }
+.opf-ol-rest { margin-top: 8px; }
+.opf-ol-rest > .opf-ol { margin-top: 0; }
+@container (max-width: 479.98px) {
+    .opf-other { padding: 14px 12px; }
+    .opf-ol-item { gap: 10px; padding: 10px; }
+    .opf-ol-tile { width: 36px; height: 36px; border-radius: 10px; }
+}
+@container (min-width: 900px) {
+    .opf-others { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .opf-other:only-child { grid-column: 1 / -1; }
+}
+@supports (grid-template-rows: subgrid) {
+    @container (min-width: 900px) {
+        .opf-others { grid-template-rows: auto auto 1fr auto; }
+        /* row-gap 0: subgrid รับ gap 14px ของ .opf-others มาด้วย หัวกล่องกับคำอธิบายเลยห่างเกิน (ระยะใช้ margin ของแต่ละแถวแทน) */
+        .opf-other { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; }
+    }
+}
+
+/* "ว่างมา N วัน" = เขียว (ว่าง) ไม่ใช่อำพัน */
+.opf-mini em.is-ready { color: var(--opf-ready); background: var(--opf-ready-bg); }
+
+/* ── รูปวาดตึก (ประกาศที่มีแต่ผังโครงการ ไม่มีภาพถ่าย - PortfolioCoverPhoto plan_only) ──
+   วัสดุเดียวกับเส้นขอบฟ้าในฮีโร่: ท้องฟ้าเขียวเข้ม จุดกริด พื้นดิน ตึกกลางภาพตามโทนของหลังนั้น (หน้าต่างไฟเหลือง/อำพัน ตึกว่างเขียวมีธง) */
+.opf-prop-img.is-art { background: var(--opf-g900); }
+.opf-art {
+    position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden;
+    background: radial-gradient(80% 70% at 80% 0%, rgba(154, 216, 114, .22) 0%, rgba(154, 216, 114, 0) 60%),
+        linear-gradient(165deg, var(--opf-g900) 0%, var(--opf-g800) 50%, var(--opf-g700) 100%);
+}
+.opf-art::before {
+    content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, .14) 1px, transparent 1.5px); background-size: 12px 12px;
+    -webkit-mask-image: linear-gradient(180deg, #000, transparent 75%); mask-image: linear-gradient(180deg, #000, transparent 75%);
+}
+.opf-art::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 20%;
+    border-top: 1.5px solid rgba(255, 255, 255, .38); background: linear-gradient(180deg, rgba(154, 216, 114, .18), rgba(154, 216, 114, .04));
+}
+.opf-art-side { position: absolute; bottom: 20%; width: 17%; background: rgba(255, 255, 255, .09); }
+.opf-art-side.is-l { left: 13%; height: 28%; }
+.opf-art-side.is-r { right: 13%; height: 38%; }
+.opf-art-b {
+    position: absolute; z-index: 1; bottom: 20%; left: 50%; width: 36%; height: 50%; transform: translateX(-50%);
+    clip-path: var(--roof, none);
+    background-color: #0f1d0a;
+    background-image: radial-gradient(var(--win, rgba(255, 224, 130, .96)) 1.2px, transparent 1.7px), linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 45%);
+    background-size: 6px 7px, 100% 100%; background-position: 2px 10px, 0 0;
+}
+.opf-art-b.is-roof1 { --roof: polygon(0 12%, 50% 0, 100% 12%, 100% 100%, 0 100%); }
+.opf-art-b.is-roof2 { --roof: polygon(0 100%, 0 22%, 33% 0, 33% 22%, 66% 0, 66% 22%, 100% 0, 100% 100%); }
+.opf-art.is-soon .opf-art-b { --win: rgba(255, 170, 50, .97); }
+.opf-art.is-ready .opf-art-b, .opf-art.is-project .opf-art-b { --roof: none; background-image: none; }
+.opf-art.is-ready .opf-art-b { background-color: var(--opf-g500); border: 2px solid var(--opf-g200); }
+.opf-art.is-ready .opf-art-b::before { content: ""; position: absolute; left: calc(50% - .75px); bottom: 100%; width: 1.5px; height: 14px; background: var(--opf-g200); }
+.opf-art.is-ready .opf-art-b::after { content: ""; position: absolute; left: 50%; bottom: calc(100% + 7px); width: 10px; height: 7px; background: var(--opf-g300); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.opf-art.is-project .opf-art-b { background-color: rgba(60, 200, 220, .12); background-image: repeating-linear-gradient(135deg, rgba(110, 225, 240, .55) 0 2px, transparent 2px 6px); border: 2px solid rgba(110, 225, 240, .95); }
+.opf-art.is-none .opf-art-b { background-color: rgba(255, 255, 255, .22); background-image: none; }
+
+/* ── โหมดนำเสนอ (ปุ่ม "นำเสนอเต็มจอ" / ?present=1) ──
+   ซ่อนแถบเมนูซ้าย หัวหน้า แถบล่าง ท้ายเว็บ ของ layouts/app ([data-layout]) · หน้ากว้างขึ้น · แต่ละหัวข้อเต็มหนึ่งจอแบบสไลด์ · แถบควบคุมล่างกลาง (ก่อนหน้า/ถัดไป/ออก) + ลูกศรคีย์บอร์ด
+   เต็มจอจริงผ่าน Fullscreen API ถ้าเบราว์เซอร์ให้ (iPhone ไม่มี = ซ่อนส่วนของเว็บอย่างเดียว) · JS: partials/script.blade.php "โหมดนำเสนอ" */
+html.opf-present [data-layout="sidebar"], html.opf-present [data-layout="topbar"], html.opf-present [data-layout="footer"],
+html.opf-present [data-layout="bottom-nav"], html.opf-present #flash-container, html.opf-present .opf-hero-actions, html.opf-present .opf-note { display: none !important; }
+html.opf-present [data-layout="column"] { margin-left: 0 !important; }
+html.opf-present body { padding-bottom: 0 !important; }
+html.opf-present .opf-page { padding-bottom: 96px; }
+html.opf-present .opf-card[id], html.opf-present .opf-kpis { scroll-margin-top: 24px; }
+.opf-deck {
+    position: fixed; z-index: 1040; left: 50%; bottom: 18px; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 999px;
+    background: rgba(28, 53, 20, .94); color: #fff; box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .08);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    max-width: calc(100vw - 24px);
+}
+.opf-deck[hidden] { display: none; }
+/* ไม่ขยับเมาส์/กดปุ่ม 2.5 วินาที = แถบจางหาย ไม่บังเนื้อหาตอนนำเสนอ · ขยับเมาส์ แตะจอ หรือกดปุ่มใดก็กลับมา */
+.opf-deck { transition: opacity .35s ease; }
+.opf-deck.is-idle { opacity: 0; }
+.opf-deck-btn {
+    flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-width: 44px; height: 44px; padding: 0 12px; border: 0; border-radius: 999px;
+    background: rgba(255, 255, 255, .1); color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: background-color .2s ease;
+}
+@media (hover: hover) { .opf-deck-btn:hover:not(:disabled) { background: rgba(255, 255, 255, .2); } }
+.opf-deck-btn:disabled { opacity: .35; cursor: default; }
+.opf-deck-btn:focus-visible { outline: 2px solid var(--opf-g200); outline-offset: 2px; }
+.opf-deck-btn .bi { font-size: 18px; }
+.opf-deck-btn.is-exit { background: rgba(255, 255, 255, .06); }
+.opf-deck-state { min-width: 0; padding: 0 8px; text-align: center; line-height: 1.25; }
+.opf-deck-state b { display: block; font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 42vw; }
+.opf-deck-state small { display: block; font-size: 12px; color: rgba(255, 255, 255, .65); }
+.opf-deck-btn > span { display: none; }
+@media (min-width: 576px) { .opf-deck-btn > span { display: inline; } .opf-deck-state b { max-width: 260px; } }
+
+
+/* ลิงก์ลัด #opfList / #opfMonths เลื่อนนุ่มแบบ Bootstrap (สคริปต์ของหน้าปิดชั่วคราวตอนเลื่อนเอง) */
+@media (prefers-reduced-motion: no-preference) { html:has(.opf-page) { scroll-behavior: smooth; } }
+/* เครื่องตั้งลดการเคลื่อนไหว: ภาพเคลื่อนไหวจบทันที ไม่วนซ้ำ (property.css ของ happyest) · สคริปต์ของหน้าแสดงทุกส่วนทันที */
+@media (prefers-reduced-motion: reduce) {
+    .opf-page *, .opf-page *::before, .opf-page *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

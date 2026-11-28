@@ -33,9 +33,11 @@
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.stat-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+@media (hover: hover) {
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -67,19 +69,20 @@
     ];
 @endphp
 
-{{-- ── Hero ────────────────────────────────────────────────────────────────── --}}
-<div class="relative overflow-hidden rounded-2xl mb-4"
-     style="background:linear-gradient(135deg,#0f2027 0%,#203a43 50%,#2c5364 100%)">
+{{-- ── Hero: การ์ดเขียวอ่อน ag-hero แบบหน้าหลัก/บันทึกมิเตอร์ ───────────────────────────────────
+     เดิมพื้นน้ำเงินเข้ม ตัวหนังสือขาวจาง 38% (ความคมชัด ~2:1 อ่านยาก) และหน้าตาไม่เข้าชุดกับหน้าอื่นของระบบ (ตรวจ UX/UI 2026-11-28) --}}
+<div class="ag-hero relative overflow-hidden rounded-2xl mb-4">
 
-    <div class="pointer-events-none absolute -top-16 -right-16 w-60 h-60 rounded-full"
-         style="background:radial-gradient(circle,rgba(99,179,237,.10),transparent)"></div>
-    <div class="pointer-events-none absolute -bottom-12 left-1/3 w-48 h-48 rounded-full"
-         style="background:radial-gradient(circle,rgba(74,222,128,.07),transparent)"></div>
+    <div class="hero-shimmer-bar"></div>
+    <div class="hero-glow" style="width:220px;height:220px;top:-60px;right:-60px;background:rgba(154,216,114,0.12);"></div>
+    <div class="hero-blob-1 pointer-events-none absolute -top-10 -right-10 w-44 h-44 rounded-full bg-brand-700 opacity-30"></div>
+    <div class="hero-blob-3 pointer-events-none absolute -bottom-8 right-4 w-32 h-32 rounded-full bg-brand-800 opacity-40"></div>
 
     <div class="relative p-4 lg:p-5" style="z-index:2">
         <div class="flex items-center gap-2 mb-3">
-            <h2 class="text-sm font-black text-white tracking-wide">ภาพรวมการเช่า</h2>
-            <span class="text-[10px] px-2 py-0.5 rounded-full" style="background:rgba(255,255,255,.09);color:rgba(255,255,255,.45)">
+            <h2 class="text-sm font-black text-brand-950 tracking-wide">ภาพรวมการเช่า</h2>
+            <span class="text-[12px] font-medium px-2 py-0.5 rounded-full border"
+                  style="background:var(--ag-hero-glass);border-color:var(--ag-hero-glass-border);color:var(--ag-hero-text)">
                 {{ now()->day . ' ' . $thM[now()->month-1] . ' ' . (now()->year+543) }}
             </span>
         </div>
@@ -88,43 +91,43 @@
 
             <div class="w-full sm:flex-1 sm:min-w-0">
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    <div class="stat-card rounded-xl p-3 text-center" style="background:rgba(255,255,255,.07)">
-                        <p class="text-2xl font-black text-white tabular-nums leading-none">{{ $totalProps }}</p>
-                        <p class="text-[10px] mt-1" style="color:rgba(255,255,255,.38)">ทรัพย์ทั้งหมด</p>
+                    <div class="stat-card rounded-xl p-3 text-center border" style="background:var(--ag-hero-glass);border-color:var(--ag-hero-glass-border)">
+                        <p class="text-2xl font-black text-brand-950 tabular-nums leading-none">{{ $totalProps }}</p>
+                        <p class="text-[12px] font-medium mt-1" style="color:var(--ag-hero-text)">ทรัพย์ทั้งหมด</p>
                     </div>
-                    <div class="stat-card rounded-xl p-3 text-center" style="background:rgba(239,68,68,.13)">
-                        <p class="text-2xl font-black tabular-nums leading-none" style="color:#ef4444">{{ $totalOccupied }}</p>
-                        <p class="text-[10px] mt-1" style="color:rgba(239,68,68,.70)">ไม่ว่าง</p>
+                    <div class="stat-card rounded-xl p-3 text-center border border-red-100 bg-white/80">
+                        <p class="text-2xl font-black text-red-600 tabular-nums leading-none">{{ $totalOccupied }}</p>
+                        <p class="text-[12px] font-medium mt-1 text-red-700">ไม่ว่าง</p>
                     </div>
-                    <div class="stat-card rounded-xl p-3 text-center" style="background:rgba(34,197,94,.13)">
-                        <p class="text-2xl font-black tabular-nums leading-none" style="color:#22c55e">{{ $totalVacant }}</p>
-                        <p class="text-[10px] mt-1" style="color:rgba(34,197,94,.70)">ว่าง</p>
+                    <div class="stat-card rounded-xl p-3 text-center border border-green-100 bg-white/80">
+                        <p class="text-2xl font-black text-green-700 tabular-nums leading-none">{{ $totalVacant }}</p>
+                        <p class="text-[12px] font-medium mt-1 text-green-800">ว่าง</p>
                     </div>
-                    <div class="stat-card rounded-xl p-3 text-center" style="background:rgba(255,255,255,.07)">
-                        <p class="text-2xl font-black text-white tabular-nums leading-none">{{ $byManager->count() }}</p>
-                        <p class="text-[10px] mt-1" style="color:rgba(255,255,255,.38)">ผู้บริหาร</p>
+                    <div class="stat-card rounded-xl p-3 text-center border" style="background:var(--ag-hero-glass);border-color:var(--ag-hero-glass-border)">
+                        <p class="text-2xl font-black text-brand-950 tabular-nums leading-none">{{ $byManager->count() }}</p>
+                        <p class="text-[12px] font-medium mt-1" style="color:var(--ag-hero-text)">ผู้บริหาร</p>
                     </div>
                 </div>
             </div>
 
             {{-- Donut with mini legend --}}
-            <div class="stat-card flex-shrink-0 flex flex-row items-center gap-4 w-full sm:w-auto rounded-xl p-3"
-                 style="background:rgba(255,255,255,.07)">
+            <div class="stat-card flex-shrink-0 flex flex-row items-center gap-4 w-full sm:w-auto rounded-xl p-3 border"
+                 style="background:var(--ag-hero-glass);border-color:var(--ag-hero-glass-border)">
                 <div class="relative flex-shrink-0 mx-auto sm:mx-0" style="width:84px;height:84px">
                     <canvas id="heroDonut" width="84" height="84" style="width:84px;height:84px"></canvas>
                     <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none overflow-hidden">
-                        <span class="font-black tabular-nums leading-none" style="color:#22c55e;font-size:16px">{{ $vacancyRate }}%</span>
-                        <span style="color:rgba(255,255,255,.45);font-size:9px;margin-top:2px">ว่าง</span>
+                        <span class="font-black tabular-nums leading-none text-green-700" style="font-size:16px">{{ $vacancyRate }}%</span>
+                        <span class="text-[12px] font-medium" style="color:var(--ag-hero-text);margin-top:2px">ว่าง</span>
                     </div>
                 </div>
                 <div class="flex flex-col gap-1.5 min-w-0">
                     <div class="flex items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full flex-shrink-0" style="background:#22c55e"></span>
-                        <span class="text-[11px] tabular-nums whitespace-nowrap" style="color:rgba(255,255,255,.68)">ว่าง {{ $totalVacant }} อสังหา</span>
+                        <span class="text-[12px] tabular-nums whitespace-nowrap" style="color:var(--ag-hero-text)">ว่าง {{ $totalVacant }} อสังหา</span>
                     </div>
                     <div class="flex items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full flex-shrink-0" style="background:#ef4444"></span>
-                        <span class="text-[11px] tabular-nums whitespace-nowrap" style="color:rgba(255,255,255,.68)">ไม่ว่าง {{ $totalOccupied }} อสังหา</span>
+                        <span class="text-[12px] tabular-nums whitespace-nowrap" style="color:var(--ag-hero-text)">ไม่ว่าง {{ $totalOccupied }} อสังหา</span>
                     </div>
                 </div>
             </div>
@@ -154,9 +157,9 @@
         <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-1.5 sm:gap-2 mb-4">
             <div>
                 <h3 class="text-sm font-bold text-gray-800">จำนวนอสังหาแต่ละผู้บริหาร</h3>
-                <p class="text-[11px] text-gray-400 mt-0.5">อสังหาทั้งหมดที่ดูแล (แยกตามสถานะ)</p>
+                <p class="text-[12px] text-gray-500 mt-0.5">อสังหาทั้งหมดที่ดูแล (แยกตามสถานะ)</p>
             </div>
-            <div class="flex items-center gap-3 text-[10px] text-gray-400 flex-shrink-0">
+            <div class="flex items-center gap-3 text-[12px] text-gray-500 flex-shrink-0">
                 <span class="flex items-center gap-1">
                     <span class="inline-block w-2 h-2 rounded-sm" style="background:#ef4444"></span>ไม่ว่าง
                 </span>
@@ -188,9 +191,9 @@
         <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-1.5 sm:gap-2 mb-4">
             <div>
                 <h3 class="text-sm font-bold text-gray-800">เปอร์เซ็นต์อสังหาว่างแต่ละผู้บริหาร</h3>
-                <p class="text-[11px] text-gray-400 mt-0.5">สัดส่วนอสังหาว่างเทียบกับอสังหาทั้งหมด</p>
+                <p class="text-[12px] text-gray-500 mt-0.5">สัดส่วนอสังหาว่างเทียบกับอสังหาทั้งหมด</p>
             </div>
-            <div class="flex items-center gap-3 text-[10px] text-gray-400 flex-shrink-0">
+            <div class="flex items-center gap-3 text-[12px] text-gray-500 flex-shrink-0">
                 <span class="flex items-center gap-1">
                     <span class="inline-block w-2 h-2 rounded-sm" style="background:#ef4444"></span>ไม่ว่าง
                 </span>
@@ -206,7 +209,7 @@
                     <div class="min-w-0 flex-1">
                         <p class="text-xs font-semibold text-gray-700 truncate" title="{{ $row['name'] }}">{{ $row['name'] }}</p>
                     </div>
-                    <span class="text-xs font-bold tabular-nums flex-shrink-0" style="color:#22c55e">{{ $row['vrate'] }}%</span>
+                    <span class="text-xs font-bold tabular-nums flex-shrink-0" style="color:#15803d">{{ $row['vrate'] }}%</span>
                 </div>
                 <div class="flex h-2.5 rounded-full overflow-hidden bg-gray-100">
                     <div class="h-full" style="width:{{ $row['rate'] }}%;background:#ef4444"></div>
@@ -229,7 +232,7 @@
         </svg>
     </div>
     <p class="text-sm font-semibold text-gray-500">ยังไม่มีข้อมูลอสังหาริมทรัพย์</p>
-    <p class="text-xs text-gray-400 mt-1">ข้อมูลจะปรากฏเมื่อมีการเพิ่มอสังหาในระบบ</p>
+    <p class="text-xs text-gray-500 mt-1">ข้อมูลจะปรากฏเมื่อมีการเพิ่มอสังหาในระบบ</p>
 </div>
 @else
 <div class="flex items-center justify-between mb-2 px-1">
@@ -284,19 +287,19 @@
                 @if($mgr->manager_code || $mgr->manager_pass_decode)
                 <div class="flex items-center gap-1.5 flex-wrap mb-1.5">
                     @if($mgr->manager_code)
-                        <span class="font-mono text-[10px] text-brand-600 bg-brand-50 border border-brand-100 px-1.5 py-0.5 rounded flex-shrink-0">
+                        <span class="font-mono text-[12px] text-brand-700 bg-brand-50 border border-brand-100 px-1.5 py-0.5 rounded flex-shrink-0">
                             {{ $mgr->manager_code }}
                         </span>
                     @endif
                     @if($mgr->manager_pass_decode)
-                        <span class="font-mono text-[10px] text-purple-600 bg-purple-50 border border-purple-100 px-1.5 py-0.5 rounded flex-shrink-0">
+                        <span class="font-mono text-[12px] text-purple-600 bg-purple-50 border border-purple-100 px-1.5 py-0.5 rounded flex-shrink-0">
                             🔑 {{ $mgr->manager_pass_decode }}
                         </span>
                     @endif
                 </div>
                 @endif
 
-                <div class="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs flex-wrap">
+                <div class="flex items-center gap-1.5 sm:gap-2 text-[12px] sm:text-xs flex-wrap">
                     <span @click.stop="filter = 'all'; open = true"
                           :class="filter === 'all' ? 'bg-blue-100 ring-1 ring-blue-300' : 'hover:bg-blue-50'"
                           class="inline-flex items-center gap-1 sm:gap-1.5 font-semibold text-blue-700 cursor-pointer px-1.5 py-0.5 rounded-md transition-colors">
@@ -317,14 +320,14 @@
                     </span>
                     @if($mgrRevenue > 0)
                         <span class="text-brand-700 font-bold tabular-nums">
-                            ฿{{ number_format($mgrRevenue, 0) }}<span class="text-gray-400 font-normal">/ด.</span>
+                            ฿{{ number_format($mgrRevenue, 0) }}<span class="text-gray-500 font-normal">/ด.</span>
                         </span>
                     @endif
                 </div>
             </div>
 
             {{-- Expand icon --}}
-            <svg class="w-5 h-5 text-gray-400 flex-shrink-0 transition-transform duration-200"
+            <svg class="w-5 h-5 text-gray-500 flex-shrink-0 transition-transform duration-200"
                  :class="open ? 'rotate-180' : ''"
                  fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
@@ -346,15 +349,15 @@
                 <table class="w-full text-left">
                     <thead style="background:#f9fafb">
                         <tr>
-                            <th class="px-3 py-2 text-[10px] font-semibold text-gray-500 uppercase tracking-wide">รหัส</th>
-                            <th class="px-3 py-2 text-[10px] font-semibold text-gray-500 uppercase tracking-wide">กลุ่มอสังหา</th>
-                            <th class="px-3 py-2 text-[10px] font-semibold text-gray-500 uppercase tracking-wide">ชื่อทรัพย์</th>
-                            <th class="px-3 py-2 text-[10px] font-semibold text-gray-500 uppercase tracking-wide text-right">ราคา/ด.</th>
-                            <th class="px-3 py-2 text-[10px] font-semibold text-gray-500 uppercase tracking-wide hidden lg:table-cell">ผู้เช่า</th>
-                            <th class="px-3 py-2 text-[10px] font-semibold text-gray-500 uppercase tracking-wide hidden xl:table-cell">วันเข้าอยู่</th>
-                            <th class="px-3 py-2 text-[10px] font-semibold text-gray-500 uppercase tracking-wide hidden xl:table-cell">วันสิ้นสุด</th>
-                            <th class="px-3 py-2 text-[10px] font-semibold text-gray-500 uppercase tracking-wide hidden xl:table-cell text-center">จำนวนเดือน</th>
-                            <th class="px-3 py-2 text-[10px] font-semibold text-gray-500 uppercase tracking-wide text-center">สถานะ</th>
+                            <th class="px-3 py-2 text-[12px] font-semibold text-gray-500 uppercase tracking-wide">รหัส</th>
+                            <th class="px-3 py-2 text-[12px] font-semibold text-gray-500 uppercase tracking-wide">กลุ่มอสังหา</th>
+                            <th class="px-3 py-2 text-[12px] font-semibold text-gray-500 uppercase tracking-wide">ชื่อทรัพย์</th>
+                            <th class="px-3 py-2 text-[12px] font-semibold text-gray-500 uppercase tracking-wide text-right">ราคา/ด.</th>
+                            <th class="px-3 py-2 text-[12px] font-semibold text-gray-500 uppercase tracking-wide hidden lg:table-cell">ผู้เช่า</th>
+                            <th class="px-3 py-2 text-[12px] font-semibold text-gray-500 uppercase tracking-wide hidden xl:table-cell">วันเข้าอยู่</th>
+                            <th class="px-3 py-2 text-[12px] font-semibold text-gray-500 uppercase tracking-wide hidden xl:table-cell">วันสิ้นสุด</th>
+                            <th class="px-3 py-2 text-[12px] font-semibold text-gray-500 uppercase tracking-wide hidden xl:table-cell text-center">จำนวนเดือน</th>
+                            <th class="px-3 py-2 text-[12px] font-semibold text-gray-500 uppercase tracking-wide text-center">สถานะ</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-50">
@@ -390,7 +393,7 @@
                         <tr x-show="filter === 'all' || filter === '{{ $prop->is_occupied ? 'occupied' : 'vacant' }}'"
                             class="hover:bg-gray-50/50 transition-colors">
                             <td class="px-3 py-2">
-                                <span class="font-mono text-[10px] font-bold text-brand-700 bg-brand-50 border border-brand-100 px-1.5 py-0.5 rounded">
+                                <span class="font-mono text-[12px] font-bold text-brand-700 bg-brand-50 border border-brand-100 px-1.5 py-0.5 rounded">
                                     {{ $prop->property_code ?: '-' }}
                                 </span>
                             </td>
@@ -398,7 +401,7 @@
                                 @if($prop->property_group_name)
                                     <span class="text-xs text-gray-700 whitespace-nowrap">{{ $prop->property_group_name }}</span>
                                 @else
-                                    <span class="text-gray-300 text-xs">-</span>
+                                    <span class="text-gray-500 text-xs">-</span>
                                 @endif
                             </td>
                             <td class="px-3 py-2">
@@ -407,19 +410,19 @@
                             <td class="px-3 py-2 text-right">
                                 @if($rent > 0)
                                     <span class="text-sm font-bold text-gray-900 tabular-nums">{{ number_format($rent, 0) }}</span>
-                                    <span class="text-[10px] text-gray-400">฿</span>
+                                    <span class="text-[12px] text-gray-500">฿</span>
                                 @else
-                                    <span class="text-gray-300 text-xs">-</span>
+                                    <span class="text-gray-500 text-xs">-</span>
                                 @endif
                             </td>
                             <td class="px-3 py-2 hidden lg:table-cell">
                                 @if($prop->is_occupied && $tenantName)
                                     <p class="text-xs font-medium text-gray-700 max-w-xs truncate">{{ $tenantName }}</p>
                                     @if($prop->booking?->tenant_mobile)
-                                        <p class="text-[10px] text-gray-400 mt-0.5">{{ $prop->booking->tenant_mobile }}</p>
+                                        <p class="text-[12px] text-gray-500 mt-0.5">{{ $prop->booking->tenant_mobile }}</p>
                                     @endif
                                 @else
-                                    <span class="text-gray-300 text-xs">-</span>
+                                    <span class="text-gray-500 text-xs">-</span>
                                 @endif
                             </td>
                             <td class="px-3 py-2 text-xs text-gray-600 hidden xl:table-cell">
@@ -432,14 +435,14 @@
                                 @if($monthCount !== null)
                                     <span class="inline-flex items-center gap-0.5">
                                         {{ $monthCount }}
-                                        <span class="text-[10px] text-gray-400">ด.</span>
+                                        <span class="text-[12px] text-gray-500">ด.</span>
                                     </span>
                                 @else
-                                    <span class="text-gray-300">-</span>
+                                    <span class="text-gray-500">-</span>
                                 @endif
                             </td>
                             <td class="px-3 py-2 text-center">
-                                <span class="inline-flex items-center gap-1 text-[10px] font-bold {{ $statusBadgeClasses[$prop->status_color] }} border px-2 py-1 rounded-full transition-all duration-200 hover:shadow-md">
+                                <span class="inline-flex items-center gap-1 text-[12px] font-bold {{ $statusBadgeClasses[$prop->status_color] }} border px-2 py-1 rounded-full transition-all duration-200 hover:shadow-md">
                                     <span class="w-1.5 h-1.5 rounded-full {{ $statusDotClasses[$prop->status_color] }} {{ $prop->is_occupied ? 'animate-pulse' : '' }}"></span>
                                     {{ $prop->status_label }}
                                 </span>
@@ -483,10 +486,10 @@
                 @endphp
                 <div x-show="filter === 'all' || filter === '{{ $prop->is_occupied ? 'occupied' : 'vacant' }}'" class="px-3 py-3">
                     <div class="flex items-center justify-between gap-2 mb-2">
-                        <span class="font-mono text-[10px] font-bold text-brand-700 bg-brand-50 border border-brand-100 px-1.5 py-0.5 rounded">
+                        <span class="font-mono text-[12px] font-bold text-brand-700 bg-brand-50 border border-brand-100 px-1.5 py-0.5 rounded">
                             {{ $prop->property_code ?: '-' }}
                         </span>
-                        <span class="inline-flex items-center gap-1 text-[10px] font-bold {{ $statusBadgeClasses[$prop->status_color] }} border px-2 py-1 rounded-full transition-all duration-200">
+                        <span class="inline-flex items-center gap-1 text-[12px] font-bold {{ $statusBadgeClasses[$prop->status_color] }} border px-2 py-1 rounded-full transition-all duration-200">
                             <span class="w-1.5 h-1.5 rounded-full {{ $statusDotClasses[$prop->status_color] }} {{ $prop->is_occupied ? 'animate-pulse' : '' }}"></span>
                             {{ $prop->status_label }}
                         </span>
@@ -508,25 +511,25 @@
                         <div class="space-y-1.5 text-xs">
                             @if($tenantName)
                                 <div class="flex items-start gap-2">
-                                    <span class="text-gray-400 flex-shrink-0 w-16">ผู้เช่า:</span>
+                                    <span class="text-gray-500 flex-shrink-0 w-16">ผู้เช่า:</span>
                                     <span class="text-gray-700 font-medium">{{ $tenantName }}</span>
                                 </div>
                             @endif
                             @if($contractStartDate)
                                 <div class="flex items-start gap-2">
-                                    <span class="text-gray-400 flex-shrink-0 w-16">เข้าอยู่:</span>
+                                    <span class="text-gray-500 flex-shrink-0 w-16">เข้าอยู่:</span>
                                     <span class="text-gray-600">{{ $contractStartDate }}</span>
                                 </div>
                             @endif
                             @if($contractEndDate)
                                 <div class="flex items-start gap-2">
-                                    <span class="text-gray-400 flex-shrink-0 w-16">สิ้นสุด:</span>
+                                    <span class="text-gray-500 flex-shrink-0 w-16">สิ้นสุด:</span>
                                     <span class="text-gray-600">{{ $contractEndDate }}</span>
                                 </div>
                             @endif
                             @if($monthCount !== null)
                                 <div class="flex items-start gap-2">
-                                    <span class="text-gray-400 flex-shrink-0 w-16">ระยะเวลา:</span>
+                                    <span class="text-gray-500 flex-shrink-0 w-16">ระยะเวลา:</span>
                                     <span class="text-gray-700 font-semibold">{{ $monthCount }} เดือน</span>
                                 </div>
                             @endif
@@ -539,7 +542,7 @@
             {{-- Empty state when the active filter matches nothing --}}
             <div x-show="(filter === 'vacant' && {{ $mgr->vacant_count }} === 0) || (filter === 'occupied' && {{ $mgr->occupied_count }} === 0)"
                  class="px-4 py-6 text-center">
-                <p class="text-xs text-gray-400">ไม่มีอสังหาในสถานะนี้</p>
+                <p class="text-xs text-gray-500">ไม่มีอสังหาในสถานะนี้</p>
             </div>
 
             {{-- Card footer --}}
@@ -568,7 +571,7 @@
                 </div>
                 @if($mgrRevenue > 0)
                     <span class="text-sm font-bold text-brand-700 tabular-nums flex-shrink-0">
-                        ฿{{ number_format($mgrRevenue, 0) }}<span class="text-gray-400 font-normal text-xs ml-1">/ด.</span>
+                        ฿{{ number_format($mgrRevenue, 0) }}<span class="text-gray-500 font-normal text-xs ml-1">/ด.</span>
                     </span>
                 @endif
             </div>
@@ -584,7 +587,8 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
 (function () {
-    Chart.defaults.font.family = "Sarabun, 'Noto Sans Thai', sans-serif";
+    // ฟอนต์เดียวกับทั้งระบบ (IBM Plex Sans Thai จาก --font-sans) - เดิมชี้ไป Sarabun ที่ไม่ได้โหลด
+    Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
     Chart.defaults.font.size   = 12;
 
     // Hero donut: green=ว่าง, red=ไม่ว่าง

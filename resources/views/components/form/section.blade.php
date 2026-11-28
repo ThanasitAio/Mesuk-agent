@@ -25,7 +25,7 @@
         <span class="w-5 h-0.5 {{ $barColor }} rounded flex-shrink-0"></span>
         {{ $title }}
         @if($subtitle)
-            <span class="text-xs text-gray-400 font-normal normal-case tracking-normal">{{ $subtitle }}</span>
+            <span class="text-xs text-gray-500 font-normal normal-case tracking-normal">{{ $subtitle }}</span>
         @endif
     </h3>
     <div class="grid grid-cols-1 {{ $colsClass }} gap-4">

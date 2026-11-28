@@ -8,7 +8,7 @@
     @elseif($paginator->hasPages())
         {{ $paginator->links() }}
         @unless($slot->isEmpty())
-            <p class="text-xs text-gray-400 text-center mt-2">{{ $slot }}</p>
+            <p class="text-xs text-gray-500 text-center mt-2">{{ $slot }}</p>
         @endunless
     @endif
 </div>

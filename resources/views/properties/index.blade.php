@@ -359,7 +359,7 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
         <div class="relative flex items-start justify-between gap-1.5">
             <div class="min-w-0">
                 <p class="text-xl sm:text-2xl font-black text-gray-900 tabular-nums leading-none">{{ $totalAll }}</p>
-                <p class="text-[10px] sm:text-xs text-gray-500 font-medium mt-1.5 leading-tight">ทรัพย์ทั้งหมด</p>
+                <p class="text-[12px] sm:text-xs text-gray-500 font-medium mt-1.5 leading-tight">ทรัพย์ทั้งหมด</p>
             </div>
             <div class="w-8 h-8 sm:w-10 sm:h-10 flex-shrink-0 rounded-xl bg-gradient-to-br from-slate-500 to-slate-700 flex items-center justify-center shadow-md shadow-slate-200">
                 <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -373,7 +373,7 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
         <div class="relative flex items-start justify-between gap-1.5">
             <div class="min-w-0">
                 <p class="text-xl sm:text-2xl font-black text-red-600 tabular-nums leading-none">{{ $totalActive }}</p>
-                <p class="text-[10px] sm:text-xs text-red-500 font-medium mt-1.5 leading-tight">ไม่ว่าง</p>
+                <p class="text-[12px] sm:text-xs text-red-600 font-medium mt-1.5 leading-tight">ไม่ว่าง</p>
             </div>
             <div class="w-8 h-8 sm:w-10 sm:h-10 flex-shrink-0 rounded-xl bg-gradient-to-br from-red-400 to-red-600 flex items-center justify-center shadow-md shadow-red-200">
                 <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -386,8 +386,8 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
         <div class="pointer-events-none absolute -top-4 -right-4 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-emerald-50"></div>
         <div class="relative flex items-start justify-between gap-1.5">
             <div class="min-w-0">
-                <p class="text-xl sm:text-2xl font-black text-green-600 tabular-nums leading-none">{{ $totalAvailable }}</p>
-                <p class="text-[10px] sm:text-xs text-green-500 font-medium mt-1.5 leading-tight">ว่าง</p>
+                <p class="text-xl sm:text-2xl font-black text-green-700 tabular-nums leading-none">{{ $totalAvailable }}</p>
+                <p class="text-[12px] sm:text-xs text-green-700 font-medium mt-1.5 leading-tight">ว่าง</p>
             </div>
             <div class="w-8 h-8 sm:w-10 sm:h-10 flex-shrink-0 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center shadow-md shadow-emerald-200">
                 <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -400,8 +400,8 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
         <div class="pointer-events-none absolute -top-4 -right-4 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-amber-50"></div>
         <div class="relative flex items-start justify-between gap-1.5">
             <div class="min-w-0">
-                <p class="text-xl sm:text-2xl font-black text-yellow-600 tabular-nums leading-none">{{ $totalBooked }}</p>
-                <p class="text-[10px] sm:text-xs text-yellow-600 font-medium mt-1.5 leading-tight">จอง</p>
+                <p class="text-xl sm:text-2xl font-black text-yellow-700 tabular-nums leading-none">{{ $totalBooked }}</p>
+                <p class="text-[12px] sm:text-xs text-yellow-700 font-medium mt-1.5 leading-tight">จอง</p>
             </div>
             <div class="w-8 h-8 sm:w-10 sm:h-10 flex-shrink-0 rounded-xl bg-gradient-to-br from-yellow-400 to-yellow-600 flex items-center justify-center shadow-md shadow-yellow-200">
                 <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -415,7 +415,7 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
         <div class="relative flex items-start justify-between gap-1.5">
             <div class="min-w-0">
                 <p class="text-xl sm:text-2xl font-black text-blue-600 tabular-nums leading-none">{{ $totalFutureProject }}</p>
-                <p class="text-[10px] sm:text-xs text-blue-500 font-medium mt-1.5 leading-tight">โครงการในอนาคต</p>
+                <p class="text-[12px] sm:text-xs text-blue-600 font-medium mt-1.5 leading-tight">โครงการในอนาคต</p>
             </div>
             <div class="w-8 h-8 sm:w-10 sm:h-10 flex-shrink-0 rounded-xl bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center shadow-md shadow-blue-200">
                 <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -434,14 +434,14 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
         x-on:click="filter = (filter === 'slip_needed' ? 'all' : 'slip_needed')"
         class="w-full flex items-center gap-3 bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3.5 mb-3 text-left transition-transform active:scale-[0.99]">
     <div class="w-8 h-8 bg-amber-100 rounded-lg flex items-center justify-center flex-shrink-0">
-        <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg class="w-4 h-4 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
         </svg>
     </div>
     <div class="flex-1 min-w-0">
         <p class="text-sm font-semibold text-amber-700">ยังไม่แนบสลิป<span x-text="slipMonth ? ' เดือน' + slipMonthLabel : ''"></span> <span class="font-bold"><span x-text="slipNeededCount">{{ $totalSlipNeeded }}</span> อสังหา</span></p>
         @if($totalSlipNeededRent > 0 || $totalSlipNeededUtility > 0)
-        <div x-show="!slipMonth" class="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 text-[11px] text-amber-600">
+        <div x-show="!slipMonth" class="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 text-[12px] text-amber-700">
             @if($totalSlipNeededRent > 0)
                 <span>ค่าเช่า {{ $totalSlipNeededRent }} อสังหา</span>
             @endif
@@ -450,10 +450,10 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
             @endif
         </div>
         @endif
-        <p class="text-xs text-amber-500 mt-0.5" x-text="filter === 'slip_needed' ? 'กำลังกรองอยู่ - แตะอีกครั้งเพื่อดูทั้งหมด' : 'แตะเพื่อกรองดูเฉพาะอสังหาที่ยังไม่แนบสลิป'"></p>
+        <p class="text-xs text-amber-700 mt-0.5" x-text="filter === 'slip_needed' ? 'กำลังกรองอยู่ - แตะอีกครั้งเพื่อดูทั้งหมด' : 'แตะเพื่อกรองดูเฉพาะอสังหาที่ยังไม่แนบสลิป'"></p>
     </div>
     <svg class="w-4 h-4 flex-shrink-0 transition-transform"
-         :class="filter === 'slip_needed' ? 'rotate-90 text-amber-600' : 'text-amber-400'"
+         :class="filter === 'slip_needed' ? 'rotate-90 text-amber-700' : 'text-amber-700'"
          fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
     </svg>
@@ -463,7 +463,7 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
         x-on:click="filter = (filter === 'slip_verify' ? 'all' : 'slip_verify')"
         class="w-full flex items-center gap-3 bg-blue-50 border border-blue-200 rounded-2xl px-4 py-3.5 mb-3 text-left transition-transform active:scale-[0.99]">
     <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
-        <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
         </svg>
     </div>
@@ -487,15 +487,15 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
 <div class="flex flex-col gap-2.5 mb-4">
     <div class="flex flex-col sm:flex-row gap-2.5">
     <div class="relative flex-1 min-w-0 border border-gray-300 rounded-xl bg-white transition-all focus-within:ring-2 focus-within:ring-brand-500/20 focus-within:border-brand-500">
-        <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
         </svg>
         <input type="text"
                x-model="search"
                placeholder="ค้นหาชื่อทรัพย์ รหัส หรือชื่อลูกค้า..."
-               class="w-full pl-11 pr-9 py-3 text-sm bg-transparent focus:outline-none text-gray-800 placeholder-gray-400">
+               class="w-full pl-11 pr-9 py-3 text-sm bg-transparent focus:outline-none text-gray-800 placeholder-gray-500">
         <button x-show="search" x-cloak @click="search = ''"
-                class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500 transition-colors focus:outline-none"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 transition-colors focus:outline-none"
                 tabindex="-1">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -516,36 +516,36 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
     </div>
     <div class="flex gap-1.5 bg-gray-100 rounded-xl p-1.5 overflow-x-auto">
         <button @click="filter = 'all'"
-                :class="filter === 'all' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+                :class="filter === 'all' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-800'"
                 class="flex-shrink-0 px-3 sm:px-3.5 py-2 sm:py-2.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap">ทั้งหมด</button>
         <button @click="filter = 'active'"
-                :class="filter === 'active' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+                :class="filter === 'active' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-800'"
                 class="flex-shrink-0 px-3 sm:px-3.5 py-2 sm:py-2.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap">ไม่ว่าง</button>
         <button @click="filter = 'available'"
-                :class="filter === 'available' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+                :class="filter === 'available' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-800'"
                 class="flex-shrink-0 px-3 sm:px-3.5 py-2 sm:py-2.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap">ว่าง</button>
         <button @click="filter = 'booked'"
-                :class="filter === 'booked' ? 'bg-white text-yellow-700 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+                :class="filter === 'booked' ? 'bg-white text-yellow-700 shadow-sm' : 'text-gray-600 hover:text-gray-800'"
                 class="flex-shrink-0 px-3 sm:px-3.5 py-2 sm:py-2.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap">จอง</button>
         @if($totalFutureProject > 0)
         <button @click="filter = 'future_project'"
-                :class="filter === 'future_project' ? 'bg-white text-blue-700 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+                :class="filter === 'future_project' ? 'bg-white text-blue-700 shadow-sm' : 'text-gray-600 hover:text-gray-800'"
                 class="flex-shrink-0 px-3 sm:px-3.5 py-2 sm:py-2.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap">โครงการในอนาคต</button>
         @endif
         @if($totalSlipNeeded > 0 || $totalSlipVerify > 0 || ! empty($slipMonthOptions))
         <button @click="filter = 'slip_needed'"
                 x-show="slipNeededCount > 0 || filter === 'slip_needed'" @if($totalSlipNeeded === 0) x-cloak @endif
-                :class="filter === 'slip_needed' ? 'bg-white text-amber-700 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+                :class="filter === 'slip_needed' ? 'bg-white text-amber-700 shadow-sm' : 'text-gray-600 hover:text-gray-800'"
                 class="flex-shrink-0 px-3 sm:px-3.5 py-2 sm:py-2.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap flex items-center gap-1">
             รอสลิป
-            <span x-text="slipNeededCount" class="text-[10px] font-bold bg-amber-500 text-white rounded-full min-w-4 h-4 px-1 flex items-center justify-center leading-none flex-shrink-0">{{ $totalSlipNeeded }}</span>
+            <span x-text="slipNeededCount" class="text-[10px] font-bold num-badge bg-amber-700 text-white rounded-full min-w-4 h-4 px-1 flex items-center justify-center leading-none flex-shrink-0">{{ $totalSlipNeeded }}</span>
         </button>
         <button @click="filter = 'slip_verify'"
                 x-show="slipVerifyCount > 0 || filter === 'slip_verify'" @if($totalSlipVerify === 0) x-cloak @endif
-                :class="filter === 'slip_verify' ? 'bg-white text-blue-700 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+                :class="filter === 'slip_verify' ? 'bg-white text-blue-700 shadow-sm' : 'text-gray-600 hover:text-gray-800'"
                 class="flex-shrink-0 px-3 sm:px-3.5 py-2 sm:py-2.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap flex items-center gap-1">
             แนบแล้ว
-            <span x-text="slipVerifyCount" class="text-[10px] font-bold bg-blue-500 text-white rounded-full min-w-4 h-4 px-1 flex items-center justify-center leading-none flex-shrink-0">{{ $totalSlipVerify }}</span>
+            <span x-text="slipVerifyCount" class="text-[10px] font-bold num-badge bg-blue-600 text-white rounded-full min-w-4 h-4 px-1 flex items-center justify-center leading-none flex-shrink-0">{{ $totalSlipVerify }}</span>
         </button>
         @endif
     </div>
@@ -585,7 +585,7 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
                         <p class="font-semibold text-gray-800 truncate leading-snug">{{ $row->property->title ?? '-' }}</p>
                         @endif
                         @if($row->booking?->booking_code)
-                        <p class="font-mono text-[11px] text-gray-400 mt-0.5" title="เลขที่จอง">{{ $row->booking->booking_code }}</p>
+                        <p class="font-mono text-[12px] text-gray-500 mt-0.5" title="เลขที่จอง">{{ $row->booking->booking_code }}</p>
                         @endif
                     </div>
                     <svg class="w-4 h-4 text-gray-300 flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -594,14 +594,14 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
                 </div>
 
                 <div class="flex items-center justify-between gap-2 flex-wrap mt-2">
-                    <span class="inline-flex items-center gap-1 text-[10px] font-semibold {{ $badgeClasses[$row->statusColor] }} border px-2 py-0.5 rounded-full">
+                    <span class="inline-flex items-center gap-1 text-[12px] font-semibold {{ $badgeClasses[$row->statusColor] }} border px-2 py-0.5 rounded-full">
                         <span class="w-1.5 h-1.5 rounded-full {{ $dotClasses[$row->statusColor] }} {{ $row->statusPulse ? 'animate-pulse' : '' }}"></span>{{ $row->statusLabel }}
                     </span>
                     @if($row->isOverlapping)
-                    <span class="text-[10px] font-semibold text-purple-500">· ต่อสัญญา</span>
+                    <span class="text-[12px] font-semibold text-purple-600">· ต่อสัญญา</span>
                     @endif
                     @if($row->booking?->monthly_rent)
-                    <span class="text-xs font-bold text-gray-700 tabular-nums">{{ $fmtAmt($row->booking->monthly_rent) }} <span class="font-normal text-gray-400 text-[10px]">฿/ด.</span></span>
+                    <span class="text-xs font-bold text-gray-700 tabular-nums">{{ $fmtAmt($row->booking->monthly_rent) }} <span class="font-normal text-gray-500 text-[12px]">฿/ด.</span></span>
                     @endif
                 </div>
             </div>
@@ -615,17 +615,17 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
                          class="w-5 h-5 rounded-full object-cover flex-shrink-0 ring-1 ring-gray-200">
                 @else
                     <div class="w-5 h-5 rounded-full bg-brand-600 flex items-center justify-center flex-shrink-0">
-                        <span class="text-white text-[9px] font-bold leading-none">{{ $row->tenantInitial }}</span>
+                        <span class="text-white text-[12px] font-bold leading-none">{{ $row->tenantInitial }}</span>
                     </div>
                 @endif
                 <span class="min-w-0 text-xs text-gray-700 font-medium">{{ $row->tenantFullName }}</span>
                 @if($row->tenant?->mobile)
-                <span class="text-[10px] text-gray-400 flex-shrink-0">· {{ $row->tenant->mobile }}</span>
+                <span class="text-[12px] text-gray-500 flex-shrink-0">· {{ $row->tenant->mobile }}</span>
                 @endif
             </div>
 
             <div x-show="monthStatusText(@js($row->slipMonths))" x-cloak>
-                <span class="inline-flex items-center text-[10px] font-semibold border px-2 py-0.5 rounded-full"
+                <span class="inline-flex items-center text-[12px] font-semibold border px-2 py-0.5 rounded-full"
                       :class="monthStatusClass(@js($row->slipMonths))"
                       x-text="slipMonthLabel + ': ' + monthStatusText(@js($row->slipMonths))"></span>
             </div>
@@ -634,12 +634,12 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
 
             @php $displayDate = $row->actualMoveIn ?? $row->contractStart ?? $row->checkIn; @endphp
             @if($displayDate || $row->contractEnd || $row->rentalMonths)
-            <div class="text-[10px] text-gray-400 leading-relaxed flex flex-wrap gap-x-1">
+            <div class="text-[12px] text-gray-500 leading-relaxed flex flex-wrap gap-x-1">
                 @if($displayDate)
-                <span>เข้าอยู่: {{ $displayDate->locale('th')->translatedFormat('j M Y') }}</span>
+                <span>เข้าอยู่: {{ \App\Helpers\ThaiDate::format($displayDate, 'j M Y') }}</span>
                 @endif
                 @if($row->contractEnd)
-                <span>· สิ้นสุด: {{ $row->contractEnd->locale('th')->translatedFormat('j M Y') }}</span>
+                <span>· สิ้นสุด: {{ \App\Helpers\ThaiDate::format($row->contractEnd, 'j M Y') }}</span>
                 @endif
                 @if($row->rentalMonths)
                 <span>· {{ $row->rentalMonths }} เดือน</span>
@@ -652,7 +652,7 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
 
     @foreach($vacantRows as $row)
     <div x-show="matchRow('{{ $row->filterType }}', @js($row->searchText), false, false)"
-         class="property-row bg-white rounded-2xl border border-gray-100 p-4 opacity-75">
+         class="property-row bg-gray-50 rounded-2xl border border-gray-200 p-4">
         <div class="flex items-center gap-3">
             <div class="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 bg-gray-100 relative">
                 @if($row->imageUrl)
@@ -673,11 +673,11 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
                 <p class="font-medium text-gray-600 truncate leading-snug">{{ $row->property->title ?? '-' }}</p>
                 @endif
                 <div class="flex items-center gap-2 mt-1.5 flex-wrap">
-                    <span class="inline-flex items-center gap-1 text-[10px] font-semibold {{ $badgeClasses[$row->statusColor] }} border px-2 py-0.5 rounded-full">
+                    <span class="inline-flex items-center gap-1 text-[12px] font-semibold {{ $badgeClasses[$row->statusColor] }} border px-2 py-0.5 rounded-full">
                         <span class="w-1.5 h-1.5 rounded-full {{ $dotClasses[$row->statusColor] }}"></span>{{ $row->statusLabel }}
                     </span>
                     @if($row->property->price_per_month)
-                    <span class="text-xs text-gray-500 tabular-nums">{{ $fmtAmt($row->property->price_per_month) }} <span class="text-[10px] text-gray-400">฿/เดือน</span></span>
+                    <span class="text-xs text-gray-500 tabular-nums">{{ $fmtAmt($row->property->price_per_month) }} <span class="text-[12px] text-gray-500">฿/เดือน</span></span>
                     @endif
                 </div>
             </div>
@@ -692,12 +692,12 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
 {{-- ============================================================ --}}
 <x-table>
     <x-slot:head>
-        <th class="text-right text-[11px] font-semibold text-gray-400 uppercase tracking-wide px-5 py-3.5 w-12">ลำดับ</th>
-        <th class="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wide px-5 py-3.5">ทรัพย์สิน</th>
-        <th class="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wide px-5 py-3.5">ผู้เช่า</th>
-        <th class="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wide px-5 py-3.5">สถานะ / การชำระ</th>
-        <th class="text-right text-[11px] font-semibold text-gray-400 uppercase tracking-wide px-5 py-3.5 hidden md:table-cell">ค่าเช่า/เดือน</th>
-        <th class="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wide px-5 py-3.5 hidden lg:table-cell lg:w-72 xl:w-80">ข้อมูลสัญญา</th>
+        <th class="text-right text-[12px] font-semibold text-gray-500 uppercase tracking-wide px-5 py-3.5 w-12">ลำดับ</th>
+        <th class="text-left text-[12px] font-semibold text-gray-500 uppercase tracking-wide px-5 py-3.5">ทรัพย์สิน</th>
+        <th class="text-left text-[12px] font-semibold text-gray-500 uppercase tracking-wide px-5 py-3.5">ผู้เช่า</th>
+        <th class="text-left text-[12px] font-semibold text-gray-500 uppercase tracking-wide px-5 py-3.5">สถานะ / การชำระ</th>
+        <th class="text-right text-[12px] font-semibold text-gray-500 uppercase tracking-wide px-5 py-3.5 hidden md:table-cell">ค่าเช่า/เดือน</th>
+        <th class="text-left text-[12px] font-semibold text-gray-500 uppercase tracking-wide px-5 py-3.5 hidden lg:table-cell lg:w-72 xl:w-80">ข้อมูลสัญญา</th>
         <th class="px-5 py-3.5 w-10"></th>
     </x-slot:head>
 
@@ -710,7 +710,7 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
         @keypress.enter="window.location='{{ route('properties.show', $row->property->id) }}?booking={{ $row->bookingId }}'">
 
         {{-- Col ลำดับ --}}
-        <td class="px-5 py-3.5 text-right align-top text-xs text-gray-400 tabular-nums row-num"></td>
+        <td class="px-5 py-3.5 text-right align-top text-xs text-gray-500 tabular-nums row-num"></td>
 
         {{-- Col 1: ทรัพย์สิน --}}
         <td class="px-5 py-3.5 align-top">
@@ -720,7 +720,7 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
                 <p class="font-semibold text-gray-800 group-hover:text-brand-600 transition-colors leading-snug">{{ $row->property->title ?? '-' }}</p>
             @endif
             @if($row->booking?->booking_code)
-                <p class="font-mono text-[11px] text-gray-400 mt-0.5 whitespace-nowrap" title="เลขที่จอง">{{ $row->booking->booking_code }}</p>
+                <p class="font-mono text-[12px] text-gray-500 mt-0.5 whitespace-nowrap" title="เลขที่จอง">{{ $row->booking->booking_code }}</p>
             @endif
         </td>
 
@@ -738,7 +738,7 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
                 <div class="min-w-0">
                     <p class="text-xs font-semibold text-gray-700">{{ $row->tenantFullName }}</p>
                     @if($row->tenant?->mobile)
-                    <p class="text-[11px] text-gray-400 mt-0.5">{{ $row->tenant->mobile }}</p>
+                    <p class="text-[12px] text-gray-500 mt-0.5">{{ $row->tenant->mobile }}</p>
                     @endif
                 </div>
             </div>
@@ -747,17 +747,17 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
         {{-- Col 3: สถานะ + การชำระ --}}
         <td class="px-5 py-3.5 align-top">
             <div class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold {{ $badgeClasses[$row->statusColor] }} border px-2 py-0.5 rounded-full whitespace-nowrap">
+                <span class="inline-flex items-center gap-1.5 text-[12px] font-semibold {{ $badgeClasses[$row->statusColor] }} border px-2 py-0.5 rounded-full whitespace-nowrap">
                     <span class="w-1.5 h-1.5 rounded-full {{ $dotClasses[$row->statusColor] }} {{ $row->statusPulse ? 'animate-pulse' : '' }}"></span>{{ $row->statusLabel }}
                 </span>
                 @if($row->isOverlapping)
-                <span class="text-[10px] font-semibold text-purple-500 whitespace-nowrap">· ต่อสัญญา</span>
+                <span class="text-[12px] font-semibold text-purple-600 whitespace-nowrap">· ต่อสัญญา</span>
                 @endif
             </div>
 
             <div class="mt-2 space-y-1">
                 <div x-show="monthStatusText(@js($row->slipMonths))" x-cloak>
-                    <span class="inline-flex items-center text-[10px] font-semibold border px-2 py-0.5 rounded-full whitespace-nowrap"
+                    <span class="inline-flex items-center text-[12px] font-semibold border px-2 py-0.5 rounded-full whitespace-nowrap"
                           :class="monthStatusClass(@js($row->slipMonths))"
                           x-text="slipMonthLabel + ': ' + monthStatusText(@js($row->slipMonths))"></span>
                 </div>
@@ -769,9 +769,9 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
         <td class="px-5 py-3.5 text-right tabular-nums hidden md:table-cell align-top">
             @if($row->booking)
                 <span class="font-bold text-gray-800">{{ $fmtAmt($row->booking->monthly_rent) }}</span>
-                <span class="text-xs text-gray-400">฿</span>
+                <span class="text-xs text-gray-500">฿</span>
             @else
-                <span class="text-gray-400">-</span>
+                <span class="text-gray-500">-</span>
             @endif
         </td>
 
@@ -780,42 +780,42 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
             <div class="space-y-1.5 text-xs">
                 @if($row->actualMoveIn)
                 <div class="flex gap-3 text-gray-500">
-                    <span class="text-gray-400 w-24 flex-shrink-0 whitespace-nowrap">เข้าอยู่จริง</span>
-                    <span class="whitespace-nowrap">{{ $row->actualMoveIn->locale('th')->translatedFormat('j F Y') }}</span>
+                    <span class="text-gray-500 w-24 flex-shrink-0 whitespace-nowrap">เข้าอยู่จริง</span>
+                    <span class="whitespace-nowrap">{{ \App\Helpers\ThaiDate::format($row->actualMoveIn, 'j F Y') }}</span>
                 </div>
                 @endif
                 @if($row->contractStart)
                 <div class="flex gap-3 text-gray-500">
-                    <span class="text-gray-400 w-24 flex-shrink-0 whitespace-nowrap">ตามสัญญา</span>
-                    <span class="whitespace-nowrap">{{ $row->contractStart->locale('th')->translatedFormat('j F Y') }}</span>
+                    <span class="text-gray-500 w-24 flex-shrink-0 whitespace-nowrap">ตามสัญญา</span>
+                    <span class="whitespace-nowrap">{{ \App\Helpers\ThaiDate::format($row->contractStart, 'j F Y') }}</span>
                 </div>
                 @elseif($row->checkIn && !$row->actualMoveIn)
                 <div class="flex gap-3 text-gray-500">
-                    <span class="text-gray-400 w-24 flex-shrink-0 whitespace-nowrap">เริ่มเช่า</span>
-                    <span class="whitespace-nowrap">{{ $row->checkIn->locale('th')->translatedFormat('j F Y') }}</span>
+                    <span class="text-gray-500 w-24 flex-shrink-0 whitespace-nowrap">เริ่มเช่า</span>
+                    <span class="whitespace-nowrap">{{ \App\Helpers\ThaiDate::format($row->checkIn, 'j F Y') }}</span>
                 </div>
                 @endif
                 @if($row->contractEnd)
                 <div class="flex gap-3 text-gray-500">
-                    <span class="text-gray-400 w-24 flex-shrink-0 whitespace-nowrap">สิ้นสุด</span>
-                    <span class="whitespace-nowrap">{{ $row->contractEnd->locale('th')->translatedFormat('j F Y') }}</span>
+                    <span class="text-gray-500 w-24 flex-shrink-0 whitespace-nowrap">สิ้นสุด</span>
+                    <span class="whitespace-nowrap">{{ \App\Helpers\ThaiDate::format($row->contractEnd, 'j F Y') }}</span>
                 </div>
                 @endif
                 @if($row->rentalMonths)
-                <div class="flex gap-3 text-gray-400">
+                <div class="flex gap-3 text-gray-500">
                     <span class="w-24 flex-shrink-0 whitespace-nowrap">ระยะเวลาเช่า</span>
                     <span>{{ $row->rentalMonths }} เดือน</span>
                 </div>
                 @endif
                 @if(!$row->actualMoveIn && !$row->contractStart && !$row->checkIn && !$row->contractEnd && !$row->rentalMonths)
-                <span class="text-gray-300">-</span>
+                <span class="text-gray-500">-</span>
                 @endif
             </div>
         </td>
 
         {{-- Action --}}
         <td class="px-5 py-3.5 align-top">
-            <svg class="w-4 h-4 text-gray-300 group-hover:text-brand-500 transition-colors mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 text-gray-300 group-hover:text-brand-700 transition-colors mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
             </svg>
         </td>
@@ -824,9 +824,9 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
 
     @foreach($vacantRows as $row)
     <tr x-show="matchRow('{{ $row->filterType }}', @js($row->searchText), false, false)"
-        class="property-row hover:bg-gray-50/60 opacity-75">
+        class="property-row bg-gray-50 hover:bg-gray-100/70">
 
-        <td class="px-5 py-3.5 text-right text-xs text-gray-400 tabular-nums row-num"></td>
+        <td class="px-5 py-3.5 text-right text-xs text-gray-500 tabular-nums row-num"></td>
 
         <td class="px-5 py-3.5">
             @if($row->property->property_code)
@@ -836,10 +836,10 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
             @endif
         </td>
 
-        <td class="px-5 py-3.5 text-sm text-gray-400">-</td>
+        <td class="px-5 py-3.5 text-sm text-gray-500">-</td>
 
         <td class="px-5 py-3.5">
-            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold {{ $badgeClasses[$row->statusColor] }} border px-2 py-0.5 rounded-full">
+            <span class="inline-flex items-center gap-1.5 text-[12px] font-semibold {{ $badgeClasses[$row->statusColor] }} border px-2 py-0.5 rounded-full">
                 <span class="w-1.5 h-1.5 rounded-full {{ $dotClasses[$row->statusColor] }}"></span>{{ $row->statusLabel }}
             </span>
         </td>
@@ -847,13 +847,13 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
         <td class="px-5 py-3.5 text-right tabular-nums hidden md:table-cell">
             @if($row->property->price_per_month)
                 <span class="text-gray-500">{{ $fmtAmt($row->property->price_per_month) }}</span>
-                <span class="text-xs text-gray-400">฿</span>
+                <span class="text-xs text-gray-500">฿</span>
             @else
-                <span class="text-gray-400">-</span>
+                <span class="text-gray-500">-</span>
             @endif
         </td>
 
-        <td class="px-5 py-3.5 hidden lg:table-cell text-gray-400">-</td>
+        <td class="px-5 py-3.5 hidden lg:table-cell text-gray-500">-</td>
 
         <td class="px-5 py-3.5"></td>
     </tr>
@@ -868,7 +868,7 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
         </svg>
     </div>
     <p class="text-gray-700 font-semibold">ไม่มีข้อมูล</p>
-    <p class="text-sm text-gray-400 mt-1">ไม่พบรายการที่ตรงกับตัวกรองหรือคำค้นหานี้</p>
+    <p class="text-sm text-gray-500 mt-1">ไม่พบรายการที่ตรงกับตัวกรองหรือคำค้นหานี้</p>
 </div>
 @endif
 
@@ -882,7 +882,7 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
         </svg>
     </div>
     <p class="text-gray-800 font-bold">ยังไม่มีทรัพย์สินที่ดูแล</p>
-    <p class="text-sm text-gray-400 mt-1.5 max-w-xs mx-auto leading-relaxed">ระบบจะแสดงรายการเมื่อมีการมอบหมายอสังหาริมทรัพย์ให้คุณ</p>
+    <p class="text-sm text-gray-500 mt-1.5 max-w-xs mx-auto leading-relaxed">ระบบจะแสดงรายการเมื่อมีการมอบหมายอสังหาริมทรัพย์ให้คุณ</p>
 </div>
 @endif
 

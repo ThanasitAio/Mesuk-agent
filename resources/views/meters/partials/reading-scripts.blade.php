@@ -123,7 +123,7 @@
     const MeterDialog = (() => {
         const ICONS = {
             error:   { wrap: 'bg-red-100 text-red-600', dot: 'bg-red-400', path: 'M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z' },
-            warning: { wrap: 'bg-amber-100 text-amber-600', dot: 'bg-amber-400', path: 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.07 16.5c-.77.833.192 2.5 1.732 2.5z' },
+            warning: { wrap: 'bg-amber-100 text-amber-700', dot: 'bg-amber-400', path: 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.07 16.5c-.77.833.192 2.5 1.732 2.5z' },
             info:    { wrap: 'bg-blue-100 text-blue-600', dot: 'bg-blue-400', path: 'M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z' },
         };
         const OK_VARIANTS = {
@@ -207,7 +207,7 @@
             }
             if (o.hint) {
                 const p = document.createElement('p');
-                p.className = 'mt-2 text-xs text-gray-400';
+                p.className = 'mt-2 text-xs text-gray-500';
                 p.textContent = o.hint;
                 n.body.appendChild(p);
             }

@@ -28,7 +28,7 @@
 <div>
     @if($label)
         <label class="block text-sm font-medium text-gray-700 mb-1.5">
-            {{ $label }}@if($required) <span class="text-red-500">*</span>@endif
+            {{ $label }}@if($required) <span class="text-red-600">*</span>@endif
         </label>
     @endif
 

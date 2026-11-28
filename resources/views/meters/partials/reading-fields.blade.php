@@ -57,7 +57,7 @@
     $savedRestartPhotoSrc = $restartPhotoOn && $savedChanged && $reading?->old_meter_final_image_path
         ? route($imageRouteName, ['reading' => $reading->id, 'kind' => 'restart']) : '';
 
-    $condStar = fn () => $alreadyInvoiced ? '' : '<span class="text-red-500" title="ต้องกรอกเมื่อกรอกเลขปัจจุบัน" x-show="v.current !== \'\'"' . ($currentFilled ? '' : ' style="display: none"') . '>*</span>';
+    $condStar = fn () => $alreadyInvoiced ? '' : '<span class="text-red-600" title="ต้องกรอกเมื่อกรอกเลขปัจจุบัน" x-show="v.current !== \'\'"' . ($currentFilled ? '' : ' style="display: none"') . '>*</span>';
     $photoErr = fn (string $field) => $errors->has("readings.{$meter->id}.{$field}");
 @endphp
 <div data-meter-reading
@@ -82,9 +82,9 @@
             :value="$pad($previous)"
             disabled>
             @if($previous > $max)
-                <p class="text-red-500 text-xs mt-1.5">เกิน {{ $digits }} หลัก งวดเดือนก่อนกรอกผิด แก้งวดนั้นก่อน</p>
+                <p class="text-red-600 text-xs mt-1.5">เกิน {{ $digits }} หลัก งวดเดือนก่อนกรอกผิด แก้งวดนั้นก่อน</p>
             @else
-                <p class="text-gray-400 text-xs mt-1.5">ดึงจากเดือนก่อนอัตโนมัติ แก้ไขไม่ได้</p>
+                <p class="text-gray-500 text-xs mt-1.5">ดึงจากเดือนก่อนอัตโนมัติ แก้ไขไม่ได้</p>
             @endif
         </x-form.meter-digits>
     @else
@@ -100,7 +100,7 @@
             :is-default="$previousDefault"
             :disabled="$alreadyInvoiced">
             @unless($alreadyInvoiced)
-                <p class="text-gray-400 text-xs mt-1">
+                <p class="text-gray-500 text-xs mt-1">
                     @if($suggested && ! $reading)
                         เดือนก่อนไม่ได้จด ใช้เลขงวด {{ $suggested['period'] }}
                     @elseif($reading)
@@ -121,7 +121,7 @@
         :value="$currentValue"
         :disabled="$alreadyInvoiced">
         @unless($alreadyInvoiced)
-            <p class="text-gray-400 text-xs mt-1">{{ $digits }} หลัก ตามหน้าปัด เช่น {{ $example }}@unless($reading) · เว้นว่าง = ยังไม่จดตัวนี้@endunless</p>
+            <p class="text-gray-500 text-xs mt-1">{{ $digits }} หลัก ตามหน้าปัด เช่น {{ $example }}@unless($reading) · เว้นว่าง = ยังไม่จดตัวนี้@endunless</p>
             @if($next)
                 <p class="flex items-start gap-1 text-sky-700 text-xs mt-1">
                     <svg class="w-3.5 h-3.5 flex-shrink-0 mt-px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -153,7 +153,7 @@
             'disabled'  => $alreadyInvoiced,
         ])
         @unless($alreadyInvoiced)
-            <p class="text-gray-400 text-xs mt-1">รูปหน้าปัดที่เห็นเลขปัจจุบัน JPG/PNG</p>
+            <p class="text-gray-500 text-xs mt-1">รูปหน้าปัดที่เห็นเลขปัจจุบัน JPG/PNG</p>
         @endunless
     </div>
 </div>
@@ -166,18 +166,18 @@
             :class="{ 'bg-brand-600 border-brand-600 text-white': changed, 'bg-white border-gray-200 text-gray-500 hover:border-gray-300': ! changed }"
             :aria-pressed="changed ? 'true' : 'false'"
             @disabled($alreadyInvoiced)
-            class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border text-xs font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed {{ $changedInit ? 'bg-brand-600 border-brand-600 text-white' : 'bg-white border-gray-200 text-gray-500' }}">
+            class="tap-target inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border text-xs font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed {{ $changedInit ? 'bg-brand-600 border-brand-600 text-white' : 'bg-white border-gray-200 text-gray-500' }}">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>
         </svg>
         มิเตอร์เริ่มนับใหม่
     </button>
-    <span x-show="!changed" @if($changedInit) style="display: none" @endif class="text-[11px] text-gray-400">มิเตอร์วนกลับเป็น 0 หรือเปลี่ยนมิเตอร์ใหม่ (เช่น มิเตอร์เสีย)</span>
+    <span x-show="!changed" @if($changedInit) style="display: none" @endif class="text-[12px] text-gray-500">มิเตอร์วนกลับเป็น 0 หรือเปลี่ยนมิเตอร์ใหม่ (เช่น มิเตอร์เสีย)</span>
 </div>
 
 @if($reading?->meter_reset)
     {{-- แถวเก่าที่บันทึกแบบ "มิเตอร์รีเซ็ต" ไว้ (ก่อนตัดปุ่มนี้ หรือแอดมินบันทึก) - บันทึกซ้ำจากหน้านี้จะไม่ใช้สูตรรีเซ็ตแล้ว --}}
-    <p class="flex items-start gap-1.5 text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 mt-2">
+    <p class="flex items-start gap-1.5 text-[12px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 mt-2">
         <svg class="w-3.5 h-3.5 flex-shrink-0 mt-px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         <span>งวดนี้บันทึกแบบ "มิเตอร์รีเซ็ต" (แบบเดิม) ไว้@unless($alreadyInvoiced) ถ้าบันทึกซ้ำ ให้กด "มิเตอร์เริ่มนับใหม่" แล้วกรอกเลขให้ครบ@endunless</span>
     </p>
@@ -213,7 +213,7 @@
         @if($restartPhotoOn)
             {{-- รูปเลขสุดท้ายก่อนเริ่มนับใหม่ ไม่บังคับ - ปิดสวิตช์ = ช่องนี้ถูก disable และรูปเดิมของงวดนี้ถูกลบตอนบันทึก --}}
             <div class="col-span-2 lg:col-span-1" data-photo-slot="restart" data-saved-src="{{ $savedRestartPhotoSrc }}">
-                <label class="block text-sm font-medium text-gray-700 mb-1.5">รูปเลขสุดท้ายก่อนเริ่มนับใหม่ <span class="text-xs font-normal text-gray-400">(ถ้ามี)</span></label>
+                <label class="block text-sm font-medium text-gray-700 mb-1.5">รูปเลขสุดท้ายก่อนเริ่มนับใหม่ <span class="text-xs font-normal text-gray-500">(ถ้ามี)</span></label>
                 @include('meters.partials.photo-picker', [
                     'slot'      => 'restart',
                     'inputName' => $namePrefix . '[restart_image]',
@@ -223,12 +223,12 @@
                     'disabled'  => $alreadyInvoiced || ! $changedInit,
                 ])
                 @unless($alreadyInvoiced)
-                    <p class="text-gray-400 text-xs mt-1">รูปหน้าปัดที่เห็นเลขสุดท้าย ก่อนวนกลับหรือก่อนเปลี่ยนมิเตอร์</p>
+                    <p class="text-gray-500 text-xs mt-1">รูปหน้าปัดที่เห็นเลขสุดท้าย ก่อนวนกลับหรือก่อนเปลี่ยนมิเตอร์</p>
                 @endunless
             </div>
         @endif
     </div>
-    <p class="text-gray-400 text-xs mt-1.5 leading-relaxed">
+    <p class="text-gray-500 text-xs mt-1.5 leading-relaxed">
         <span class="inline-block w-2.5 h-2.5 rounded-sm bg-yellow-50 border border-yellow-300 align-middle mr-0.5"></span>
         ช่องสีเหลือง = ค่าเริ่มต้น (มิเตอร์วนจาก {{ $oldFinalDefault }} กลับเป็น {{ $newStartDefault }}) ถ้าเปลี่ยนมิเตอร์ใหม่ ให้แก้เป็นเลขจริง
         &middot; หน่วยที่ใช้ = (เลขสุดท้าย - เลขเดือนก่อน) + (เลขปัจจุบัน - เลขเริ่มต้นใหม่)

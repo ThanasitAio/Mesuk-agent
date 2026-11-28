@@ -64,11 +64,40 @@
     $stamp = fn ($at) => $at->format('j') . ' ' . $thaiShortMonths[$at->month] . ' ' . ($at->year + 543) . ' ' . $at->format('H:i') . ' น.';
 
     $statusColor = fn ($ps) => ($ps && $ps->color && preg_match('/^#[0-9A-Fa-f]{6}$/', $ps->color)) ? $ps->color : '#6b7280';
+    // สีสถานะมาจาก happyest และบางสีสว่างเกินกว่าจะใช้เป็นข้อความหรือพื้นหลังตัวเลขสีขาว
+    // เก็บสีจริงไว้กับจุด/พื้นอ่อน แล้วค่อยลดความสว่างของ "สีหมึก" จนผ่าน WCAG AA 4.5:1
+    // เทียบกับพื้นสีจริงที่โปร่ง 0x18 บนขาว (พื้นเดียวกับ badge ด้านล่าง)
+    $statusInk = function ($ps) use ($statusColor) {
+        $hex = ltrim($statusColor($ps), '#');
+        $base = [
+            hexdec(substr($hex, 0, 2)),
+            hexdec(substr($hex, 2, 2)),
+            hexdec(substr($hex, 4, 2)),
+        ];
+        $alpha = 0x18 / 255;
+        $tint = array_map(fn ($channel) => ($channel * $alpha) + (255 * (1 - $alpha)), $base);
+        $luminance = function (array $rgb) {
+            $linear = array_map(function ($channel) {
+                $value = $channel / 255;
+
+                return $value <= 0.03928 ? $value / 12.92 : (($value + 0.055) / 1.055) ** 2.4;
+            }, $rgb);
+
+            return (0.2126 * $linear[0]) + (0.7152 * $linear[1]) + (0.0722 * $linear[2]);
+        };
+        $tintLuminance = $luminance($tint);
+        $ink = $base;
+
+        while ((($tintLuminance + 0.05) / ($luminance($ink) + 0.05)) < 4.5) {
+            $ink = array_map(fn ($channel) => $channel * 0.94, $ink);
+        }
+
+        return sprintf('#%02x%02x%02x', ...array_map(fn ($channel) => (int) round($channel), $ink));
+    };
 @endphp
 
 {{-- ── Hero Header ─────────────────────────────────────────────────────────── --}}
-<div class="relative overflow-hidden rounded-2xl mb-6 p-4 sm:p-5 lg:p-6"
-     style="background: linear-gradient(135deg, #1c3514 0%, #2a4f1f 45%, #1c3514 100%);">
+<div class="ag-hero relative overflow-hidden rounded-2xl mb-6 p-4 sm:p-5 lg:p-6">
 
     <div class="hero-shimmer-bar"></div>
 
@@ -81,9 +110,9 @@
 
     <div class="relative flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4" style="z-index:2;">
         <div class="hero-text-row min-w-0">
-            <p class="text-xs font-medium mb-1" style="color: rgba(255,255,255,0.6)">เรียกเก็บพร้อมค่าเช่า {{ $rentPeriodLabel }}</p>
-            <h2 class="text-xl lg:text-2xl font-black text-white leading-tight truncate">บันทึกมิเตอร์น้ำ/ไฟ</h2>
-            <p class="text-sm mt-1.5" style="color: rgba(255,255,255,0.65)">
+            <p class="text-xs font-medium mb-1" style="color: var(--ag-hero-muted)">เรียกเก็บพร้อมค่าเช่า {{ $rentPeriodLabel }}</p>
+            <h2 class="text-xl lg:text-2xl font-black text-brand-950 leading-tight truncate">บันทึกมิเตอร์น้ำ/ไฟ</h2>
+            <p class="text-sm mt-1.5" style="color: var(--ag-hero-text)">
                 จดเลขมิเตอร์ทุกทรัพย์ทุกเดือน เพื่อให้แอดมินออกใบค่าน้ำ/ไฟ
             </p>
         </div>
@@ -92,13 +121,13 @@
                 {{-- เปิดทรัพย์แรกที่ยังต้องจด/ยืนยันในรายการนี้ แล้วกด "บันทึก แล้วไปทรัพย์ถัดไป" ต่อได้เลย (เหมือนแอดมิน) --}}
                 <a href="{{ route('meters.show', ['property' => $firstNeedsWorkId] + $showQuery) }}"
                    title="เปิดทรัพย์แรกที่ยังต้องจด/ยืนยันในรายการนี้ แล้วกด &quot;บันทึก แล้วไปทรัพย์ถัดไป&quot; ต่อ"
-                   class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-brand-800 shadow-sm hover:bg-brand-50 transition-colors">
+                   class="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-brand-700 transition-colors">
                     <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                     เริ่มจดมิเตอร์ ({{ number_format($needsWorkCount) }})
                 </a>
             @elseif($counts['all'] > 0 && $todoCount === 0)
-                <span class="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold text-white"
-                      style="background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.2); backdrop-filter:blur(8px);">
+                <span class="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold text-brand-950"
+                      style="background:var(--ag-hero-glass); border-color:var(--ag-hero-glass-border); backdrop-filter:blur(8px);">
                     <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                     จดครบทุกทรัพย์ของงวดนี้แล้ว
                 </span>
@@ -108,18 +137,18 @@
 
     {{-- Quick stats strip --}}
     <div class="hero-stats-row relative mt-4 sm:mt-5 pt-4 grid grid-cols-3 gap-2 sm:gap-3"
-         style="border-top:1px solid rgba(255,255,255,0.12); z-index:2;">
+         style="border-top:1px solid var(--ag-hero-line); z-index:2;">
         <div class="text-center">
-            <p class="text-xl sm:text-2xl font-black text-white tabular-nums leading-none">{{ number_format($counts['all']) }}</p>
-            <p class="text-[10px] sm:text-[11px] font-medium mt-1" style="color:rgba(255,255,255,0.6)">ทั้งหมด</p>
+            <p class="text-xl sm:text-2xl font-black text-brand-950 tabular-nums leading-none">{{ number_format($counts['all']) }}</p>
+            <p class="text-[12px] font-medium mt-1" style="color: var(--ag-hero-muted)">ทั้งหมด</p>
         </div>
-        <div class="text-center" style="border-left:1px solid rgba(255,255,255,0.12)">
-            <p class="text-xl sm:text-2xl font-black tabular-nums leading-none {{ $todoCount > 0 ? 'text-amber-300' : 'text-white' }}">{{ number_format($todoCount) }}</p>
-            <p class="text-[10px] sm:text-[11px] font-medium mt-1" style="color:rgba(255,255,255,0.6)">ยังต้องจด</p>
+        <div class="text-center" style="border-left:1px solid var(--ag-hero-line)">
+            <p class="text-xl sm:text-2xl font-black tabular-nums leading-none {{ $todoCount > 0 ? 'text-amber-700' : 'text-brand-950' }}">{{ number_format($todoCount) }}</p>
+            <p class="text-[12px] font-medium mt-1" style="color: var(--ag-hero-muted)">ยังต้องจด</p>
         </div>
-        <div class="text-center" style="border-left:1px solid rgba(255,255,255,0.12)">
-            <p class="text-xl sm:text-2xl font-black text-white tabular-nums leading-none">{{ number_format($doneCount) }}</p>
-            <p class="text-[10px] sm:text-[11px] font-medium mt-1" style="color:rgba(255,255,255,0.6)">จดครบแล้ว</p>
+        <div class="text-center" style="border-left:1px solid var(--ag-hero-line)">
+            <p class="text-xl sm:text-2xl font-black text-brand-950 tabular-nums leading-none">{{ number_format($doneCount) }}</p>
+            <p class="text-[12px] font-medium mt-1" style="color: var(--ag-hero-muted)">จดครบแล้ว</p>
         </div>
     </div>
 </div>
@@ -182,7 +211,7 @@
     @if($hasFilters)
         {{-- หาทรัพย์ไม่เจอ -> กด "ล้างทั้งหมด" (คู่มือของแอดมิน) --}}
         <div class="flex items-center gap-2 flex-wrap text-xs">
-            <span class="text-gray-400">ตัวกรอง:</span>
+            <span class="text-gray-500">ตัวกรอง:</span>
             @if(($scope['search'] ?? '') !== '')
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-800 font-semibold">ค้นหา: {{ $scope['search'] }}</span>
             @endif
@@ -223,9 +252,9 @@
             @php $active = $status === $key; @endphp
             <a href="{{ route('meters.index', ['year' => $year, 'month' => $month] + $scope + ($key !== 'all' ? ['status' => $key] : [])) }}"
                @if($key !== 'all') title="{{ $statusMap[$key]['tip'] }}" @endif
-               class="flex-shrink-0 flex items-center gap-1.5 px-3 sm:px-3.5 py-2 sm:py-2.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap {{ $active ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700' }}">
+               class="flex-shrink-0 flex items-center gap-1.5 px-3 sm:px-3.5 py-2 sm:py-2.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap {{ $active ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-800' }}">
                 {{ $t['label'] }}
-                <span class="text-[10px] font-bold rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center leading-none flex-shrink-0 {{ $active ? 'bg-brand-600 text-white' : 'bg-gray-400 text-white' }}">{{ number_format($counts[$key] ?? 0) }}</span>
+                <span class="text-[10px] font-bold num-badge rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center leading-none flex-shrink-0 {{ $active ? 'bg-brand-600 text-white' : 'bg-gray-500 text-white' }}">{{ number_format($counts[$key] ?? 0) }}</span>
             </a>
         @endforeach
     </div>
@@ -234,19 +263,20 @@
     @if($propertyStatuses->isNotEmpty())
         <div class="flex gap-1.5 bg-gray-100 rounded-xl p-1.5 overflow-x-auto max-w-full" aria-label="สถานะพื้นที่">
             <a href="{{ route('meters.index', ['year' => $year, 'month' => $month] + $searchScope + $statusQuery) }}"
-               class="flex-shrink-0 flex items-center gap-1.5 px-3 sm:px-3.5 py-2 sm:py-2.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap {{ $currentPs === '' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700' }}">
+               class="flex-shrink-0 flex items-center gap-1.5 px-3 sm:px-3.5 py-2 sm:py-2.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap {{ $currentPs === '' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-800' }}">
                 สถานะพื้นที่ทั้งหมด
             </a>
             @foreach($propertyStatuses as $ps)
                 @php
                     $psColor  = $statusColor($ps);
+                    $psInk    = $statusInk($ps);
                     $psActive = $currentPs === (string) $ps->id;
                 @endphp
                 <a href="{{ route('meters.index', ['year' => $year, 'month' => $month] + $searchScope + ['property_status_id' => $ps->id] + $statusQuery) }}"
-                   class="flex-shrink-0 flex items-center gap-1.5 px-3 sm:px-3.5 py-2 sm:py-2.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap {{ $psActive ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700' }}">
+                   class="flex-shrink-0 flex items-center gap-1.5 px-3 sm:px-3.5 py-2 sm:py-2.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap {{ $psActive ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-800' }}">
                     <span class="w-1.5 h-1.5 rounded-full flex-shrink-0" style="background: {{ $psColor }};"></span>
                     {{ $ps->name }}
-                    <span class="text-[10px] font-bold text-white rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center leading-none flex-shrink-0" style="background: {{ $psColor }};">{{ number_format($propertyStatusCounts[(string) $ps->id] ?? 0) }}</span>
+                    <span class="text-[10px] font-bold num-badge text-white rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center leading-none flex-shrink-0" style="background: {{ $psInk }};">{{ number_format($propertyStatusCounts[(string) $ps->id] ?? 0) }}</span>
                 </a>
             @endforeach
         </div>
@@ -262,7 +292,7 @@
         </div>
         <p class="text-gray-700 font-semibold text-sm">ไม่มีทรัพย์ที่เปิดใช้งานระบบมิเตอร์ในรายการนี้</p>
         @if($hasFilters)
-            <p class="text-gray-400 text-xs mt-1">หาทรัพย์ไม่เจอ ลองกด "ล้างทั้งหมด" ที่ตัวกรองด้านบน</p>
+            <p class="text-gray-500 text-xs mt-1">หาทรัพย์ไม่เจอ ลองกด "ล้างทั้งหมด" ที่ตัวกรองด้านบน</p>
         @endif
     </div>
 @else
@@ -274,27 +304,28 @@
                 $sc      = $statusFor($row);
                 $ps      = $row->property->propertyStatus;
                 $psColor = $statusColor($ps);
+                $psInk   = $statusInk($ps);
                 $enabled = (bool) $row->property->is_utility_metering_enabled;
             @endphp
-            <div class="meter-card-in bg-white rounded-2xl shadow-sm border border-gray-100 p-3 {{ $enabled ? '' : 'opacity-60' }}"
+            <div class="meter-card-in rounded-2xl shadow-sm border p-3 {{ $enabled ? 'bg-white border-gray-100' : 'bg-gray-50 border-gray-200' }}"
                  style="animation-delay: {{ min($loop->index, 11) * 40 }}ms">
                 <div class="flex items-start justify-between gap-2.5">
                     <div class="flex items-start gap-2.5 min-w-0">
-                        <span class="flex-shrink-0 w-6 pt-0.5 text-center text-xs font-bold text-gray-400 tabular-nums">{{ $paginator->firstItem() + $loop->index }}</span>
+                        <span class="flex-shrink-0 w-6 pt-0.5 text-center text-xs font-bold text-gray-500 tabular-nums">{{ $paginator->firstItem() + $loop->index }}</span>
                         <div class="min-w-0">
                             @include('meters.partials.property-cell')
                         </div>
                     </div>
                     <div class="flex flex-col items-end flex-shrink-0">
-                        <span title="{{ $sc['tip'] }}" class="inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-full border {{ $sc['cls'] }}">{{ $sc['label'] }}</span>
+                        <span title="{{ $sc['tip'] }}" class="inline-flex items-center text-[12px] font-bold px-2 py-0.5 rounded-full border {{ $sc['cls'] }}">{{ $sc['label'] }}</span>
                         @include('meters.partials.invoice-codes')
                     </div>
                 </div>
 
                 @if($ps)
                     <div class="mt-2 pl-8">
-                        <span class="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full border"
-                              style="color: {{ $psColor }}; background: {{ $psColor }}18; border-color: {{ $psColor }}40;">
+                        <span class="inline-flex items-center gap-1 text-[12px] font-semibold px-1.5 py-0.5 rounded-full border"
+                              style="color: {{ $psInk }}; background: {{ $psColor }}18; border-color: {{ $psColor }}40;">
                             <span class="w-1.5 h-1.5 rounded-full flex-shrink-0" style="background: {{ $psColor }};"></span>
                             {{ $ps->name }}
                         </span>
@@ -313,7 +344,7 @@
 
                 <div class="mt-3 pl-8">
                     @if(! $enabled)
-                        <span title="ปิดใช้งานระบบมิเตอร์สำหรับทรัพย์สินนี้ ไม่สามารถบันทึกได้" class="text-xs text-gray-400">ปิดใช้งานมิเตอร์</span>
+                        <span title="ปิดใช้งานระบบมิเตอร์สำหรับทรัพย์สินนี้ ไม่สามารถบันทึกได้" class="text-xs text-gray-500">ปิดใช้งานมิเตอร์</span>
                     @else
                         <a href="{{ route('meters.show', ['property' => $row->property->id] + $showQuery) }}"
                            class="w-full inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl border border-brand-600 text-brand-700 text-sm font-semibold hover:bg-brand-50 transition-colors">
@@ -331,13 +362,13 @@
         <table class="w-full">
             <thead>
                 <tr class="bg-gray-50/60">
-                    <th class="text-center px-4 py-3 text-xs font-semibold text-gray-400 uppercase tracking-wider w-14">ลำดับ</th>
-                    <th class="text-left px-4 py-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">ทรัพย์</th>
-                    <th class="text-center px-4 py-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">สถานะพื้นที่</th>
-                    <th class="text-left px-4 py-3 text-xs font-semibold text-gray-400 uppercase tracking-wider whitespace-nowrap">เลขมิเตอร์ <span class="font-medium normal-case tracking-normal">(เดือนก่อน → เดือนนี้)</span></th>
-                    <th class="text-left px-4 py-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">บันทึกล่าสุด</th>
-                    <th class="text-center px-4 py-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">สถานะ</th>
-                    <th class="text-center px-4 py-3 text-xs font-semibold text-gray-400 uppercase tracking-wider w-px whitespace-nowrap">จัดการ</th>
+                    <th class="text-center px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider w-14">ลำดับ</th>
+                    <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">ทรัพย์</th>
+                    <th class="text-center px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">สถานะพื้นที่</th>
+                    <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">เลขมิเตอร์ <span class="font-medium normal-case tracking-normal">(เดือนก่อน → เดือนนี้)</span></th>
+                    <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">บันทึกล่าสุด</th>
+                    <th class="text-center px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">สถานะ</th>
+                    <th class="text-center px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider w-px whitespace-nowrap">จัดการ</th>
                 </tr>
             </thead>
             <tbody>
@@ -346,23 +377,24 @@
                         $sc      = $statusFor($row);
                         $ps      = $row->property->propertyStatus;
                         $psColor = $statusColor($ps);
+                        $psInk   = $statusInk($ps);
                         $enabled = (bool) $row->property->is_utility_metering_enabled;
                     @endphp
-                    <tr class="meter-row-in border-t border-gray-100 hover:bg-brand-50/30 transition-colors duration-200 {{ $enabled ? '' : 'opacity-60' }}"
+                    <tr class="meter-row-in border-t border-gray-100 transition-colors duration-200 {{ $enabled ? 'hover:bg-brand-50/30' : 'bg-gray-50' }}"
                         style="animation-delay: {{ min($loop->index, 11) * 40 }}ms">
-                        <td class="px-4 py-3 text-center text-xs font-bold text-gray-400 tabular-nums">{{ $paginator->firstItem() + $loop->index }}</td>
+                        <td class="px-4 py-3 text-center text-xs font-bold text-gray-500 tabular-nums">{{ $paginator->firstItem() + $loop->index }}</td>
                         <td class="px-4 py-3">
                             @include('meters.partials.property-cell')
                         </td>
                         <td class="px-4 py-3 text-center">
                             @if($ps)
                                 <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full border whitespace-nowrap"
-                                      style="color: {{ $psColor }}; background: {{ $psColor }}18; border-color: {{ $psColor }}40;">
+                                      style="color: {{ $psInk }}; background: {{ $psColor }}18; border-color: {{ $psColor }}40;">
                                     <span class="w-1.5 h-1.5 rounded-full flex-shrink-0" style="background: {{ $psColor }};"></span>
                                     {{ $ps->name }}
                                 </span>
                             @else
-                                <span class="text-xs text-gray-300">-</span>
+                                <span class="text-xs text-gray-500">-</span>
                             @endif
                         </td>
                         <td class="px-4 py-3">
@@ -377,7 +409,7 @@
                         </td>
                         <td class="px-4 py-3 text-center whitespace-nowrap">
                             @if(! $enabled)
-                                <span title="ปิดใช้งานระบบมิเตอร์สำหรับทรัพย์สินนี้ ไม่สามารถบันทึกได้" class="text-xs text-gray-400">ปิดใช้งานมิเตอร์</span>
+                                <span title="ปิดใช้งานระบบมิเตอร์สำหรับทรัพย์สินนี้ ไม่สามารถบันทึกได้" class="text-xs text-gray-500">ปิดใช้งานมิเตอร์</span>
                             @else
                                 <a href="{{ route('meters.show', ['property' => $row->property->id] + $showQuery) }}"
                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-brand-600 text-brand-700 text-xs font-semibold hover:bg-brand-50 transition-colors">

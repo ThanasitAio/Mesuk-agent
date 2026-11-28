@@ -11,8 +11,7 @@
 @endphp
 
 {{-- ── Hero Header ─────────────────────────────────────────────────────────── --}}
-<div class="relative overflow-hidden rounded-2xl bg-brand-900 mb-6 p-4 sm:p-5 lg:p-6"
-     style="background: linear-gradient(135deg, #1c3514 0%, #2a4f1f 45%, #1c3514 100%);">
+<div class="ag-hero relative overflow-hidden rounded-2xl mb-6 p-4 sm:p-5 lg:p-6">
 
     {{-- Shimmer sweep --}}
     <div class="hero-shimmer-bar"></div>
@@ -29,30 +28,31 @@
     {{-- Top row --}}
     <div class="relative flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4" style="z-index:2;">
         <div class="hero-text-row min-w-0">
-            <p class="text-xs font-medium mb-1" style="color: rgba(255,255,255,0.6)">
-                {{ now()->day . ' ' . $thM[now()->month - 1] . ' ' . (now()->year + 543) }}
+            <p class="text-xs font-medium mb-1" style="color: var(--ag-hero-muted)">
+                {{-- มือถือมีชื่อระบบที่แถบบนแล้ว --}}
+                <span class="hidden lg:inline">ระบบผู้บริหารโครงการ · </span>{{ now()->day . ' ' . $thM[now()->month - 1] . ' ' . (now()->year + 543) }}
             </p>
-            <h2 class="text-xl lg:text-2xl font-black text-white leading-tight truncate">
+            <h2 class="text-xl lg:text-2xl font-black text-brand-950 leading-tight truncate">
                 สวัสดี, {{ session('agent_name') }} 👋
             </h2>
-            <p class="text-sm mt-1.5" style="color: rgba(255,255,255,0.65)">
+            <p class="text-sm mt-1.5" style="color: var(--ag-hero-text)">
                 @if($isManager)
                     สรุปภาพรวมพอร์ตโฟลิโอและการชำระเงิน
                 @else
-                    ยินดีต้อนรับสู่ระบบจัดการตัวแทน Mesuk
+                    ยินดีต้อนรับสู่ระบบผู้บริหารโครงการ Mesuk
                 @endif
             </p>
         </div>
         <div class="hero-badge-row flex-shrink-0 flex flex-row sm:flex-col flex-wrap items-center sm:items-end gap-2">
             {{-- Agent code badge --}}
-            <span class="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold text-white"
-                  style="background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.2); backdrop-filter:blur(8px);">
+            <span class="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold text-brand-950"
+                  style="background:var(--ag-hero-glass); border-color:var(--ag-hero-glass-border); backdrop-filter:blur(8px);">
                 <span class="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse flex-shrink-0"></span>
                 {{ session('agent_code') }}
             </span>
             @if($isManager && $overdueCount > 0)
-            <span class="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold text-red-200"
-                  style="background:rgba(239,68,68,0.18); border-color:rgba(239,68,68,0.3); backdrop-filter:blur(8px);">
+            <span class="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold text-red-700"
+                  style="background:rgba(239,68,68,0.08); border-color:rgba(239,68,68,0.3); backdrop-filter:blur(8px);">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                           d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.07 16.5c-.77.833.192 2.5 1.732 2.5z"/>
@@ -66,26 +66,26 @@
     @if($isManager)
     {{-- Quick stats strip --}}
     <div class="hero-stats-row relative mt-4 sm:mt-5 pt-4 grid grid-cols-3 gap-2 sm:gap-3"
-         style="border-top:1px solid rgba(255,255,255,0.12); z-index:2;">
+         style="border-top:1px solid var(--ag-hero-line); z-index:2;">
         <div class="text-center">
-            <p class="text-2xl font-black text-white tabular-nums leading-none">{{ number_format($totalBookings) }}</p>
-            <p class="text-[11px] font-medium mt-1" style="color:rgba(255,255,255,0.6)">การจองทั้งหมด</p>
+            <p class="text-2xl font-black text-brand-950 tabular-nums leading-none">{{ number_format($totalBookings) }}</p>
+            <p class="text-[12px] font-medium mt-1" style="color: var(--ag-hero-muted)">การจองทั้งหมด</p>
         </div>
-        <div class="text-center" style="border-left:1px solid rgba(255,255,255,0.12); border-right:1px solid rgba(255,255,255,0.12)">
-            <p class="text-2xl font-black text-white tabular-nums leading-none">
+        <div class="text-center" style="border-left:1px solid var(--ag-hero-line); border-right:1px solid var(--ag-hero-line)">
+            <p class="text-2xl font-black text-brand-950 tabular-nums leading-none">
                 @if($paidAmount >= 1000000)
-                    {{ number_format($paidAmount / 1000000, 1) }}<span class="text-sm" style="color:rgba(255,255,255,0.6)">ล.</span>
+                    {{ number_format($paidAmount / 1000000, 1) }}<span class="text-sm" style="color: var(--ag-hero-muted)">ล.</span>
                 @elseif($paidAmount >= 10000)
-                    {{ number_format($paidAmount / 1000, 1) }}<span class="text-sm" style="color:rgba(255,255,255,0.6)">K</span>
+                    {{ number_format($paidAmount / 1000, 1) }}<span class="text-sm" style="color: var(--ag-hero-muted)">K</span>
                 @else
                     {{ number_format($paidAmount, 0) }}
                 @endif
             </p>
-            <p class="text-[11px] font-medium mt-1" style="color:rgba(255,255,255,0.6)">ยอดชำระแล้ว</p>
+            <p class="text-[12px] font-medium mt-1" style="color: var(--ag-hero-muted)">ยอดชำระแล้ว</p>
         </div>
         <div class="text-center">
-            <p class="text-2xl font-black text-white tabular-nums leading-none">{{ number_format($totalCustomers) }}</p>
-            <p class="text-[11px] font-medium mt-1" style="color:rgba(255,255,255,0.6)">ลูกค้าทั้งหมด</p>
+            <p class="text-2xl font-black text-brand-950 tabular-nums leading-none">{{ number_format($totalCustomers) }}</p>
+            <p class="text-[12px] font-medium mt-1" style="color: var(--ag-hero-muted)">ลูกค้าทั้งหมด</p>
         </div>
     </div>
     @endif
@@ -147,7 +147,7 @@
         <div class="pointer-events-none absolute -top-4 -right-4 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-indigo-50 opacity-70"></div>
         <div class="relative flex items-start justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[11px] sm:text-xs text-gray-500 font-medium mb-1.5 truncate">การจองทั้งหมด</p>
+                <p class="text-[12px] sm:text-xs text-gray-500 font-medium mb-1.5 truncate">การจองทั้งหมด</p>
                 <p class="text-xl sm:text-2xl lg:text-3xl font-black text-gray-900 tabular-nums leading-none">
                     {{ number_format($totalBookings) }}
                 </p>
@@ -167,12 +167,12 @@
         <div class="pointer-events-none absolute -top-4 -right-4 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-emerald-50 opacity-70"></div>
         <div class="relative flex items-start justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[11px] sm:text-xs text-gray-500 font-medium mb-1.5 truncate">ยอดชำระแล้ว</p>
+                <p class="text-[12px] sm:text-xs text-gray-500 font-medium mb-1.5 truncate">ยอดชำระแล้ว</p>
                 <p class="text-xl sm:text-2xl lg:text-3xl font-black text-gray-900 tabular-nums leading-none">
                     @if($paidAmount >= 1000000)
-                        {{ number_format($paidAmount / 1000000, 2) }}<span class="text-base font-semibold text-gray-400 ml-0.5">ล.</span>
+                        {{ number_format($paidAmount / 1000000, 2) }}<span class="text-base font-semibold text-gray-500 ml-0.5">ล.</span>
                     @elseif($paidAmount >= 10000)
-                        {{ number_format($paidAmount / 1000, 1) }}<span class="text-base font-semibold text-gray-400 ml-0.5">K</span>
+                        {{ number_format($paidAmount / 1000, 1) }}<span class="text-base font-semibold text-gray-500 ml-0.5">K</span>
                     @else
                         {{ number_format($paidAmount, 0) }}
                     @endif
@@ -193,13 +193,13 @@
         <div class="pointer-events-none absolute -top-4 -right-4 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-amber-50 opacity-70"></div>
         <div class="relative flex items-start justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[11px] sm:text-xs text-gray-500 font-medium mb-1.5 truncate">รออนุมัติสลิป</p>
+                <p class="text-[12px] sm:text-xs text-gray-500 font-medium mb-1.5 truncate">รออนุมัติสลิป</p>
                 <div class="flex items-end gap-2 flex-wrap">
                     <p class="text-xl sm:text-2xl lg:text-3xl font-black text-gray-900 tabular-nums leading-none">
                         {{ number_format($pendingVerificationCount) }}
                     </p>
                     @if($pendingVerificationCount > 0)
-                        <span class="mb-0.5 inline-flex items-center gap-1 text-[10px] font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded-md">
+                        <span class="mb-0.5 inline-flex items-center gap-1 text-[12px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded-md">
                             <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
                             รอดำเนินการ
                         </span>
@@ -221,13 +221,13 @@
         <div class="pointer-events-none absolute -top-4 -right-4 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-red-50 opacity-70"></div>
         <div class="relative flex items-start justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[11px] sm:text-xs text-gray-500 font-medium mb-1.5 truncate">ค้างชำระ</p>
+                <p class="text-[12px] sm:text-xs text-gray-500 font-medium mb-1.5 truncate">ค้างชำระ</p>
                 <div class="flex items-end gap-2 flex-wrap">
                     <p class="text-xl sm:text-2xl lg:text-3xl font-black tabular-nums leading-none {{ $overdueCount > 0 ? 'text-red-600' : 'text-gray-900' }}">
                         {{ number_format($overdueCount) }}
                     </p>
                     @if($overdueCount > 0)
-                        <span class="mb-0.5 text-[10px] font-bold text-red-600 bg-red-50 px-1.5 py-0.5 rounded-md">เลยกำหนด</span>
+                        <span class="mb-0.5 text-[12px] font-bold text-red-600 bg-red-50 px-1.5 py-0.5 rounded-md">เลยกำหนด</span>
                     @endif
                 </div>
             </div>
@@ -251,7 +251,7 @@
         <div class="flex items-start justify-between mb-4">
             <div>
                 <h3 class="text-sm font-bold text-gray-800">ยอดชำระรายเดือน</h3>
-                <p class="text-xs text-gray-400 mt-0.5">6 เดือนล่าสุด · เฉพาะที่ยืนยันแล้ว</p>
+                <p class="text-xs text-gray-500 mt-0.5">6 เดือนล่าสุด · เฉพาะที่ยืนยันแล้ว</p>
             </div>
             <span class="inline-flex items-center gap-1.5 bg-brand-50 text-brand-700 text-xs font-semibold px-2.5 py-1.5 rounded-lg">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -271,7 +271,7 @@
             <div class="flex items-start justify-between mb-3">
                 <div>
                     <h3 class="text-sm font-bold text-gray-800">สถานะการชำระ</h3>
-                    <p class="text-xs text-gray-400 mt-0.5">แยกตามสถานะ</p>
+                    <p class="text-xs text-gray-500 mt-0.5">แยกตามสถานะ</p>
                 </div>
                 <span class="inline-flex items-center gap-1 bg-purple-50 text-purple-600 text-xs font-semibold px-2 py-1 rounded-lg">
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -299,8 +299,8 @@
                         @if(($donutCounts[$i] ?? 0) > 0)
                         <div class="flex items-center gap-1.5 min-w-0">
                             <span class="w-2 h-2 rounded-full flex-shrink-0" style="background:{{ $item['color'] }}"></span>
-                            <span class="text-[11px] text-gray-500 truncate">{{ $item['label'] }}</span>
-                            <span class="text-[11px] font-bold {{ $item['text'] }} ml-auto tabular-nums flex-shrink-0">{{ $donutCounts[$i] }}</span>
+                            <span class="text-[12px] text-gray-500 truncate">{{ $item['label'] }}</span>
+                            <span class="text-[12px] font-bold {{ $item['text'] }} ml-auto tabular-nums flex-shrink-0">{{ $donutCounts[$i] }}</span>
                         </div>
                         @endif
                     @endforeach
@@ -313,7 +313,7 @@
             <div class="flex items-start justify-between mb-3">
                 <div>
                     <h3 class="text-sm font-bold text-gray-800">สถานะการจอง</h3>
-                    <p class="text-xs text-gray-400 mt-0.5">แยกตามสถานะการจอง</p>
+                    <p class="text-xs text-gray-500 mt-0.5">แยกตามสถานะการจอง</p>
                 </div>
                 <span class="inline-flex items-center gap-1 bg-brand-50 text-brand-700 text-xs font-semibold px-2 py-1 rounded-lg">
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -340,7 +340,7 @@
                     ];
                     $bKeys = array_keys($bookingLegendConfig);
                 @endphp
-                <div class="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 w-full">
+                <div class="mt-3 grid grid-cols-1 gap-y-1.5 w-full">
                     @foreach($bookingStatusLabels as $i => $label)
                         @if(($bookingStatusCounts[$i] ?? 0) > 0)
                         @php
@@ -349,8 +349,8 @@
                         @endphp
                         <div class="flex items-center gap-1.5 min-w-0">
                             <span class="w-2 h-2 rounded-full flex-shrink-0" style="background:{{ $bCfg['color'] }}"></span>
-                            <span class="text-[11px] text-gray-500 truncate">{{ $label }}</span>
-                            <span class="text-[11px] font-bold {{ $bCfg['text'] }} ml-auto tabular-nums flex-shrink-0">{{ $bookingStatusCounts[$i] }}</span>
+                            <span class="text-[12px] text-gray-500 truncate">{{ $label }}</span>
+                            <span class="text-[12px] font-bold {{ $bCfg['text'] }} ml-auto tabular-nums flex-shrink-0">{{ $bookingStatusCounts[$i] }}</span>
                         </div>
                         @endif
                     @endforeach
@@ -377,7 +377,7 @@
                 </div>
                 <div class="min-w-0">
                     <h3 class="text-sm font-bold text-gray-800 truncate">ลูกค้าล่าสุด</h3>
-                    <p class="text-xs text-gray-400 truncate">ผู้เช่าในความรับผิดชอบ</p>
+                    <p class="text-xs text-gray-500 truncate">ผู้เช่าในความรับผิดชอบ</p>
                 </div>
             </div>
             <span class="flex-shrink-0 text-xs font-semibold text-brand-700 bg-brand-50 border border-brand-100 px-2.5 py-1 rounded-full">
@@ -393,7 +393,7 @@
                           d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
                 </svg>
             </div>
-            <p class="text-sm text-gray-400">ยังไม่มีข้อมูลลูกค้า</p>
+            <p class="text-sm text-gray-500">ยังไม่มีข้อมูลลูกค้า</p>
         </div>
         @else
         <div class="divide-y divide-gray-50">
@@ -410,18 +410,19 @@
                 $fullName = trim(($customer->first_name ?? '') . ' ' . ($customer->last_name ?? '')) ?: '-';
                 $initial  = mb_strtoupper(mb_substr($fullName, 0, 1));
 
+                // ป้ายสถานะการจอง (booking) - ชื่อ = booking_status_label จาก HrBooking::getStatusLabel() (คำเดียวกับหน้าแอดมิน happyest)
                 $statusMap = [
-                    // ป้ายสถานะการจอง (booking) - ตรงกับ Booking::statusLabels() ของ happyest (ไม่ใช่สถานะพื้นที่)
-                    'checked_in'        => ['label' => 'เข้าพักแล้ว',     'bg' => 'bg-red-50',     'text' => 'text-red-700'],
-                    'confirmed'         => ['label' => 'ยืนยันการจอง',   'bg' => 'bg-red-50',     'text' => 'text-red-700'],
-                    'deposit_confirmed' => ['label' => 'ยืนยันเงินมัดจำ', 'bg' => 'bg-blue-50',    'text' => 'text-blue-700'],
-                    'pending'           => ['label' => 'รอการยืนยัน',    'bg' => 'bg-yellow-50',  'text' => 'text-yellow-700'],
-                    'checked_out'       => ['label' => 'ออกแล้ว',      'bg' => 'bg-gray-50',    'text' => 'text-gray-500'],
-                    'completed'         => ['label' => 'เสร็จสิ้น',    'bg' => 'bg-gray-50',    'text' => 'text-gray-500'],
-                    'cancelled'         => ['label' => 'ยกเลิก',       'bg' => 'bg-red-50',     'text' => 'text-red-600'],
-                    'rejected'          => ['label' => 'ปฏิเสธ',       'bg' => 'bg-gray-50',    'text' => 'text-gray-500'],
+                    'checked_in'        => ['bg' => 'bg-red-50',     'text' => 'text-red-700'],
+                    'confirmed'         => ['bg' => 'bg-red-50',     'text' => 'text-red-700'],
+                    'deposit_confirmed' => ['bg' => 'bg-blue-50',    'text' => 'text-blue-700'],
+                    'pending'           => ['bg' => 'bg-yellow-50',  'text' => 'text-yellow-700'],
+                    'checked_out'       => ['bg' => 'bg-gray-50',    'text' => 'text-gray-500'],
+                    'completed'         => ['bg' => 'bg-gray-50',    'text' => 'text-gray-500'],
+                    'cancelled'         => ['bg' => 'bg-red-50',     'text' => 'text-red-600'],
+                    'rejected'          => ['bg' => 'bg-gray-50',    'text' => 'text-gray-500'],
                 ];
-                $st = $statusMap[$customer->booking_status] ?? ['label' => $customer->booking_status, 'bg' => 'bg-gray-50', 'text' => 'text-gray-500'];
+                $st = ($statusMap[$customer->booking_status] ?? ['bg' => 'bg-gray-50', 'text' => 'text-gray-500'])
+                    + ['label' => $customer->booking_status_label ?? $customer->booking_status];
             @endphp
             <div class="flex items-center gap-3 px-4 sm:px-5 py-3 hover:bg-gray-50/60 transition-colors">
                 @if($photoUrl)
@@ -441,20 +442,20 @@
                     <p class="text-sm font-semibold text-gray-800 truncate">{{ $fullName }}</p>
                     <div class="flex items-center gap-2 mt-0.5 flex-wrap">
                         @if($customer->mobile)
-                            <span class="text-[11px] text-gray-400">{{ $customer->mobile }}</span>
+                            <span class="text-[12px] text-gray-500">{{ $customer->mobile }}</span>
                         @endif
-                        <span class="font-mono text-[10px] text-brand-600 bg-brand-50 px-1.5 py-0.5 rounded-md">
+                        <span class="font-mono text-[12px] text-brand-700 bg-brand-50 px-1.5 py-0.5 rounded-md">
                             {{ $customer->booking_code ?? '-' }}
                         </span>
                     </div>
                 </div>
                 <div class="flex-shrink-0 text-right">
-                    <span class="text-[10px] font-semibold {{ $st['text'] }} {{ $st['bg'] }} px-2 py-0.5 rounded-full whitespace-nowrap">
+                    <span class="text-[12px] font-semibold {{ $st['text'] }} {{ $st['bg'] }} px-2 py-0.5 rounded-full whitespace-nowrap">
                         {{ $st['label'] }}
                     </span>
                     @if($customer->monthly_rent)
                         <p class="text-xs font-bold text-gray-700 tabular-nums mt-0.5">
-                            {{ number_format($customer->monthly_rent, 0) }}<span class="font-normal text-gray-400">฿</span>
+                            {{ number_format($customer->monthly_rent, 0) }}<span class="font-normal text-gray-500">฿</span>
                         </p>
                     @endif
                 </div>
@@ -477,7 +478,7 @@
                 </div>
                 <div class="min-w-0">
                     <h3 class="text-sm font-bold text-gray-800 truncate">ออโตเมชั่น</h3>
-                    <p class="text-xs text-gray-400 truncate">รายการใกล้ถึงกำหนด 14 วัน</p>
+                    <p class="text-xs text-gray-500 truncate">รายการใกล้ถึงกำหนด 14 วัน</p>
                 </div>
             </div>
             @if($upcomingDues->count() > 0)
@@ -496,7 +497,7 @@
                 </svg>
             </div>
             <p class="text-sm font-semibold text-gray-700">ทุกอย่างเรียบร้อย</p>
-            <p class="text-xs text-gray-400 mt-1">ไม่มีรายการที่ต้องดำเนินการ</p>
+            <p class="text-xs text-gray-500 mt-1">ไม่มีรายการที่ต้องดำเนินการ</p>
         </div>
         @else
         <div class="divide-y divide-gray-50">
@@ -504,14 +505,14 @@
             @if($overdueCount > 0)
             <div class="flex items-center gap-3 px-4 sm:px-5 py-3.5 bg-red-50/50">
                 <div class="w-8 h-8 rounded-xl bg-red-100 flex items-center justify-center flex-shrink-0">
-                    <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                               d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.07 16.5c-.77.833.192 2.5 1.732 2.5z"/>
                     </svg>
                 </div>
                 <div class="flex-1 min-w-0">
                     <p class="text-sm font-bold text-red-700">ค้างชำระเลยกำหนด</p>
-                    <p class="text-xs text-red-400">{{ $overdueCount }} รายการที่เลยวันครบกำหนดแล้ว</p>
+                    <p class="text-xs text-red-600">{{ $overdueCount }} รายการที่เลยวันครบกำหนดแล้ว</p>
                 </div>
                 <span class="text-xs font-black text-red-600 bg-red-100 px-2.5 py-1 rounded-xl tabular-nums">
                     {{ $overdueCount }}
@@ -539,7 +540,7 @@
                     $daysLabel  = $daysLeft === 0 ? 'วันนี้' : $daysLeft . 'วัน';
                 } elseif ($daysLeft <= 5) {
                     $dotColor   = 'bg-amber-500';
-                    $badgeCls   = 'bg-amber-50 text-amber-600';
+                    $badgeCls   = 'bg-amber-50 text-amber-700';
                     $daysLabel  = $daysLeft . 'วัน';
                 } else {
                     $dotColor   = 'bg-blue-400';
@@ -552,20 +553,20 @@
                 <div class="flex-1 min-w-0">
                     <div class="flex items-center gap-2 mb-0.5 flex-wrap">
                         <p class="text-sm font-semibold text-gray-800 truncate">{{ $fullName }}</p>
-                        <span class="text-[10px] font-semibold {{ $type['text'] }} {{ $type['bg'] }} px-1.5 py-0.5 rounded-md flex-shrink-0">
+                        <span class="text-[12px] font-semibold {{ $type['text'] }} {{ $type['bg'] }} px-1.5 py-0.5 rounded-md flex-shrink-0">
                             {{ $type['label'] }}
                         </span>
                     </div>
-                    <p class="text-[11px] text-gray-400">
+                    <p class="text-[12px] text-gray-500">
                         {{ $due->booking_code ?? '-' }} ·
                         {{ $dueDate->day . ' ' . $thM[$dueDate->month - 1] . ' ' . ($dueDate->year + 543) }}
                     </p>
                 </div>
                 <div class="flex-shrink-0 text-right">
                     <p class="text-sm font-black text-gray-800 tabular-nums">
-                        {{ number_format((float)$due->amount, 0) }}<span class="text-xs font-normal text-gray-400">฿</span>
+                        {{ number_format((float)$due->amount, 0) }}<span class="text-xs font-normal text-gray-500">฿</span>
                     </p>
-                    <span class="text-[10px] font-bold {{ $badgeCls }} px-1.5 py-0.5 rounded-md">{{ $daysLabel }}</span>
+                    <span class="text-[12px] font-bold {{ $badgeCls }} px-1.5 py-0.5 rounded-md">{{ $daysLabel }}</span>
                 </div>
             </div>
             @endforeach
@@ -573,7 +574,7 @@
         </div>
 
         <div class="px-4 sm:px-5 py-3 border-t border-gray-50">
-            <p class="text-[11px] text-gray-400 text-center">ระบบแสดงรายการที่ต้องดำเนินการภายใน 14 วัน</p>
+            <p class="text-[12px] text-gray-500 text-center">ระบบแสดงรายการที่ต้องดำเนินการภายใน 14 วัน</p>
         </div>
         @endif
     </div>
@@ -595,7 +596,7 @@
             </div>
             <div class="min-w-0">
                 <h3 class="text-sm font-bold text-gray-800 truncate">สลิปรออนุมัติ</h3>
-                <p class="text-xs text-gray-400 truncate">รายการที่ยังรอการยืนยัน</p>
+                <p class="text-xs text-gray-500 truncate">รายการที่ยังรอการยืนยัน</p>
             </div>
         </div>
         <div class="flex-shrink-0 inline-flex items-center gap-1.5 bg-amber-50 border border-amber-100 text-amber-700
@@ -610,11 +611,11 @@
         <table class="w-full">
             <thead>
                 <tr class="bg-gray-50/60">
-                    <th class="text-left px-5 py-3 text-xs font-semibold text-gray-400 uppercase tracking-wider whitespace-nowrap">รหัสการจอง</th>
-                    <th class="text-left px-5 py-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">ชื่อลูกค้า</th>
-                    <th class="text-left px-5 py-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">ประเภท</th>
-                    <th class="text-right px-5 py-3 text-xs font-semibold text-gray-400 uppercase tracking-wider whitespace-nowrap">จำนวนเงิน</th>
-                    <th class="text-left px-5 py-3 text-xs font-semibold text-gray-400 uppercase tracking-wider whitespace-nowrap">อัพโหลดเมื่อ</th>
+                    <th class="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">รหัสการจอง</th>
+                    <th class="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">ชื่อลูกค้า</th>
+                    <th class="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">ประเภท</th>
+                    <th class="text-right px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">จำนวนเงิน</th>
+                    <th class="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">อัพโหลดเมื่อ</th>
                 </tr>
             </thead>
             <tbody>
@@ -649,7 +650,7 @@
                     </td>
                     <td class="px-5 py-3.5 text-right">
                         <span class="text-sm font-extrabold text-gray-900 tabular-nums">{{ number_format((float)$slip->amount, 0) }}</span>
-                        <span class="text-xs text-gray-400 ml-0.5">บาท</span>
+                        <span class="text-xs text-gray-500 ml-0.5">บาท</span>
                     </td>
                     <td class="px-5 py-3.5 text-xs text-gray-500 whitespace-nowrap">{{ $dateStr }}</td>
                 </tr>
@@ -682,14 +683,14 @@
                         {{ $slipType['label'] }}
                     </span>
                 </div>
-                <span class="text-xs text-gray-400 flex-shrink-0">{{ $dateStr }}</span>
+                <span class="text-xs text-gray-500 flex-shrink-0">{{ $dateStr }}</span>
             </div>
             <div class="flex items-center justify-between">
                 <p class="text-sm text-gray-700 font-medium">
                     {{ trim(($slip->first_name ?? '') . ' ' . ($slip->last_name ?? '')) ?: '-' }}
                 </p>
                 <p class="text-sm font-extrabold text-gray-900 tabular-nums">
-                    {{ number_format((float)$slip->amount, 0) }}<span class="text-xs font-normal text-gray-400"> บาท</span>
+                    {{ number_format((float)$slip->amount, 0) }}<span class="text-xs font-normal text-gray-500"> บาท</span>
                 </p>
             </div>
         </div>
@@ -707,8 +708,16 @@
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script>
-(function () {
-    Chart.defaults.font.family = 'inherit';
+// วาดกราฟหลังฟอนต์ IBM Plex Sans Thai โหลดแล้ว: canvas ไม่วาดใหม่เองเมื่อฟอนต์มาทีหลัง (โหลดไม่ได้ = วาดด้วยฟอนต์สำรอง)
+// เดิมตั้ง font.family = 'inherit' ซึ่ง canvas ไม่รู้จัก → ตัวหนังสือในกราฟเป็นฟอนต์ของเครื่องขนาดเดิม 10px
+(function (draw) {
+    var f = document.fonts;
+    if (!f || !f.load) { draw(); return; }
+    Promise.all([f.load('500 12px "IBM Plex Sans Thai"', 'มกราคม0'), f.load('700 18px "IBM Plex Sans Thai"', '0')]).then(draw, draw);
+})(function () {
+    const FONT = getComputedStyle(document.body).fontFamily;
+    Chart.defaults.font.family = FONT;
+    Chart.defaults.font.size = 12;
 
     // ── Tooltip defaults ────────────────────────────────────────────────────────
     const tooltipDefaults = {
@@ -756,13 +765,13 @@
                     x: {
                         grid: { display: false },
                         border: { display: false },
-                        ticks: { font: { size: 11, weight: '500' }, color: '#9CA3AF' }
+                        ticks: { font: { size: 12, weight: '500' }, color: '#6B7280' }
                     },
                     y: {
                         grid: { color: '#F3F4F6' },
                         border: { display: false, dash: [4, 4] },
                         ticks: {
-                            font: { size: 11 }, color: '#9CA3AF', maxTicksLimit: 5,
+                            font: { size: 12 }, color: '#6B7280', maxTicksLimit: 5,
                             callback: v =>
                                 v >= 1000000 ? (v/1000000).toFixed(1)+'ล.' :
                                 v >= 1000    ? (v/1000).toFixed(0)+'K' : v
@@ -810,11 +819,11 @@
                     ctx.save();
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
-                    ctx.font = 'bold 18px inherit';
+                    ctx.font = '700 18px ' + FONT;
                     ctx.fillStyle = '#111827';
                     ctx.fillText(Number(total).toLocaleString('th-TH'), cx, cy - 8);
-                    ctx.font = '500 10px inherit';
-                    ctx.fillStyle = '#9CA3AF';
+                    ctx.font = '500 12px ' + FONT;
+                    ctx.fillStyle = '#6B7280';
                     ctx.fillText(centerLabel, cx, cy + 10);
                     ctx.restore();
                 }
@@ -838,7 +847,7 @@
         'การจอง'
     );
 
-})();
+});
 </script>
 @endpush
 @endif

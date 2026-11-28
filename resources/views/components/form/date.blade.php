@@ -25,7 +25,7 @@
 
     @if($label)
         <label for="{{ $uid }}" class="block text-sm font-medium text-gray-700 mb-1.5">
-            {{ $label }}@if($required) <span class="text-red-500">*</span>@endif
+            {{ $label }}@if($required) <span class="text-red-600">*</span>@endif
         </label>
     @endif
 
@@ -41,7 +41,7 @@
              aria-haspopup="true"
              aria-label="เลือกวันที่">
 
-            <span :class="v ? 'text-gray-800' : 'text-gray-400'"
+            <span :class="v ? 'text-gray-800' : 'text-gray-500'"
                   x-text="v ? formatThaiDate(v) : '{{ $placeholder }}'"></span>
 
             <div class="flex items-center gap-0.5 flex-shrink-0">
@@ -50,7 +50,7 @@
                         x-show="v"
                         x-cloak
                         @click.stop="fp && fp.clear()"
-                        class="w-5 h-5 flex items-center justify-center rounded-full text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors focus:outline-none"
+                        class="tap-target-y w-6 h-6 flex items-center justify-center rounded-full text-gray-500 hover:text-red-600 hover:bg-red-50 transition-colors focus:outline-none"
                         tabindex="-1" aria-label="ล้างวันที่">
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>
@@ -58,7 +58,7 @@
                 </button>
                 @endif
 
-                <svg class="w-4 h-4 text-gray-400 pointer-events-none transition-transform duration-200"
+                <svg class="w-4 h-4 text-gray-500 pointer-events-none transition-transform duration-200"
                      :class="fp && fp.isOpen ? 'rotate-180' : ''"
                      fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
@@ -81,7 +81,7 @@
     </div>
 
     @if($hint && !$hasError)
-        <p class="text-gray-400 text-xs mt-1.5 flex items-center gap-1">
+        <p class="text-gray-500 text-xs mt-1.5 flex items-center gap-1">
             <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
             </svg>
@@ -90,7 +90,7 @@
     @endif
 
     @error($name)
-        <p class="text-red-500 text-xs mt-1.5 flex items-center gap-1">
+        <p class="text-red-600 text-xs mt-1.5 flex items-center gap-1">
             <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
             </svg>

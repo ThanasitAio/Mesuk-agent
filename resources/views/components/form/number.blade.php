@@ -25,7 +25,7 @@
 <div>
     @if($label)
         <label for="{{ $name }}" class="block text-sm font-medium text-gray-700 mb-1.5">
-            {{ $label }}@if($required) <span class="text-red-500">*</span>@endif
+            {{ $label }}@if($required) <span class="text-red-600">*</span>@endif
         </label>
     @endif
 
@@ -48,7 +48,7 @@
             onkeydown="if (['-','+','e','E','.'].includes(event.key)) event.preventDefault()"
             oninput="this.value = this.value.replace(/[^0-9]/g, '')"
             {{ $attributes->merge(['class' =>
-                'flex-1 min-w-0 py-2.5 bg-transparent focus:outline-none text-gray-800 placeholder-gray-400'
+                'flex-1 min-w-0 py-2.5 bg-transparent focus:outline-none text-gray-800 placeholder-gray-500'
                 . ($prefix ? ' pl-3' : ' pl-4')
                 . ($suffix ? ' pr-2' : ' pr-4')
             ]) }}
@@ -60,7 +60,7 @@
     </div>
 
     @if($hint && !$hasError)
-        <p class="text-gray-400 text-xs mt-1.5 flex items-center gap-1">
+        <p class="text-gray-500 text-xs mt-1.5 flex items-center gap-1">
             <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
             </svg>
@@ -69,7 +69,7 @@
     @endif
 
     @error($name)
-        <p class="text-red-500 text-xs mt-1.5 flex items-center gap-1">
+        <p class="text-red-600 text-xs mt-1.5 flex items-center gap-1">
             <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
             </svg>

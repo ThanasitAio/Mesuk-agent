@@ -11,8 +11,7 @@
 @section('content')
 
 {{-- ── Hero Header ─────────────────────────────────────────────────────────── --}}
-<div class="relative overflow-hidden rounded-2xl mb-6 p-4 sm:p-5 lg:p-6"
-     style="background: linear-gradient(135deg, #1c3514 0%, #2a4f1f 45%, #1c3514 100%);">
+<div class="ag-hero relative overflow-hidden rounded-2xl mb-6 p-4 sm:p-5 lg:p-6">
 
     <div class="hero-shimmer-bar"></div>
     <div class="hero-glow" style="width:220px;height:220px;top:-60px;right:-60px;background:rgba(154,216,114,0.12);"></div>
@@ -23,9 +22,9 @@
 
     <div class="relative flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4" style="z-index:2;">
         <div class="min-w-0">
-            <p class="text-xs font-medium mb-1" style="color: rgba(255,255,255,0.6)">ทรัพย์สินในความดูแลของคุณ</p>
-            <h2 class="text-xl lg:text-2xl font-black text-white leading-tight truncate">ใบแจ้งหนี้ผู้เช่า</h2>
-            <p class="text-sm mt-1.5" style="color: rgba(255,255,255,0.65)">
+            <p class="text-xs font-medium mb-1" style="color: var(--ag-hero-muted)">ทรัพย์สินในความดูแลของคุณ</p>
+            <h2 class="text-xl lg:text-2xl font-black text-brand-950 leading-tight truncate">ใบแจ้งหนี้ผู้เช่า</h2>
+            <p class="text-sm mt-1.5" style="color: var(--ag-hero-text)">
                 @if($isUtility)
                     เลือกงวดที่ต้องการดู แล้วดาวน์โหลดใบแจ้งหนี้ค่าน้ำ/ค่าไฟของผู้เช่าในทรัพย์ที่คุณดูแลได้ทันที
                 @else
@@ -34,8 +33,8 @@
             </p>
         </div>
         <div class="flex-shrink-0">
-            <span class="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold text-white"
-                  style="background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.2); backdrop-filter:blur(8px);">
+            <span class="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold text-brand-950"
+                  style="background:var(--ag-hero-glass); border-color:var(--ag-hero-glass-border); backdrop-filter:blur(8px);">
                 {{ $months->count() }} {{ $isUtility ? 'งวด' : 'เดือน' }}
             </span>
         </div>
@@ -43,14 +42,14 @@
 </div>
 
 {{-- ── Tabs (ค่าเช่า / ค่าน้ำ-ไฟ) ─────────────────────────────────────────── --}}
-<div class="flex gap-1.5 bg-gray-100 rounded-xl p-1.5 overflow-x-auto w-fit mb-4">
+<div class="flex gap-1.5 bg-gray-100 rounded-xl p-1.5 overflow-x-auto w-fit max-w-full mb-4">
     <a href="{{ route('tenant-invoices.index') }}" @if(! $isUtility) aria-current="page" @endif
-       class="flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap {{ ! $isUtility ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700' }}">
+       class="flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap {{ ! $isUtility ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-800' }}">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
         ค่าเช่า
     </a>
     <a href="{{ route('tenant-invoices.index', ['kind' => 'utility']) }}" @if($isUtility) aria-current="page" @endif
-       class="flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap {{ $isUtility ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700' }}">
+       class="flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap {{ $isUtility ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-800' }}">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
         ค่าน้ำ/ไฟ
     </a>
@@ -65,10 +64,10 @@
         </div>
         @if($isUtility)
             <p class="text-gray-700 font-semibold text-sm">ยังไม่มีใบแจ้งหนี้น้ำ/ไฟสำหรับทรัพย์ที่คุณดูแล</p>
-            <p class="text-gray-400 text-xs mt-1">เมื่อแอดมินออกใบแจ้งหนี้ค่าน้ำ/ค่าไฟให้ผู้เช่าแล้ว จะแสดงเป็นโฟลเดอร์ตามงวดใช้งานที่นี่</p>
+            <p class="text-gray-500 text-xs mt-1">เมื่อแอดมินออกใบแจ้งหนี้ค่าน้ำ/ค่าไฟให้ผู้เช่าแล้ว จะแสดงเป็นโฟลเดอร์ตามงวดใช้งานที่นี่</p>
         @else
             <p class="text-gray-700 font-semibold text-sm">ยังไม่มีใบแจ้งหนี้สำหรับทรัพย์ที่คุณดูแล</p>
-            <p class="text-gray-400 text-xs mt-1">เมื่อแอดมินออกใบแจ้งหนี้ให้ผู้เช่าแล้ว จะแสดงเป็นโฟลเดอร์ตามเดือนที่นี่</p>
+            <p class="text-gray-500 text-xs mt-1">เมื่อแอดมินออกใบแจ้งหนี้ให้ผู้เช่าแล้ว จะแสดงเป็นโฟลเดอร์ตามเดือนที่นี่</p>
         @endif
     </div>
 @else
@@ -83,11 +82,11 @@
                         </svg>
                     </span>
                     @if($i === 0)
-                        <span class="inline-flex items-center gap-1 text-[10px] font-bold text-white bg-amber-500 rounded-full px-2 py-0.5 whitespace-nowrap">ล่าสุด</span>
+                        <span class="inline-flex items-center gap-1 text-[12px] font-bold text-white bg-amber-700 rounded-full px-2 py-0.5 whitespace-nowrap">ล่าสุด</span>
                     @endif
                 </div>
                 <div class="font-bold text-sm text-gray-800 leading-tight">{{ $m['label'] }}</div>
-                <div class="text-xs font-semibold text-gray-400">{{ $m['invoice_count'] }} รายการ</div>
+                <div class="text-xs font-semibold text-gray-500">{{ $m['invoice_count'] }} รายการ</div>
             </a>
         @endforeach
     </div>

@@ -1,0 +1,28 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   ฟอนต์ของระบบ: IBM Plex Sans Thai (ไฟล์ในเครื่อง ชุดอักษรไทย + ชุดอังกฤษ/ตัวเลข น้ำหนัก 400-700)
+   ไฟล์เดียวที่ประกาศ @font-face ของระบบนี้ · ตัวเดียวกับหลังบ้าน happyest (font-ibm-plex-sans-thai.css ของ happyest)
+   เดิม --font-sans ชี้ไปที่ 'Instrument Sans' ซึ่งไม่มีอักษรไทยและไม่ได้โหลด ตัวไทยจึงตกไปใช้ฟอนต์ของเครื่อง
+   (Leelawadee / Tahoma / Noto / Thonburi) หน้าตาและความกว้างต่างกันทุกเครื่อง (ตรวจ UX/UI 2026-11-28)
+   - ชุดไทยใช้ไฟล์ -stack40 ของ happyest: ยกวรรณยุกต์ที่ซ้อนบนสระบน (นี้ ที่ ทั้ง) ขึ้น 40 หน่วย ไม่ให้ติดกันเป็นก้อนที่ขนาด 11-13px
+     รูปร่าง/ความกว้าง/ความสูงบรรทัดเท่าไฟล์ต้นฉบับทุกอย่าง
+   - ไฟล์อยู่ใน public/css/fonts/ibm-plex-sans-thai/ เพราะ .htaccess ของแอปนี้เปิดให้โหลดได้เฉพาะ css/ build/ images/
+   - layouts/app preload ไฟล์ชุดไทยน้ำหนัก 400 (ตัวอักษรส่วนใหญ่ของทุกหน้า) ต้องเป็น URL เดียวกับในไฟล์นี้
+   - ไม่มีน้ำหนัก 800/900: font-extrabold / font-black แสดงเป็น 700 (เหมือนเดิมสำหรับอักษรไทย)
+═══════════════════════════════════════════════════════════════════════ */
+
+@font-face { font-family: 'IBM Plex Sans Thai'; font-style: normal; font-display: swap; font-weight: 400; src: url('fonts/ibm-plex-sans-thai/ibm-plex-sans-thai-thai-400-stack40.woff2') format('woff2'); unicode-range: U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC; }
+@font-face { font-family: 'IBM Plex Sans Thai'; font-style: normal; font-display: swap; font-weight: 500; src: url('fonts/ibm-plex-sans-thai/ibm-plex-sans-thai-thai-500-stack40.woff2') format('woff2'); unicode-range: U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC; }
+@font-face { font-family: 'IBM Plex Sans Thai'; font-style: normal; font-display: swap; font-weight: 600; src: url('fonts/ibm-plex-sans-thai/ibm-plex-sans-thai-thai-600-stack40.woff2') format('woff2'); unicode-range: U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC; }
+@font-face { font-family: 'IBM Plex Sans Thai'; font-style: normal; font-display: swap; font-weight: 700; src: url('fonts/ibm-plex-sans-thai/ibm-plex-sans-thai-thai-700-stack40.woff2') format('woff2'); unicode-range: U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC; }
+@font-face { font-family: 'IBM Plex Sans Thai'; font-style: normal; font-display: swap; font-weight: 400; src: url('fonts/ibm-plex-sans-thai/ibm-plex-sans-thai-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'IBM Plex Sans Thai'; font-style: normal; font-display: swap; font-weight: 500; src: url('fonts/ibm-plex-sans-thai/ibm-plex-sans-thai-latin-500-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'IBM Plex Sans Thai'; font-style: normal; font-display: swap; font-weight: 600; src: url('fonts/ibm-plex-sans-thai/ibm-plex-sans-thai-latin-600-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'IBM Plex Sans Thai'; font-style: normal; font-display: swap; font-weight: 700; src: url('fonts/ibm-plex-sans-thai/ibm-plex-sans-thai-latin-700-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+
+/* 'IBM Plex Sans Thai Num' = ไฟล์ชุดอังกฤษ/ตัวเลขเดิม แต่เลื่อนเส้นฐานลงให้ตัวเลขอยู่กลางกล่อง (ขนาดกล่อง/ความสูงบรรทัดไม่เปลี่ยน)
+   ใช้กับตัวเลขบนลูกล้อหน้าปัดมิเตอร์ของ /meter-portfolio (meter-portfolio.css) และเม็ดตัวเลขกลม (คลาส num-badge ใน app.css)
+   อักษรไทยในกล่องเดียวกันไปใช้ 'IBM Plex Sans Thai' ตามลำดับฟอนต์ */
+@font-face { font-family: 'IBM Plex Sans Thai Num'; font-style: normal; font-display: swap; font-weight: 400; src: url('fonts/ibm-plex-sans-thai/ibm-plex-sans-thai-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+2000-206F; ascent-override: 117.5%; descent-override: 47.5%; line-gap-override: 0%; }
+@font-face { font-family: 'IBM Plex Sans Thai Num'; font-style: normal; font-display: swap; font-weight: 500; src: url('fonts/ibm-plex-sans-thai/ibm-plex-sans-thai-latin-500-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+2000-206F; ascent-override: 117.5%; descent-override: 47.5%; line-gap-override: 0%; }
+@font-face { font-family: 'IBM Plex Sans Thai Num'; font-style: normal; font-display: swap; font-weight: 600; src: url('fonts/ibm-plex-sans-thai/ibm-plex-sans-thai-latin-600-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+2000-206F; ascent-override: 117.5%; descent-override: 47.5%; line-gap-override: 0%; }
+@font-face { font-family: 'IBM Plex Sans Thai Num'; font-style: normal; font-display: swap; font-weight: 700; src: url('fonts/ibm-plex-sans-thai/ibm-plex-sans-thai-latin-700-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+2000-206F; ascent-override: 117.5%; descent-override: 47.5%; line-gap-override: 0%; }

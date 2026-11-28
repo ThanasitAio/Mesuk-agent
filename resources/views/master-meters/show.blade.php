@@ -51,24 +51,24 @@
 
     <div class="relative flex items-center justify-between gap-2 mb-2">
         <a href="{{ route('master-meters.index', ['year' => $year, 'month' => $month]) }}"
-           class="inline-flex items-center gap-1 -ml-1 px-1.5 py-1 rounded-lg text-xs font-semibold text-gray-500 hover:text-brand-600 hover:bg-gray-50 transition-colors flex-shrink-0">
+           class="tap-target inline-flex items-center gap-1 -ml-1 px-1.5 py-1 rounded-lg text-xs font-semibold text-gray-500 hover:text-brand-600 hover:bg-gray-50 transition-colors flex-shrink-0">
             <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
             รายการกลุ่มอสังหา
         </a>
 
         <div class="flex items-center gap-1.5 sm:gap-2">
             @if($allRecorded)
-                <span class="inline-flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-semibold px-2 sm:px-2.5 py-1 rounded-full border text-green-700 bg-green-50 border-green-200 whitespace-nowrap">
+                <span class="inline-flex items-center gap-1 sm:gap-1.5 text-[12px] sm:text-xs font-semibold px-2 sm:px-2.5 py-1 rounded-full border text-green-700 bg-green-50 border-green-200 whitespace-nowrap">
                     <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                     บันทึกครบแล้ว
                 </span>
             @elseif($currentReadings->count() > 0)
-                <span class="inline-flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-semibold px-2 sm:px-2.5 py-1 rounded-full border text-blue-700 bg-blue-50 border-blue-200 whitespace-nowrap">
+                <span class="inline-flex items-center gap-1 sm:gap-1.5 text-[12px] sm:text-xs font-semibold px-2 sm:px-2.5 py-1 rounded-full border text-blue-700 bg-blue-50 border-blue-200 whitespace-nowrap">
                     <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                     {{ $currentReadings->count() }}/{{ $meters->count() }}
                 </span>
             @else
-                <span class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold px-2 sm:px-2.5 py-1 rounded-full border text-gray-600 bg-gray-50 border-gray-200 whitespace-nowrap">
+                <span class="inline-flex items-center gap-1.5 text-[12px] sm:text-xs font-semibold px-2 sm:px-2.5 py-1 rounded-full border text-gray-600 bg-gray-50 border-gray-200 whitespace-nowrap">
                     <span class="w-1.5 h-1.5 rounded-full bg-gray-400 flex-shrink-0"></span>
                     ยังไม่บันทึก
                 </span>
@@ -90,13 +90,13 @@
     <div class="relative flex items-center justify-center gap-1.5">
         <a href="{{ route('master-meters.show', ['group' => $group->property_group_id, 'year' => $prevYear, 'month' => $prevMonth]) }}"
            aria-label="เดือนก่อน"
-           class="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 hover:border-gray-300 transition-colors flex-shrink-0">
+           class="tap-target w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 hover:border-gray-300 transition-colors flex-shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
         </a>
         <p class="text-sm font-bold text-gray-800 leading-tight px-1 whitespace-nowrap">งวด {{ $periodLabel }}</p>
         <a href="{{ route('master-meters.show', ['group' => $group->property_group_id, 'year' => $nextYear, 'month' => $nextMonth]) }}"
            aria-label="เดือนถัดไป"
-           class="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 hover:border-gray-300 transition-colors flex-shrink-0">
+           class="tap-target w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 hover:border-gray-300 transition-colors flex-shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
         </a>
     </div>
@@ -118,15 +118,15 @@
             </div>
             <div class="min-w-0">
                 <p class="text-sm font-bold text-gray-800 leading-tight truncate">กลุ่ม {{ $group->property_group_name }}</p>
-                <p class="text-[11px] text-gray-400 leading-tight mt-0.5">
+                <p class="text-[12px] text-gray-500 leading-tight mt-0.5">
                     อสังหาในกลุ่ม {{ number_format($propertyCount) }} หลัง &middot;
                     มิเตอร์หลักที่คุณจด {{ $meters->count() }}@if($groupMeterCount > $meters->count()) จาก {{ $groupMeterCount }}@endif ตัว
                 </p>
             </div>
         </div>
         @if($groupMeterCount > $meters->count())
-            <p class="flex items-start gap-1.5 text-[11px] text-gray-500 leading-relaxed mt-2 pt-2 border-t border-gray-100">
-                <svg class="w-3.5 h-3.5 text-gray-400 flex-shrink-0 mt-px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <p class="flex items-start gap-1.5 text-[12px] text-gray-500 leading-relaxed mt-2 pt-2 border-t border-gray-100">
+                <svg class="w-3.5 h-3.5 text-gray-500 flex-shrink-0 mt-px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 แสดงเฉพาะมิเตอร์หลักที่แอดมินกำหนดให้คุณเป็นผู้จด ตัวอื่นในกลุ่มมีผู้จดคนอื่นหรือแอดมินจด
             </p>
         @endif
@@ -152,7 +152,7 @@
                         <div>
                             <span class="text-xs font-semibold px-2 py-0.5 rounded-full {{ $style['badge'] }}">{{ $style['label'] }}</span>
                             @if($multiMeter)
-                                <span class="text-xs text-gray-400 ml-1">{{ $typeMeters->count() }} ตัว</span>
+                                <span class="text-xs text-gray-500 ml-1">{{ $typeMeters->count() }} ตัว</span>
                             @endif
                         </div>
                     </div>
@@ -179,7 +179,7 @@
                             <div class="flex items-center justify-between mb-1.5 flex-wrap gap-1">
                                 <span class="text-sm font-semibold text-gray-800 flex items-center gap-1.5 min-w-0">
                                     @if($multiMeter)
-                                        <span class="meter-badge-pop inline-flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-bold text-white bg-gradient-to-br {{ $style['icon'] }} shadow-sm flex-shrink-0"
+                                        <span class="meter-badge-pop inline-flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-bold num-badge leading-none text-white bg-gradient-to-br {{ $style['icon'] }} shadow-sm flex-shrink-0"
                                               style="animation-delay: {{ $i * 70 + 80 }}ms">{{ $i + 1 }}</span>
                                     @endif
                                     <span class="truncate">{{ $meter->name }}</span>
@@ -189,14 +189,14 @@
                             </div>
 
                             @if($reading)
-                                <div class="flex flex-wrap gap-x-3.5 gap-y-0.5 text-[11px] text-gray-500 mb-2">
+                                <div class="flex flex-wrap gap-x-3.5 gap-y-0.5 text-[12px] text-gray-500 mb-2">
                                     <span class="inline-flex items-center gap-1">
-                                        <svg class="w-3 h-3 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                        <svg class="w-3 h-3 text-gray-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                         บันทึก {{ $stamp($reading->created_at) }} โดย {{ $byName($reading->created_by, $reading->creator) }}
                                     </span>
                                     @if($reading->wasEdited())
                                         <span class="inline-flex items-center gap-1">
-                                            <svg class="w-3 h-3 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                            <svg class="w-3 h-3 text-gray-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                             แก้ไข {{ $stamp($reading->updated_at) }} โดย {{ $byName($reading->updated_by, $reading->updater) }}
                                         </span>
                                     @endif
@@ -204,25 +204,25 @@
                             @endif
 
                             @if($renamed)
-                                <p class="flex items-start gap-1.5 text-[11px] text-gray-500 mb-2">
-                                    <svg class="w-3.5 h-3.5 text-gray-400 flex-shrink-0 mt-px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <p class="flex items-start gap-1.5 text-[12px] text-gray-500 mb-2">
+                                    <svg class="w-3.5 h-3.5 text-gray-500 flex-shrink-0 mt-px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                     <span>ชื่อตอนบันทึก - ข้อมูลหลักตอนนี้ชื่อ "{{ $meter->live_name }}"</span>
                                 </p>
                             @endif
 
                             @if($meter->properties->isNotEmpty())
                                 <details class="group mb-2.5">
-                                    <summary class="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden">
+                                    <summary class="tap-target inline-flex items-center gap-1 text-xs font-semibold text-brand-700 cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden">
                                         <svg class="w-3 h-3 flex-shrink-0 transition-transform duration-200 group-open:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
                                         {{ $reading ? 'อสังหาที่ผูกตอนบันทึก' : 'อสังหาที่ผูก' }} {{ $meter->properties->count() }} หลัง
                                     </summary>
                                     <div class="flex flex-wrap gap-1 mt-1.5">
                                         @foreach($meter->properties as $p)
-                                            <span class="text-[11px] font-semibold text-gray-600 bg-white border border-gray-200 rounded-full px-2 py-0.5" title="{{ $p->title }}">{{ $p->code ?: 'ไม่มีรหัส' }}</span>
+                                            <span class="text-[12px] font-semibold text-gray-600 bg-white border border-gray-200 rounded-full px-2 py-0.5" title="{{ $p->title }}">{{ $p->code ?: 'ไม่มีรหัส' }}</span>
                                         @endforeach
                                     </div>
                                     @if($linksChanged)
-                                        <p class="text-[11px] text-gray-500 mt-1.5">ข้อมูลหลักตอนนี้ผูก {{ count($meter->live_property_ids) }} หลัง - งวดนี้ยังใช้ชุดตอนบันทึก</p>
+                                        <p class="text-[12px] text-gray-500 mt-1.5">ข้อมูลหลักตอนนี้ผูก {{ count($meter->live_property_ids) }} หลัง - งวดนี้ยังใช้ชุดตอนบันทึก</p>
                                     @endif
                                 </details>
                             @endif
@@ -289,14 +289,14 @@
             คุณต้องการ<span class="font-semibold text-red-600">ลบข้อมูลมิเตอร์หลักที่คุณจด</span>ของกลุ่ม {{ $group->property_group_name }} งวด {{ $periodLabel }} ใช่หรือไม่?
         </p>
         <div class="flex items-start gap-2.5 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-3">
-            <svg class="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                       d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.07 16.5c-.77.833.192 2.5 1.732 2.5z"/>
             </svg>
             <p class="text-xs text-amber-700 leading-relaxed">
                 สถานะจะกลับเป็น <span class="font-semibold">ยังไม่บันทึก</span> และต้องบันทึกเลขมิเตอร์หลักใหม่ทั้งหมด
                 @if($othersRecordedCount > 0)
-                    <br><span class="text-amber-600/80">ข้อมูลของมิเตอร์หลักที่ผู้อื่นจด {{ $othersRecordedCount }} ตัว ยังเก็บไว้</span>
+                    <br><span class="text-amber-700/80">ข้อมูลของมิเตอร์หลักที่ผู้อื่นจด {{ $othersRecordedCount }} ตัว ยังเก็บไว้</span>
                 @endif
             </p>
         </div>

@@ -13,7 +13,7 @@
             onclick="toggleFilter()"
             class="lg:hidden w-full flex items-center justify-between px-4 py-3.5 text-sm font-semibold text-gray-700 tap-effect">
         <div class="flex items-center gap-2">
-            <svg class="w-4 h-4 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 text-brand-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                       d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
             </svg>
@@ -22,7 +22,7 @@
                 <span class="bg-brand-600 text-white text-xs font-bold px-1.5 py-0.5 rounded-full">!</span>
             @endif
         </div>
-        <svg id="filter-chevron" class="w-4 h-4 text-gray-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg id="filter-chevron" class="w-4 h-4 text-gray-500 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
         </svg>
     </button>
@@ -33,7 +33,7 @@
 
             {{-- Search --}}
             <div class="relative sm:col-span-2 lg:col-span-1">
-                <svg class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-4 h-4 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                 </svg>
                 <input type="text"
@@ -48,7 +48,7 @@
                 <x-form.select name="module">
                     <option value="">ทุกโมดูล</option>
                     @foreach($modules as $mod)
-                        <option value="{{ $mod }}" @selected(request('module') === $mod)>{{ $mod }}</option>
+                        <option value="{{ $mod }}" @selected(request('module') === $mod)>{{ \App\Helpers\LogText::module($mod) }}</option>
                     @endforeach
                 </x-form.select>
             </div>
@@ -58,7 +58,7 @@
                 <x-form.select name="action">
                     <option value="">ทุกการกระทำ</option>
                     @foreach($actions as $act)
-                        <option value="{{ $act }}" @selected(request('action') === $act)>{{ $act }}</option>
+                        <option value="{{ $act }}" @selected(request('action') === $act)>{{ \App\Helpers\LogText::action($act) }}</option>
                     @endforeach
                 </x-form.select>
             </div>
@@ -128,31 +128,31 @@
     @forelse($logs as $log)
         <tr class="hover:bg-gray-50 transition-colors">
             <td class="px-4 py-3 text-gray-500 text-xs whitespace-nowrap">
-                {{ $log->created_at ? $log->created_at->format('d/m/Y') : '-' }}<br>
-                <span class="text-gray-400">{{ $log->created_at ? $log->created_at->format('H:i:s') : '' }}</span>
+                {{ \App\Helpers\ThaiDate::format($log->created_at, 'd/m/Y') }}<br>
+                <span class="text-gray-500">{{ $log->created_at ? $log->created_at->format('H:i:s') : '' }}</span>
             </td>
             <td class="px-4 py-3">
                 @if($log->user_id)
                     <span class="text-xs text-gray-600">#{{ $log->user_id }}</span>
-                    <span class="text-xs text-gray-400 block capitalize">{{ $log->user_type }}</span>
+                    <span class="text-xs text-gray-500 block">{{ \App\Helpers\LogText::userType($log->user_type) }}</span>
                 @else
-                    <span class="text-xs text-gray-400">-</span>
+                    <span class="text-xs text-gray-500">-</span>
                 @endif
             </td>
             <td class="px-4 py-3">
                 <span class="inline-block bg-brand-100 text-brand-700 text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap">
-                    {{ $log->module ?? '-' }}
+                    {{ \App\Helpers\LogText::module($log->module) }}
                 </span>
             </td>
             <td class="px-4 py-3">
                 <x-log-action-badge :action="$log->action" />
             </td>
             <td class="px-4 py-3 text-gray-600 max-w-xs">
-                <span class="line-clamp-2 text-xs">{{ $log->description ?? '-' }}</span>
+                <span class="line-clamp-2 text-xs">{{ \App\Helpers\LogText::description($log->description) }}</span>
             </td>
             <td class="px-4 py-3">
-                <span class="inline-block bg-gray-100 text-gray-600 text-xs font-mono px-2 py-0.5 rounded">
-                    {{ $log->method ?? '-' }}
+                <span class="inline-block bg-gray-100 text-gray-600 text-xs px-2 py-0.5 rounded whitespace-nowrap" title="{{ $log->method }}">
+                    {{ \App\Helpers\LogText::method($log->method) }}
                 </span>
             </td>
             <td class="px-4 py-3 text-xs text-gray-500 font-mono">{{ $log->ip_address ?? '-' }}</td>
@@ -160,7 +160,7 @@
     @empty
         <tr>
             <td colspan="7" class="px-4 py-14 text-center">
-                <div class="flex flex-col items-center gap-2 text-gray-400">
+                <div class="flex flex-col items-center gap-2 text-gray-500">
                     <svg class="w-10 h-10 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                     </svg>
@@ -181,33 +181,33 @@
             <div class="flex items-start justify-between gap-2 mb-2">
                 <div class="flex items-center gap-2 flex-wrap">
                     <span class="inline-block bg-brand-100 text-brand-700 text-xs font-medium px-2 py-0.5 rounded-full">
-                        {{ $log->module ?? '-' }}
+                        {{ \App\Helpers\LogText::module($log->module) }}
                     </span>
                     <x-log-action-badge :action="$log->action" />
                 </div>
-                <span class="text-xs text-gray-400 whitespace-nowrap flex-shrink-0">
-                    {{ $log->created_at ? $log->created_at->format('d/m/y H:i') : '-' }}
+                <span class="text-xs text-gray-500 whitespace-nowrap flex-shrink-0">
+                    {{ \App\Helpers\ThaiDate::format($log->created_at, 'd/m/y H:i') }}
                 </span>
             </div>
 
             {{-- Description --}}
-            <p class="text-sm text-gray-700 mb-2">{{ $log->description ?? '-' }}</p>
+            <p class="text-sm text-gray-700 mb-2">{{ \App\Helpers\LogText::description($log->description) }}</p>
 
             {{-- Meta row --}}
-            <div class="flex items-center gap-3 text-xs text-gray-400 flex-wrap">
+            <div class="flex items-center gap-3 text-xs text-gray-500 flex-wrap">
                 @if($log->user_id)
                     <span class="flex items-center gap-1">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                         </svg>
-                        {{ ucfirst($log->user_type) }} #{{ $log->user_id }}
+                        {{ \App\Helpers\LogText::userType($log->user_type) }} #{{ $log->user_id }}
                     </span>
                 @endif
                 @if($log->ip_address)
                     <span class="font-mono">{{ $log->ip_address }}</span>
                 @endif
                 @if($log->method)
-                    <span class="bg-gray-100 px-1.5 py-0.5 rounded font-mono">{{ $log->method }}</span>
+                    <span class="bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded" title="{{ $log->method }}">{{ \App\Helpers\LogText::method($log->method) }}</span>
                 @endif
             </div>
         </x-card>
@@ -216,7 +216,7 @@
             <svg class="w-10 h-10 text-gray-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
             </svg>
-            <p class="text-sm text-gray-400">ไม่พบข้อมูลบันทึก</p>
+            <p class="text-sm text-gray-500">ไม่พบข้อมูลบันทึก</p>
         </x-card>
     @endforelse
 </div>

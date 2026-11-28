@@ -1,0 +1,857 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   โครงหน้า layouts/app (แถบเมนูซ้าย + แถบบน) - โครงแบบเดียวกับหลังบ้าน happyest (layouts/admin + admin-layout.css)
+   (user 2026-11-28: "ไซด์บาร์ navbar เหมือนแอดมิน")
+   สี: เขียวใบไม้อ่อน + ตัวหนังสือเขียวเข้ม (user 2026-11-28: "สีเขียวแก่ไม่สวยไม่สบายตา") - ไม่ใช่กรอบเขียวเข้มตัวหนังสือขาวของ happyest
+   พื้นที่สีเข้มผืนใหญ่ข้างแผ่นเนื้อหาสีขาวทำให้ตาปรับแสงไปมา · เขียวกลางตัวหนังสือขาวก็อ่านยาก (contrast ต่ำ)
+   - แถบซ้าย + แถบบน = กรอบชิ้นเดียว: พื้นขนาดเท่าจอ เลื่อนตามตำแหน่งของตัวเอง (--ag-frame-x) → ไล่สีต่อกันเป็นผืนเดียว
+   - เนื้อหา = แผ่นที่ฝังในกรอบ (มุมโค้งเว้าที่รอยต่อ + เงาด้านในขอบบน/ซ้าย) เฉพาะจอใหญ่ที่แถบซ้ายเปิดอยู่
+   - ไอคอนเมนู = กล่องขาวนูน ไอคอนเขียว · เมนูที่เปิดอยู่ = แผ่นขาว + กล่องไอคอนเขียวเต็ม + ขีดเขียวชิดซ้าย
+   - จอใหญ่: ปุ่ม ☰ พับ/กางแถบซ้าย (จำไว้ใน localStorage agSidebarClosed) · มือถือ: ปุ่ม ☰ / "เมนู" เปิดแถบซ้ายแบบเลื่อนเข้า
+   - เคลื่อนไหวเฉพาะ transform/opacity (ไม่ขยับ left/margin ทีละเฟรม)
+   - ทุกกฎอยู่ใต้คลาส ag-* ของ layout เท่านั้น (ไฟล์นี้ไม่อยู่ใน @layer จึงชนะ utility ของ Tailwind)
+═══════════════════════════════════════════════════════════════════════ */
+
+:root {
+    --ag-sidebar-w: 16rem;
+    --ag-topbar-h: 3.5rem;
+    /* กรอบ: เขียวใบไม้อ่อน มีแสงเขียวสดจางๆ มุมซ้ายบน */
+    --ag-frame-color: #eef6ea;
+    --ag-frame-bg: radial-gradient(900px 420px at 0 0, rgba(195, 234, 142, 0.38), rgba(195, 234, 142, 0) 65%),
+        linear-gradient(160deg, #f5faf2 0%, #eef6ea 45%, #e6f0e0 100%);
+    --ag-frame-size: 100vw 100vh;
+    --ag-frame-x: 0px;
+    --ag-frame-radius: 18px;
+    /* ตัวหนังสือบนกรอบ */
+    --ag-text: #3d4f36;
+    --ag-text-strong: #1c3514;
+    --ag-text-muted: #5a6b52; /* ตัวหนังสือจางบนกรอบ: เดิม #6b7d63 (4.0:1) → ผ่าน 4.5:1 ทุกโทนของกรอบ */
+    --ag-line: rgba(70, 132, 50, 0.22);
+    /* ปุ่ม/กล่องนูนบนกรอบ = แผ่นขาว */
+    --ag-raised: linear-gradient(180deg, #ffffff 0%, #f7fbf5 100%);
+    --ag-raised-hover: linear-gradient(180deg, #ffffff 0%, #eef6e9 100%);
+    --ag-edge: #d8e8cf;
+    --ag-raised-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgba(28, 53, 20, 0.08), 0 3px 8px -4px rgba(28, 53, 20, 0.18);
+    --ag-btn-shadow-hover: inset 0 1px 0 #ffffff, 0 2px 4px rgba(28, 53, 20, 0.08), 0 8px 14px -8px rgba(28, 53, 20, 0.3);
+    --ag-btn-shadow-active: inset 0 2px 4px rgba(28, 53, 20, 0.12);
+    /* หน้าที่เปิดอยู่ */
+    --ag-accent: #52a038;
+    --ag-accent-raised: linear-gradient(135deg, #72c453 0%, #468432 100%);
+    --ag-ease: cubic-bezier(0.4, 0, 0.2, 1);
+    --ag-dur: 280ms;
+}
+
+/* ─── แถบซ้าย ─────────────────────────────────────────────────────────── */
+.ag-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 45;
+    display: flex;
+    flex-direction: column;
+    width: var(--ag-sidebar-w);
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    color: var(--ag-text);
+    background-color: var(--ag-frame-color);
+    background-image: var(--ag-frame-bg);
+    background-size: var(--ag-frame-size);
+    background-position: 0 0;
+    transition: transform var(--ag-dur) var(--ag-ease);
+}
+
+.ag-brand {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.75rem;
+    height: var(--ag-topbar-h);
+    padding: 0 1.25rem;
+    color: var(--ag-text-strong);
+}
+
+.ag-brand-icon {
+    display: flex;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    overflow: hidden;
+    border-radius: 0.65rem;
+    box-shadow: 0 1px 2px rgba(28, 53, 20, 0.15), 0 6px 12px -6px rgba(70, 132, 50, 0.6);
+    transition: transform 0.2s ease;
+}
+
+.ag-brand-icon img {
+    width: 100%;
+    height: 100%;
+}
+
+/* hover ทั้งไฟล์อยู่ใต้ @media (hover: hover): จอสัมผัสไม่ค้างสถานะ hover หลังแตะ (แบบเดียวกับ hover: ของ Tailwind v4) */
+@media (hover: hover) {
+    .ag-brand:hover .ag-brand-icon {
+        transform: translateY(-1px);
+    }
+}
+
+.ag-brand-name {
+    display: block;
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: 0.02em;
+}
+
+.ag-brand-tagline {
+    display: block;
+    margin-top: 2px;
+    color: var(--ag-text-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.ag-nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.75rem 0.75rem 1rem;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(70, 132, 50, 0.25) transparent;
+    contain: layout paint;
+}
+
+.ag-nav::-webkit-scrollbar {
+    width: 4px;
+}
+
+.ag-nav::-webkit-scrollbar-thumb {
+    background: rgba(70, 132, 50, 0.25);
+    border-radius: 10px;
+}
+
+/* เมนูเดี่ยว + หัวกลุ่ม: แผ่นพื้นตอนชี้/เปิดอยู่ = ::after ที่จางเข้าออกด้วย opacity */
+.ag-link,
+.ag-group-btn {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    margin-bottom: 0.25rem;
+    padding: 0.5rem 0.65rem;
+    border-radius: 0.65rem;
+    color: var(--ag-text);
+    font-size: 0.85rem;
+    font-weight: 500;
+    line-height: 1.35;
+    text-align: left;
+    transition: color 0.18s ease, transform 0.22s var(--ag-ease);
+}
+
+.ag-link::after,
+.ag-group-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: rgba(255, 255, 255, 0.6);
+    box-shadow: 0 1px 2px rgba(28, 53, 20, 0.06);
+    opacity: 0;
+    transition: opacity 0.18s ease;
+    pointer-events: none;
+}
+
+@media (hover: hover) {
+    .ag-link:hover,
+    .ag-group-btn:hover {
+        color: var(--ag-text-strong);
+    }
+
+    .ag-link:hover {
+        transform: translateX(4px);
+    }
+
+    .ag-link:hover::after,
+    .ag-group-btn:hover::after {
+        opacity: 1;
+    }
+}
+
+/* จอสัมผัส (ไม่มี hover): แตะแล้วเห็นแผ่นพื้นขณะกด */
+.ag-link:active::after,
+.ag-group-btn:active::after {
+    opacity: 1;
+}
+
+.ag-link.is-active {
+    color: var(--ag-text-strong);
+    font-weight: 700;
+}
+
+.ag-link.is-active::after {
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--ag-edge), 0 6px 14px -8px rgba(28, 53, 20, 0.35);
+    opacity: 1;
+}
+
+/* ขีดเขียวชิดขอบซ้ายของแถบ = หน้าที่เปิดอยู่ */
+.ag-link.is-active::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: -0.75rem;
+    width: 4px;
+    height: 60%;
+    border-radius: 0 4px 4px 0;
+    background: var(--ag-accent);
+    transform: translateY(-50%);
+}
+
+/* เมนูย่อยใช้ขีดเขียวบนเส้นประแทน (.ag-tick) */
+.ag-group-body .ag-link.is-active::before {
+    display: none;
+}
+
+/* ไอคอน = กล่องขาวนูน ไอคอนเขียว */
+.ag-ico {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid var(--ag-edge);
+    border-radius: 0.5rem;
+    background: var(--ag-raised);
+    box-shadow: var(--ag-raised-shadow);
+    color: #468432;
+}
+
+.ag-ico svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.ag-link.is-active .ag-ico {
+    border-color: #468432;
+    background: var(--ag-accent-raised);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 10px -3px rgba(70, 132, 50, 0.55);
+    color: #fff;
+}
+
+.ag-link-label,
+.ag-group-label {
+    flex: 1;
+    min-width: 0;
+}
+
+/* หัวกลุ่ม (กด = พับ/กาง จำไว้ใน localStorage agNavFold) */
+.ag-group-btn {
+    cursor: pointer;
+}
+
+.ag-group-btn[aria-expanded="true"],
+.ag-group-btn.has-active {
+    color: var(--ag-text-strong);
+}
+
+.ag-group-btn.has-active {
+    font-weight: 700;
+}
+
+.ag-group-arrow {
+    width: 0.9rem;
+    height: 0.9rem;
+    flex-shrink: 0;
+    color: var(--ag-text-muted);
+    transition: transform 0.28s var(--ag-ease);
+}
+
+.ag-group-btn[aria-expanded="true"] .ag-group-arrow {
+    transform: rotate(90deg);
+}
+
+.ag-group-body {
+    margin: 0 0 0.5rem 1.25rem;
+    padding: 0.15rem 0 0.25rem;
+    border-left: 1px dashed var(--ag-line);
+}
+
+.ag-group-body[hidden] {
+    display: none;
+}
+
+.ag-group-body .ag-link {
+    gap: 0.6rem;
+    margin-bottom: 0.15rem;
+    padding: 0.4rem 0.65rem 0.4rem 1.1rem;
+    border-radius: 0 0.65rem 0.65rem 0;
+    font-size: 0.82rem;
+}
+
+/* ขีดเชื่อมจากเส้นประเข้าหาเมนูย่อย */
+.ag-group-body .ag-link > .ag-tick {
+    position: absolute;
+    top: 50%;
+    left: -1px;
+    width: 0.7rem;
+    height: 1px;
+    background: var(--ag-line);
+}
+
+@media (hover: hover) {
+    .ag-group-body .ag-link:hover > .ag-tick {
+        background: rgba(70, 132, 50, 0.6);
+    }
+}
+
+.ag-group-body .ag-link.is-active > .ag-tick {
+    height: 2px;
+    margin-top: -0.5px;
+    background: var(--ag-accent);
+}
+
+.ag-group-body .ag-ico {
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 0.45rem;
+}
+
+.ag-group-body .ag-ico svg {
+    width: 0.9rem;
+    height: 0.9rem;
+}
+
+/* เมนูผู้ดูแลระบบ (ระบบ/ล้าง cache) */
+.ag-link.is-admin .ag-ico {
+    border-color: #fcd9a8;
+    color: #b45309;
+}
+
+/* การ์ดผู้ใช้ท้ายแถบ */
+.ag-sidebar-foot {
+    flex-shrink: 0;
+    padding: 0.85rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--ag-line);
+}
+
+.ag-user-card {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border: 1px solid var(--ag-edge);
+    border-radius: 0.8rem;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(28, 53, 20, 0.06), 0 6px 14px -10px rgba(28, 53, 20, 0.3);
+}
+
+.ag-user-link {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+    border-radius: 0.6rem;
+    color: var(--ag-text-strong);
+}
+
+@media (hover: hover) {
+    .ag-user-link:hover .ag-avatar {
+        transform: translateY(-1px);
+    }
+}
+
+.ag-avatar {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    overflow: hidden;
+    border-radius: 0.6rem;
+    background: linear-gradient(135deg, #72c453 0%, #468432 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 3px 8px -3px rgba(70, 132, 50, 0.5);
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 700;
+    transition: transform 0.2s ease;
+}
+
+.ag-avatar img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ag-user-name {
+    display: block;
+    overflow: hidden;
+    font-size: 0.82rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ag-user-role {
+    display: block;
+    overflow: hidden;
+    color: var(--ag-text-muted);
+    font-size: 0.75rem;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ag-logout-btn {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.6rem;
+    color: var(--ag-text-muted);
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+@media (hover: hover) {
+    .ag-logout-btn:hover {
+        color: #dc2626;
+        background: #fef2f2;
+    }
+}
+
+.ag-logout-btn svg {
+    width: 1.1rem;
+    height: 1.1rem;
+}
+
+/* ─── แถบบน ───────────────────────────────────────────────────────────── */
+.ag-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.75rem;
+    height: var(--ag-topbar-h);
+    padding: 0 1rem;
+    color: var(--ag-text);
+    background-color: var(--ag-frame-color);
+    background-image: var(--ag-frame-bg);
+    background-size: var(--ag-frame-size);
+    background-position: var(--ag-frame-x) 0;
+    box-shadow: 0 1px 0 var(--ag-line), 0 4px 12px -8px rgba(28, 53, 20, 0.25);
+}
+
+/* ปุ่มบนกรอบ = ปุ่มขาวนูน ชี้แล้วลอยขึ้นเล็กน้อย กดแล้วยุบลง */
+.ag-frame-btn {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    height: 2.5rem;
+    min-width: 2.5rem;
+    padding: 0 0.6rem;
+    border: 1px solid var(--ag-edge);
+    border-radius: 0.6rem;
+    background: var(--ag-raised);
+    box-shadow: var(--ag-raised-shadow);
+    color: #38692a;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: box-shadow 0.15s ease, background 0.15s ease, translate 0.1s ease;
+}
+
+@media (hover: hover) {
+    .ag-frame-btn:hover {
+        background: var(--ag-raised-hover);
+        box-shadow: var(--ag-btn-shadow-hover);
+    }
+}
+
+.ag-frame-btn:active {
+    translate: 0 1px;
+    box-shadow: var(--ag-btn-shadow-active);
+}
+
+.ag-frame-btn svg {
+    width: 1.2rem;
+    height: 1.2rem;
+}
+
+.ag-topbar :is(.ag-frame-btn, .ag-user-btn):focus-visible,
+.ag-sidebar :is(a, button):focus-visible {
+    outline: 2px solid #52a038;
+    outline-offset: 2px;
+}
+
+.ag-title {
+    flex: 1;
+    min-width: 0;
+}
+
+.ag-title-eyebrow {
+    color: #38692a;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.ag-title h1 {
+    overflow: hidden;
+    color: #1f2937;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ag-title-crumb {
+    overflow: hidden;
+    color: var(--ag-text-muted);
+    font-size: 0.75rem;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ag-clock {
+    flex-shrink: 0;
+    line-height: 1.3;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.ag-clock-date {
+    display: block;
+    color: var(--ag-text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.ag-clock-time {
+    display: block;
+    color: var(--ag-text-strong);
+    font-size: 0.86rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
+}
+
+.ag-user-btn {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2.5rem;
+    padding: 0 0.35rem;
+    border: 1px solid var(--ag-edge);
+    border-radius: 999px;
+    background: var(--ag-raised);
+    box-shadow: var(--ag-raised-shadow);
+    color: var(--ag-text-strong);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: box-shadow 0.15s ease, background 0.15s ease;
+}
+
+@media (hover: hover) {
+    .ag-user-btn:hover {
+        background: var(--ag-raised-hover);
+        box-shadow: var(--ag-btn-shadow-hover);
+    }
+}
+
+/* ข้อความบรรทัดเดียวที่ตัดด้วย ellipsis บนกรอบ: วรรณยุกต์ที่ซ้อนบนสระบน (ที่ นี้ อิ๋ว) ไม่ถูกตัดหัว
+   ขยายกล่องขึ้นข้างบนด้วย padding แล้วดึงกลับด้วย margin ติดลบเท่ากัน ตำแหน่งตัวหนังสือเท่าเดิม (คู่กับกฎ truncate ใน app.css) */
+.ag-title h1,
+.ag-title-crumb,
+.ag-user-name,
+.ag-user-role,
+.ag-user-btn-name {
+    padding-top: 0.4em;
+    margin-top: -0.4em;
+}
+
+.ag-user-btn .ag-avatar {
+    width: 1.85rem;
+    height: 1.85rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+}
+
+.ag-user-btn-name {
+    max-width: 9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ag-user-btn > svg {
+    width: 1rem;
+    height: 1rem;
+    margin-right: 0.25rem;
+    color: var(--ag-text-muted);
+}
+
+/* ปุ่มปิดเมนูในแถบซ้าย มีเฉพาะตอนเป็นเมนูเลื่อนเข้า (มือถือ) - กฎในไฟล์นี้ชนะ lg:hidden ของ Tailwind จึงซ่อนที่นี่ */
+@media (min-width: 1024px) {
+    .ag-sidebar-close {
+        display: none;
+    }
+}
+
+/* ─── ฉากมืดหลังแถบซ้าย (มือถือ) ─────────────────────────────────────── */
+.ag-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 44;
+    background: rgba(17, 32, 9, 0.35);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--ag-dur) var(--ag-ease), visibility 0s linear var(--ag-dur);
+}
+
+.ag-overlay.is-open {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity var(--ag-dur) var(--ag-ease), visibility 0s;
+}
+
+/* ─── เนื้อหา ─────────────────────────────────────────────────────────── */
+.ag-column {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    /* 100vh ก่อนสำหรับเบราว์เซอร์เก่า · 100dvh = ความสูงที่มองเห็นจริงบนมือถือ (รวมแถบเบราว์เซอร์ที่โผล่อยู่) */
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+/* iPhone แนวนอน (viewport-fit=cover): แถบบน/เนื้อหา/แถบซ้ายไม่ไปอยู่ใต้รอยบากจอ
+   env(safe-area-inset-*) = 0 ในเครื่องอื่นและแนวตั้ง จึงไม่มีผล · จอใหญ่ (lg) ไม่มีรอยบาก ใช้ padding ของ Tailwind ตามเดิม */
+@media (max-width: 1023.98px) {
+    /* แถบบน: อยู่ในชุด "มือถือ/แท็บเล็ต" ด้านล่าง (padding ของแถบบนตั้งที่นั่น) */
+    .ag-main {
+        padding-left: max(1rem, env(safe-area-inset-left, 0px));
+        padding-right: max(1rem, env(safe-area-inset-right, 0px));
+    }
+
+    .ag-sidebar {
+        padding-left: env(safe-area-inset-left, 0px);
+    }
+}
+
+/* ปุ่ม "ข้ามไปยังเนื้อหา" (layouts/app): ซ่อนเหนือจอ โผล่มุมซ้ายบนเมื่อกด Tab มาถึง */
+.ag-skip {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 100;
+    padding: 0.6rem 1rem;
+    border-radius: 0.75rem;
+    background: #fff;
+    color: var(--ag-text-strong);
+    font-size: 0.875rem;
+    font-weight: 700;
+    box-shadow: 0 0 0 2px var(--ag-accent), 0 8px 20px -8px rgba(28, 53, 20, 0.4);
+    transform: translateY(-200%);
+}
+
+.ag-skip:focus {
+    transform: none;
+    outline: none;
+}
+
+/* มือถือ/แท็บเล็ต: แถบซ้ายซ่อนอยู่นอกจอ เลื่อนเข้าเมื่อกด ☰ */
+@media (max-width: 1023.98px) {
+    .ag-sidebar {
+        transform: translateX(-100%);
+        visibility: hidden;
+        transition: transform var(--ag-dur) var(--ag-ease), visibility 0s linear var(--ag-dur);
+    }
+
+    .ag-sidebar.is-open {
+        transform: none;
+        visibility: visible;
+        box-shadow: 8px 0 28px rgba(17, 32, 9, 0.2);
+        transition: transform var(--ag-dur) var(--ag-ease), visibility 0s;
+    }
+
+    .ag-topbar {
+        gap: 0.6rem;
+        padding: 0 max(0.75rem, env(safe-area-inset-right, 0px)) 0 max(0.75rem, env(safe-area-inset-left, 0px));
+    }
+}
+
+@media (min-width: 1024px) {
+    .ag-overlay {
+        display: none;
+    }
+
+    .ag-column {
+        margin-left: var(--ag-sidebar-w);
+    }
+
+    .ag-sidebar {
+        transition: transform var(--ag-dur) var(--ag-ease), visibility 0s;
+    }
+
+    /* พับแล้ว = ซ่อนจริงหลังเลื่อนออกเสร็จ (กด Tab ไม่ไปโดนเมนูที่มองไม่เห็น) */
+    body.ag-sidebar-closed .ag-sidebar {
+        transform: translateX(-100%);
+        visibility: hidden;
+        transition: transform var(--ag-dur) var(--ag-ease), visibility 0s linear var(--ag-dur);
+    }
+
+    body.ag-sidebar-closed .ag-column {
+        margin-left: 0;
+    }
+
+    /* เนื้อหาเริ่มหลังแถบซ้าย → พื้นกรอบของแถบบนเลื่อนซ้ายเท่าแถบซ้าย ให้ต่อกันพอดี */
+    body:not(.ag-sidebar-closed) .ag-column {
+        --ag-frame-x: calc(-1 * var(--ag-sidebar-w));
+    }
+
+    body:not(.ag-sidebar-closed) .ag-topbar {
+        box-shadow: none;
+    }
+
+    /* มุมโค้งเว้าใต้แถบบนชิดแถบซ้าย: ผืนเดียวกับกรอบ เจาะวงกลมออก */
+    .ag-topbar::after {
+        content: '';
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: var(--ag-frame-radius);
+        height: var(--ag-frame-radius);
+        background-color: var(--ag-frame-color);
+        background-image: var(--ag-frame-bg);
+        background-size: var(--ag-frame-size);
+        background-position: var(--ag-frame-x) calc(-1 * var(--ag-topbar-h));
+        -webkit-mask-image: radial-gradient(circle at 100% 100%, transparent calc(var(--ag-frame-radius) - 0.5px), #000 var(--ag-frame-radius));
+        mask-image: radial-gradient(circle at 100% 100%, transparent calc(var(--ag-frame-radius) - 0.5px), #000 var(--ag-frame-radius));
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+    }
+
+    /* ขอบ + เงาด้านในของแผ่นเนื้อหา (ใสทั้งแผ่น มีแค่เส้น/เงาที่ขอบ ไม่บังการคลิก) */
+    .ag-column::before {
+        content: '';
+        position: fixed;
+        top: var(--ag-topbar-h);
+        right: 0;
+        bottom: 0;
+        left: var(--ag-sidebar-w);
+        z-index: 20;
+        border-top-left-radius: var(--ag-frame-radius);
+        box-shadow: inset 1px 1px 0 var(--ag-line), inset 5px 5px 12px -8px rgba(28, 53, 20, 0.22);
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+    }
+
+    body.ag-sidebar-closed .ag-topbar::after,
+    body.ag-sidebar-closed .ag-column::before {
+        opacity: 0;
+    }
+
+    /* ระหว่างเลื่อน (FLIP): เนื้อหามี transform → ชิ้น position: fixed อ้างอิงกล่องเนื้อหาแทนจอ ซ่อนไว้ก่อน */
+    html.ag-anim .ag-column::before {
+        opacity: 0;
+        transition: none;
+    }
+
+    /* เนื้อหาเลื่อนออกนอกขอบจอ 256px ระหว่างเลื่อน → ไม่ให้แถบเลื่อนแนวนอนโผล่วูบ */
+    html.ag-anim {
+        overflow-x: hidden;
+    }
+
+    html.ag-anim .ag-column {
+        will-change: transform;
+    }
+}
+
+/* ─── การ์ดหัวหน้า (hero) ของทุกหน้า: เขียวอ่อนตัวหนังสือเขียวเข้ม เข้าชุดกับกรอบ ──────────────
+   เดิมเป็นการ์ดเขียวเข้มตัวหนังสือขาว (user 2026-11-28: หน้าหลักยังเป็นสีเดิม) · ใส่คลาส ag-hero ที่กล่องการ์ด
+   ตัวหนังสือ/เส้น/กระจกในการ์ดใช้ตัวแปรด้านล่าง (style="color: var(--ag-hero-muted)") ไม่ใช้ rgba ขาว */
+.ag-hero {
+    --ag-hero-strong: #1c3514;
+    --ag-hero-text: #3d4f36;
+    --ag-hero-muted: #4d5e46; /* เดิม #627557 (3.6-4.0:1 บนโทนเข้มของการ์ด) */
+    --ag-hero-line: rgba(70, 132, 50, 0.2);
+    --ag-hero-glass: rgba(255, 255, 255, 0.72);
+    --ag-hero-glass-border: #d3e6c7;
+    border: 1px solid #d8e8cf;
+    background: linear-gradient(135deg, #f4faee 0%, #e7f4db 55%, #d8edc5 100%);
+    box-shadow: 0 1px 2px rgba(28, 53, 20, 0.05);
+    color: var(--ag-hero-text);
+}
+
+.ag-hero .hero-blob-1 {
+    background-color: #c3ea8e;
+    opacity: 0.35;
+}
+
+.ag-hero .hero-blob-2 {
+    background-color: #9ad872;
+    opacity: 0.18;
+}
+
+.ag-hero .hero-blob-3 {
+    background-color: #ffffff;
+    opacity: 0.5;
+}
+
+.ag-hero .hero-shimmer-bar::after {
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
+}
+
+/* โหมดนำเสนอของ /portfolio ซ่อนกรอบทั้งหมด (portfolio.css) - เอาเงา/มุมของกรอบออกด้วย */
+html.opf-present .ag-column::before,
+html.opf-present .ag-topbar::after {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ag-sidebar,
+    .ag-overlay,
+    .ag-link,
+    .ag-group-arrow {
+        transition: none;
+    }
+
+}
+
+@media print {
+    .ag-sidebar,
+    .ag-topbar,
+    .ag-overlay,
+    [data-layout="bottom-nav"],
+    [data-layout="footer"] {
+        display: none !important;
+    }
+
+    .ag-column {
+        margin-left: 0 !important;
+    }
+
+    .ag-column::before,
+    .ag-topbar::after {
+        display: none !important;
+    }
+}

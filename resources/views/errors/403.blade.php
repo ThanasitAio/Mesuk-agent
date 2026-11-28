@@ -6,21 +6,23 @@
     <title>403 - ไม่มีสิทธิ์เข้าถึง</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo-icon.svg') }}">
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ @filemtime(public_path('css/app.css')) }}">
 </head>
-<body class="min-h-screen bg-gradient-to-br from-brand-950 via-brand-900 to-brand-950 flex items-center justify-center p-4">
+{{-- พื้นเขียวใบไม้อ่อนแบบหน้าเข้าสู่ระบบ (เดิมเขียวเข้มตัวหนังสือขาว - user 2026-11-28: เขียวแก่ไม่สบายตา) --}}
+<body class="min-h-screen bg-brand-50 flex items-center justify-center p-4"
+      style="min-height: 100vh; min-height: 100dvh; background: radial-gradient(900px 500px at 0 0, rgba(195,234,142,0.45), rgba(195,234,142,0) 65%), linear-gradient(160deg, #f5faf2 0%, #eef6ea 45%, #e2eedb 100%);">
 <div class="w-full max-w-md text-center">
 
-    <div class="inline-flex items-center justify-center w-20 h-20 bg-white/10 rounded-2xl mb-6">
-        <svg class="w-10 h-10 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <div class="inline-flex items-center justify-center w-20 h-20 bg-white border border-brand-100 shadow-lg shadow-brand-900/10 rounded-2xl mb-6">
+        <svg class="w-10 h-10 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                   d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
         </svg>
     </div>
 
-    <p class="text-amber-400 text-sm font-semibold uppercase tracking-widest mb-2">Error 403</p>
-    <h1 class="text-4xl font-bold text-white mb-3">ไม่มีสิทธิ์เข้าถึง</h1>
-    <p class="text-brand-300 text-base mb-8">
+    <p class="text-amber-700 text-sm font-semibold uppercase tracking-widest mb-2">Error 403</p>
+    <h1 class="text-4xl font-bold text-brand-950 mb-3">ไม่มีสิทธิ์เข้าถึง</h1>
+    <p class="text-gray-600 text-base mb-8">
         @if($exception->getMessage())
             {{ $exception->getMessage() }}
         @else
@@ -39,7 +41,7 @@
         </a>
     </div>
 
-    <p class="text-brand-400/50 text-xs mt-10">ระบบจัดการตัวแทน &copy; {{ date('Y') }}</p>
+    <p class="text-gray-500 text-xs mt-10">ระบบผู้บริหารโครงการ &copy; {{ date('Y') }}</p>
 </div>
 </body>
 </html>

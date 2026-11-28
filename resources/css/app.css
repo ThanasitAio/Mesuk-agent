@@ -1,4 +1,12 @@
 @import 'tailwindcss';
+/* ฟอนต์ของระบบ IBM Plex Sans Thai (+ 'IBM Plex Sans Thai Num') - @font-face ทั้งหมดอยู่ที่ไฟล์นี้ */
+@import './font.css';
+/* วิเคราะห์พอร์ตทรัพย์ (/portfolio) - คลาส opf-* ทั้งหมด (คัดจากหน้า /host/portfolio ของ happyest) */
+@import './portfolio.css';
+/* วิเคราะห์พอร์ตมิเตอร์น้ำ/ไฟ (/meter-portfolio) - คลาส cm-* / qt-* ใต้ .cm-page (คัดจากหน้า /meters ของ happyest) */
+@import './meter-portfolio.css';
+/* โครงหน้า layouts/app: แถบเมนูซ้าย + แถบบนแบบหลังบ้าน happyest ในสีของระบบนี้ - คลาส ag-* */
+@import './layout.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -6,7 +14,8 @@
 @source '../**/*.js';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    /* ฟอนต์ไทยตัวเดียวทั้งระบบ (font.css) - เครื่องที่โหลดไม่ได้ตกไปใช้ฟอนต์ของเครื่องตามเดิม */
+    --font-sans: 'IBM Plex Sans Thai', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 
     --color-brand-50:  #f2fbea;
@@ -168,9 +177,11 @@
     box-shadow: 0 4px 14px -4px rgba(5, 150, 105, 0.45);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
-.meter-export-btn:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 8px 20px -6px rgba(5, 150, 105, 0.55);
+@media (hover: hover) {
+    .meter-export-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px -6px rgba(5, 150, 105, 0.55);
+    }
 }
 .meter-export-btn:active {
     transform: translateY(0);
@@ -187,7 +198,7 @@
     transition: opacity 0.2s ease;
     pointer-events: none;
 }
-.meter-export-btn:hover::before { opacity: 1; }
+@media (hover: hover) { .meter-export-btn:hover::before { opacity: 1; } }
 .meter-export-btn:active::before { opacity: 0.16; }
 .meter-export-btn::after {
     content: '';
@@ -208,7 +219,59 @@
     100% { transform: translateX(350%) skewX(-20deg); }
 }
 .meter-export-btn svg { transition: transform 0.25s ease; }
-.meter-export-btn:hover svg { transform: translateY(2px); }
+@media (hover: hover) { .meter-export-btn:hover svg { transform: translateY(2px); } }
+
+/* ─── ตัดข้อความด้วย truncate / line-clamp-*: วรรณยุกต์ที่ซ้อนบนสระบนไม่ถูกตัดหัว ─────────────────────
+   กล่อง overflow: hidden ตัดที่ขอบบนของบรรทัด แต่ IBM Plex Sans Thai วาดยอด "ที่ นี้ ทั้ง" สูงกว่าขอบนั้น
+   (วัดจริง 2026-11-28: ยอดสแตกตัวหนา 1.19em เหนือเส้นฐาน ฟอนต์จองไว้ 1.12em · leading-none โดนตัด ~0.4em)
+   แก้แบบไม่ขยับอะไร (วิธีเดียวกับหลังบ้าน happyest admin-font.css): padding-top ขยายกล่องขึ้นข้างบน แล้ว margin-top ติดลบเท่ากันดึงกลับ
+   ตัวหนังสือ/ความสูงแถว/ตำแหน่งทุกอย่างเท่าเดิม
+   กฎนี้อยู่นอก layer (ชนะ utility) จึงข้าม element ที่มีคลาสระยะบน/ล่างของตัวเอง (mt- my- m- pt- py- p-) ไม่ไปทับค่าของมัน
+   element แบบนั้นเขียนคู่เอง: pt-[0.4em] mt-[calc(0.25rem_-_0.4em)] (ดู ads, properties/show, meter-portfolio/show)
+   (Tailwind v4 ไม่ส่ง @layer utilities ที่เขียนเองออกไฟล์ จึงใช้ layer ไม่ได้)
+   leading-none: สระล่าง (ุ ู) ลงต่ำกว่าบรรทัด 0.16em → ขยายลงด้วย (แถบเมนูล่างมือถือ) */
+:where(.truncate, [class*="line-clamp-"]):where(:not([class*="mt-"], [class*="my-"], [class^="m-"], [class*=" m-"], [class*=":m-"], [class*="pt-"], [class*="py-"], [class^="p-"], [class*=" p-"], [class*=":p-"])) {
+    padding-top: 0.4em;
+    margin-top: -0.4em;
+}
+
+:where(.truncate.leading-none, .leading-none[class*="line-clamp-"]):where(:not([class*="mb-"], [class*="my-"], [class^="m-"], [class*=" m-"], [class*=":m-"], [class*="pb-"], [class*="py-"], [class^="p-"], [class*=" p-"], [class*=":p-"])) {
+    padding-bottom: 0.16em;
+    margin-bottom: -0.16em;
+}
+
+/* ─── พื้นที่แตะบนจอสัมผัสอย่างน้อย 44px (Apple HIG / WCAG 2.5.5) โดยไม่ขยับ layout ─────────────────────────
+   tap-target: ::after ใสขยายรอบปุ่ม/ลิงก์เล็ก (ลูกศรเปลี่ยนงวด ลิงก์ย้อนกลับ ปุ่มคัดลอก) เฉพาะเครื่องที่ชี้ด้วยนิ้ว (pointer: coarse)
+   tap-target-y: ขยายเฉพาะแนวตั้ง - ปุ่มที่อยู่ในช่องกรอก (ล้าง / แสดงรหัส) จะได้ไม่ทับพื้นที่พิมพ์ข้างๆ
+   ห้ามใส่กับ element ที่ใช้ ::after อยู่แล้ว หรือมี overflow-hidden (ตัดพื้นที่ที่ขยายทิ้ง) · checkbox ใช้ label tap-target ครอบ */
+@media (pointer: coarse) {
+    .tap-target:not(.absolute):not(.fixed):not(.sticky),
+    .tap-target-y:not(.absolute):not(.fixed):not(.sticky) {
+        position: relative;
+    }
+
+    .tap-target::after,
+    .tap-target-y::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: max(100%, 44px);
+        height: max(100%, 44px);
+        transform: translate(-50%, -50%);
+    }
+
+    .tap-target-y::after {
+        width: 100%;
+    }
+}
+
+/* ─── ตัวเลขในวงกลม/เม็ดนับจำนวน (แท็บกรอง, ลำดับในวงกลม) ──────────────────────────────────────────────
+   IBM Plex เผื่อที่ใต้บรรทัดให้สระล่างภาษาไทย ตัวเลขจึงลอยสูงกว่ากลางวง 1-2px (วัด /commissions 2026-11-28: 1.9px)
+   'IBM Plex Sans Thai Num' (font.css) = ไฟล์ตัวเลขเดิมที่เลื่อนเส้นฐานลง ขนาดกล่องไม่เปลี่ยน · ใช้คู่ leading-none (แบบ happyest admin-font.css) */
+.num-badge {
+    font-family: 'IBM Plex Sans Thai Num', var(--font-sans);
+}
 
 /* ─── Form element enhancements ────────────────────────────────────── */
 
@@ -378,3 +441,32 @@ input[type="month"] {
 .flatpickr-time .flatpickr-am-pm:hover,
 .flatpickr-time input:focus,
 .flatpickr-time .flatpickr-am-pm:focus { background: var(--color-brand-50); }
+
+/* ═══ เครื่องที่ตั้ง "ลดการเคลื่อนไหว" (iOS Reduce Motion, Android "ปิดภาพเคลื่อนไหว", Windows) ═══════════
+   ทุกหน้า: ภาพเคลื่อนไหวจบทันทีในท่าสุดท้าย ไม่วนซ้ำ ไม่หน่วงเวลา (ตัวที่ fill both เช่น การ์ดค่อยๆ โผล่ = เห็นทันที)
+   ใช้ 0.01ms ไม่ใช้ animation: none เพราะสคริปต์บางตัวรอ animationend (Toast.dismiss ลบกล่องเมื่อจบ)
+   ยกเว้นตัวบอกว่ากำลังทำงาน (animate-spin / motion-essential) ให้หมุนต่อ ไม่อย่างนั้นดูเหมือนค้าง (แบบ happyest)
+   portfolio.css / meter-portfolio.css มีชุดของหน้าตัวเองด้วย ค่าเดียวกัน */
+@media (prefers-reduced-motion: reduce) {
+    *:not(.animate-spin):not(.motion-essential),
+    *:not(.animate-spin):not(.motion-essential)::before,
+    *:not(.animate-spin):not(.motion-essential)::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        animation-delay: 0s !important;
+        transition-duration: 0.01ms !important;
+        transition-delay: 0s !important;
+        scroll-behavior: auto !important;
+    }
+
+    /* ของตกแต่งที่วนตลอด: หยุดในท่าที่ดูปกติ (แสงเรืองกลางๆ · แถบแสงวิ่งไม่ค้างกลางการ์ด) */
+    .hero-glow {
+        opacity: 0.25;
+    }
+
+    .hero-shimmer-bar::after,
+    .meter-export-btn::after,
+    .booking-header-shimmer::after {
+        display: none;
+    }
+}

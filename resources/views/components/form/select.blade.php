@@ -19,7 +19,7 @@
 <div>
     @if($label)
         <label for="{{ $searchable ? $uid . '_input' : $uid }}" class="block text-sm font-medium text-gray-700 mb-1.5">
-            {{ $label }}@if($required) <span class="text-red-500">*</span>@endif
+            {{ $label }}@if($required) <span class="text-red-600">*</span>@endif
         </label>
     @endif
 
@@ -42,20 +42,20 @@
                        @blur="closeList()"
                        :placeholder="placeholder"
                        autocomplete="off"
-                       class="w-full pl-4 pr-16 py-2.5 border {{ $ring }} rounded-xl text-sm bg-white transition-all focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-gray-800 placeholder-gray-400
+                       class="w-full pl-4 pr-16 py-2.5 border {{ $ring }} rounded-xl text-sm bg-white transition-all focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-gray-800 placeholder-gray-500
                               {{ $disabled ? 'opacity-50 cursor-not-allowed' : '' }}"
                        :class="open ? 'border-brand-500 ring-2 ring-brand-500/20' : ''"
                        @disabled($disabled)>
 
                 <div class="absolute inset-y-0 right-2.5 flex items-center gap-1">
                     <button type="button" x-show="selected" x-cloak tabindex="-1"
-                            @mousedown.prevent="clear()"
-                            class="p-0.5 text-gray-300 hover:text-gray-500 transition-colors">
+                            @mousedown.prevent="clear()" aria-label="ล้างที่เลือก"
+                            class="tap-target-y px-1.5 py-0.5 text-gray-500 hover:text-gray-700 transition-colors">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
                     </button>
-                    <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 flex-shrink-0 pointer-events-none"
+                    <svg class="w-4 h-4 text-gray-500 transition-transform duration-200 flex-shrink-0 pointer-events-none"
                          :class="open ? 'rotate-180' : ''"
                          fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
@@ -94,7 +94,7 @@
                         </li>
                     </template>
                     <li x-show="filteredOptions.length === 0"
-                        class="px-4 py-6 text-sm text-gray-400 text-center">ไม่พบรายการที่ค้นหา</li>
+                        class="px-4 py-6 text-sm text-gray-500 text-center">ไม่พบรายการที่ค้นหา</li>
                 </ul>
             </div>
 
@@ -121,7 +121,7 @@
                 ]) }}>
                 {{ $slot }}
             </select>
-            <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-gray-400">
+            <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-gray-500">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                 </svg>
@@ -130,7 +130,7 @@
     @endif
 
     @if($hint && !$hasError)
-        <p class="text-gray-400 text-xs mt-1.5 flex items-center gap-1">
+        <p class="text-gray-500 text-xs mt-1.5 flex items-center gap-1">
             <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
             </svg>
@@ -139,7 +139,7 @@
     @endif
 
     @error($name)
-        <p class="text-red-500 text-xs mt-1.5 flex items-center gap-1">
+        <p class="text-red-600 text-xs mt-1.5 flex items-center gap-1">
             <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
             </svg>

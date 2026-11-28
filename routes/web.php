@@ -8,7 +8,9 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeployController;
 use App\Http\Controllers\LogController;
 use App\Http\Controllers\MasterMeterReadingController;
+use App\Http\Controllers\MeterPortfolioController;
 use App\Http\Controllers\MeterReadingController;
+use App\Http\Controllers\PortfolioController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PropertyBillingController;
 use App\Http\Controllers\RentalRateController;
@@ -35,6 +37,14 @@ Route::get('/sso/{token}', [AuthController::class, 'ssoLogin'])->name('sso.login
 // --- Protected Routes ---
 Route::middleware('auth.agent')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // วิเคราะห์พอร์ตทรัพย์ - หน้าเดียวกับ happyest /host/portfolio ของทรัพย์ที่ผู้บริหารโครงการคนนี้ดูแล (ดูอย่างเดียว)
+    Route::get('/portfolio', [PortfolioController::class, 'index'])->name('portfolio.index');
+
+    // วิเคราะห์พอร์ตมิเตอร์น้ำ/ไฟ - หน้าเดียวกับ happyest /meters (มุมเจ้าของทรัพย์) ของทรัพย์ที่ผู้บริหารโครงการคนนี้ดูแล
+    // ดูอย่างเดียว · ไม่ใช่ทรัพย์ในความดูแล = 404 · รูปเลขมิเตอร์ใช้ meters.image (ตรวจ manager_agent_code อยู่แล้ว)
+    Route::get('/meter-portfolio', [MeterPortfolioController::class, 'index'])->name('meter-portfolio.index');
+    Route::get('/meter-portfolio/{property}', [MeterPortfolioController::class, 'show'])->whereNumber('property')->name('meter-portfolio.show');
 
     // Logs
     Route::get('/logs', [LogController::class, 'index'])->name('logs.index');

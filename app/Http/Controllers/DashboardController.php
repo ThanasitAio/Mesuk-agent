@@ -130,6 +130,17 @@ class DashboardController extends Controller
             ->limit(6)
             ->get();
 
+        // ป้ายสถานะแบบหน้าแอดมิน (รวม "เข้าใช้พื้นที่ · หาผู้เช่าใหม่" / "ริบมัดจำ") - อ่านคอลัมน์เฉพาะที่มีใน DB
+        $extraCols = array_values(array_filter(['area_released_at', 'deposit_forfeited_at'],
+            fn ($col) => \Illuminate\Support\Facades\Schema::hasColumn('hr_bookings', $col)));
+        $extra = $extraCols ? DB::table('hr_bookings')->whereIn('booking_code', $recentCustomers->pluck('booking_code'))
+            ->get(array_merge(['booking_code'], $extraCols))->keyBy('booking_code') : collect();
+        foreach ($recentCustomers as $row) {
+            $row->booking_status_label = (new \App\Models\HrBooking)
+                ->forceFill(array_merge(['status' => $row->booking_status], (array) ($extra->get($row->booking_code) ?? [])))
+                ->getStatusLabel();
+        }
+
         // Upcoming dues in next 14 days (automation alerts)
         $upcomingDues = DB::table('hr_payment_records as p')
             ->join('hr_bookings as b', 'p.booking_id', '=', 'b.id')
@@ -155,22 +166,24 @@ class DashboardController extends Controller
             ->get()
             ->keyBy('status');
 
+        // ชื่อสถานะ = HrBooking::statusLabels() (คำเดียวกับหน้าแอดมิน happyest)
         $bookingStatusConfig = [
-            'pending'           => ['label' => 'รอยืนยัน',    'color' => '#F59E0B'],
-            'deposit_confirmed' => ['label' => 'ยืนยันมัดจำ', 'color' => '#3B82F6'],
-            'confirmed'         => ['label' => 'ยืนยันแล้ว',  'color' => '#8B5CF6'],
-            'checked_in'        => ['label' => 'ไม่ว่าง',     'color' => '#EF4444'],
-            'checked_out'       => ['label' => 'ออกแล้ว',     'color' => '#94A3B8'],
-            'completed'         => ['label' => 'เสร็จสิ้น',   'color' => '#10B981'],
-            'cancelled'         => ['label' => 'ยกเลิก',      'color' => '#EF4444'],
-            'rejected'          => ['label' => 'ปฏิเสธ',      'color' => '#6B7280'],
+            'pending'           => ['color' => '#F59E0B'],
+            'deposit_confirmed' => ['color' => '#3B82F6'],
+            'confirmed'         => ['color' => '#8B5CF6'],
+            'checked_in'        => ['color' => '#EF4444'],
+            'checked_out'       => ['color' => '#94A3B8'],
+            'completed'         => ['color' => '#10B981'],
+            'cancelled'         => ['color' => '#EF4444'],
+            'rejected'          => ['color' => '#6B7280'],
         ];
+        $statusNames = \App\Models\HrBooking::statusLabels();
         $bookingStatusLabels = [];
         $bookingStatusCounts = [];
         $bookingStatusColors = [];
         foreach ($bookingStatusConfig as $key => $cfg) {
             $cnt = (int)($bookingStatusData->get($key)?->cnt ?? 0);
-            $bookingStatusLabels[] = $cfg['label'];
+            $bookingStatusLabels[] = $statusNames[$key];
             $bookingStatusCounts[] = $cnt;
             $bookingStatusColors[] = $cfg['color'];
         }

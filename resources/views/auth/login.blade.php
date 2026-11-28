@@ -3,13 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>เข้าสู่ระบบ - ระบบจัดการตัวแทน</title>
+    <title>เข้าสู่ระบบ - ระบบผู้บริหารโครงการ</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo-icon.svg') }}">
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    {{-- ฟอนต์ IBM Plex Sans Thai ชุดไทยน้ำหนักปกติ (URL เดียวกับ resources/css/font.css) · ?v= = ไฟล์ CSS ใหม่ทุกครั้งที่อัปโหลด (แบบ layouts/app) --}}
+    <link rel="preload" href="{{ asset('css/fonts/ibm-plex-sans-thai/ibm-plex-sans-thai-thai-400-stack40.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ @filemtime(public_path('css/app.css')) }}">
 </head>
-<body class="min-h-screen bg-brand-950 flex items-center justify-center p-4"
-      style="background: linear-gradient(135deg, #0d1a08 0%, #1c3514 50%, #0d1a08 100%);">
+{{-- พื้นเขียวใบไม้อ่อน ชุดเดียวกับกรอบเมนูของระบบ (layout.css) - เดิมเขียวเข้มเกือบดำ (user 2026-11-28: เขียวแก่ไม่สบายตา) --}}
+<body class="min-h-screen bg-brand-50 flex items-center justify-center p-4"
+      style="background: radial-gradient(900px 500px at 0 0, rgba(195,234,142,0.45), rgba(195,234,142,0) 65%), linear-gradient(160deg, #f5faf2 0%, #eef6ea 45%, #e2eedb 100%);">
 
 <div class="w-full max-w-sm">
 
@@ -17,13 +20,13 @@
     <div class="text-center mb-8">
         <img src="{{ asset('images/logo-icon.svg') }}"
              alt="Mesuk"
-             class="w-16 h-16 mx-auto rounded-2xl shadow-lg shadow-black/30 mb-4">
-        <h1 class="text-xl font-bold text-white tracking-wide">ระบบจัดการตัวแทน</h1>
-        <p class="text-brand-400 text-sm mt-1">Mesuk Agent Management</p>
+             class="w-16 h-16 mx-auto rounded-2xl shadow-lg shadow-brand-700/30 mb-4">
+        <h1 class="text-xl font-bold text-brand-950 tracking-wide">ระบบผู้บริหารโครงการ</h1>
+        <p class="text-brand-600 text-sm mt-1">Mesuk Project Manager</p>
     </div>
 
     {{-- Login Card --}}
-    <div class="bg-white rounded-3xl shadow-2xl overflow-hidden">
+    <div class="bg-white rounded-3xl border border-brand-100 shadow-xl shadow-brand-900/10 overflow-hidden">
 
         {{-- Card Header Stripe --}}
         <div class="h-1 bg-gradient-to-r from-brand-400 via-brand-500 to-brand-600"></div>
@@ -69,11 +72,11 @@
                            autocorrect="off"
                            spellcheck="false"
                            inputmode="numeric"
-                           class="w-full px-4 py-3 border rounded-xl text-sm text-gray-900 placeholder-gray-400 bg-gray-50 transition
+                           class="w-full px-4 py-3 border rounded-xl text-sm text-gray-900 placeholder-gray-500 bg-gray-50 transition
                                   focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent focus:bg-white
                                   {{ $errors->has('agent_code') ? 'border-red-400 bg-red-50' : 'border-gray-200' }}">
                     @error('agent_code')
-                        <p class="text-red-500 text-xs mt-1.5 flex items-center gap-1">
+                        <p class="text-red-600 text-xs mt-1.5 flex items-center gap-1">
                             <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
                             {{ $message }}
                         </p>
@@ -93,13 +96,13 @@
                                autocapitalize="none"
                                autocorrect="off"
                                spellcheck="false"
-                               class="w-full px-4 pr-11 py-3 border rounded-xl text-sm text-gray-900 placeholder-gray-400 bg-gray-50 transition
+                               class="w-full px-4 pr-11 py-3 border rounded-xl text-sm text-gray-900 placeholder-gray-500 bg-gray-50 transition
                                       focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent focus:bg-white
                                       {{ $errors->has('password') ? 'border-red-400 bg-red-50' : 'border-gray-200' }}">
                         <button type="button"
                                 onclick="togglePwd()"
                                 tabindex="-1"
-                                class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors p-0.5">
+                                class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-600 transition-colors p-0.5">
                             <svg id="eye-open" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                       d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -113,7 +116,7 @@
                         </button>
                     </div>
                     @error('password')
-                        <p class="text-red-500 text-xs mt-1.5 flex items-center gap-1">
+                        <p class="text-red-600 text-xs mt-1.5 flex items-center gap-1">
                             <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
                             {{ $message }}
                         </p>
@@ -146,8 +149,17 @@
         </div>
     </div>
 
-    <p class="text-center text-brand-700/60 text-xs mt-6">
-        ระบบจัดการตัวแทน &copy; {{ date('Y') }}
+    {{-- ตัวแทน/นายหน้าเข้าระบบนี้ได้ตามปกติ - บรรทัดนี้แค่บอกว่างานประกาศ/ลูกค้าของตัวแทนอยู่ที่เว็บไซต์หลัก (happyest) --}}
+    @php
+        $happyestSite = preg_replace('#/public/?$#', '', rtrim((string) env('HAPPYEST_APP_URL', 'http://127.0.0.1/happyest'), '/'));
+    @endphp
+    <p class="text-center text-gray-600 text-xs mt-6 leading-relaxed">
+        ตัวแทน/นายหน้า ลงประกาศและดูแลลูกค้าที่
+        <a href="{{ $happyestSite }}" class="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800">{{ parse_url($happyestSite, PHP_URL_HOST) ?: $happyestSite }}</a>
+    </p>
+
+    <p class="text-center text-gray-500 text-xs mt-3">
+        ระบบผู้บริหารโครงการ &copy; {{ date('Y') }}
     </p>
 </div>
 

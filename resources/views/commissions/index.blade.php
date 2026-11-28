@@ -32,7 +32,7 @@
 @if($viaAdmin)
 <a href="{{ L::adminUrl($agentCode, $month) }}" target="_blank" rel="noopener"
    class="mb-4 flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 hover:bg-amber-100 transition-colors">
-    <svg class="w-5 h-5 text-amber-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+    <svg class="w-5 h-5 text-amber-700 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
     <span class="flex-1 min-w-0">หน้านี้คือสิ่งที่ผู้บริหารโครงการเห็น แก้ยอด เปิดใบ และบันทึกโอน ทำที่ <b>หลังบ้าน &gt; ค่าคอมมิชชั่นตัวแทน</b></span>
 </a>
 @endif
@@ -49,21 +49,21 @@
             @endphp
             <a href="{{ route('commissions.index', $params) }}"
                class="cm-chip flex-shrink-0 min-w-[7.25rem] rounded-2xl border px-3.5 py-2.5 transition-colors
-                      {{ $active ? 'bg-brand-800 border-brand-800 text-white' : 'bg-white border-gray-200 text-gray-700 hover:border-brand-300' }}">
+                      {{ $active ? 'bg-brand-50 border-brand-500 text-brand-900 shadow-sm' : 'bg-white border-gray-200 text-gray-700 hover:border-brand-300' }}">
                 <span class="flex items-center justify-between gap-2">
                     <span class="text-sm font-bold">{{ L::monthLabel($m) }}</span>
                     @if($chipState === 'paid')
-                        <svg class="w-4 h-4 {{ $active ? 'text-brand-200' : 'text-emerald-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M5 13l4 4L19 7"/></svg>
+                        <svg class="w-4 h-4 {{ $active ? 'text-brand-600' : 'text-emerald-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M5 13l4 4L19 7"/></svg>
                     @elseif($chipState === 'current')
-                        <span class="w-2 h-2 rounded-full {{ $active ? 'bg-brand-200' : 'bg-brand-500' }} animate-pulse"></span>
+                        <span class="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span>
                     @elseif($chipState === 'due' || $chipState === 'issued')
                         <span class="w-2 h-2 rounded-full bg-amber-400"></span>
                     @endif
                 </span>
-                <span class="block mt-0.5 text-xs tabular-nums {{ $active ? 'text-brand-100' : 'text-gray-500' }}">
+                <span class="block mt-0.5 text-xs tabular-nums {{ $active ? 'text-brand-800' : 'text-gray-500' }}">
                     {{ $s['items']->isNotEmpty() || $s['payout'] ? '฿'.L::money($s['net']) : 'ไม่มีรายการ' }}
                 </span>
-                <span class="block text-[11px] {{ $active ? 'text-brand-200' : 'text-gray-400' }}">
+                <span class="block text-[12px] {{ $active ? 'text-brand-700' : 'text-gray-500' }}">
                     {{ ['paid' => 'โอนแล้ว', 'issued' => 'เปิดใบแล้ว รอโอน', 'current' => 'กำลังสะสม', 'due' => 'รอเปิดใบ', 'empty' => '-'][$chipState] }}
                 </span>
             </a>
@@ -77,13 +77,13 @@
     <div class="lg:col-span-2 space-y-4 min-w-0">
 
         {{-- สรุปงวด --}}
-        <div class="cm-hero relative overflow-hidden rounded-2xl p-5 sm:p-6 text-white">
+        <div class="cm-hero ag-hero relative overflow-hidden rounded-2xl p-5 sm:p-6">
             <div class="relative flex flex-wrap items-start justify-between gap-2">
                 <div class="min-w-0">
-                    <p class="text-xs font-medium text-white/60">{{ $payout && $payout->doc_no ? 'ใบค่าคอม '.$payout->doc_no : 'ค่าคอมมิชชั่นของคุณ' }}</p>
-                    <h2 class="text-lg sm:text-xl font-bold leading-tight mt-0.5">งวด{{ L::monthLabel($month, true) }}</h2>
+                    <p class="text-xs font-medium text-(--ag-hero-muted)">{{ $payout && $payout->doc_no ? 'ใบค่าคอม '.$payout->doc_no : 'ค่าคอมมิชชั่นของคุณ' }}</p>
+                    <h2 class="text-lg sm:text-xl font-bold leading-tight mt-0.5 text-brand-950">งวด{{ L::monthLabel($month, true) }}</h2>
                 </div>
-                <span class="inline-flex items-center gap-1.5 text-xs font-semibold {{ $isPaid ? 'text-emerald-200' : ($payout ? 'text-amber-200' : ($isCurrent ? 'text-lime-200' : 'text-amber-200')) }}">
+                <span class="inline-flex items-center gap-1.5 text-xs font-semibold {{ $isPaid ? 'text-emerald-700' : ($payout ? 'text-amber-700' : ($isCurrent ? 'text-brand-700' : 'text-amber-700')) }}">
                     @if($isPaid)
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M5 13l4 4L19 7"/></svg>
                         โอนแล้ว {{ L::dateLabel($payout->paid_on) }}
@@ -104,22 +104,22 @@
             </div>
 
             <div class="relative mt-5">
-                <p class="text-xs text-white/60">ยอดโอนสุทธิ</p>
-                <p class="cm-net font-black tabular-nums leading-none mt-1">฿{{ L::money($stmt['net']) }}</p>
+                <p class="text-xs text-(--ag-hero-muted)">ยอดโอนสุทธิ</p>
+                <p class="cm-net font-black tabular-nums leading-none mt-1 text-brand-950">฿{{ L::money($stmt['net']) }}</p>
             </div>
 
-            <div class="relative mt-5 grid grid-cols-3 gap-2 pt-4 border-t border-white/15 text-center">
+            <div class="relative mt-5 grid grid-cols-3 gap-2 pt-4 border-t border-brand-600/20 text-center">
                 <div>
-                    <p class="text-sm sm:text-base font-bold tabular-nums">{{ L::money($stmt['gross']) }}</p>
-                    <p class="text-[11px] text-white/60 mt-0.5">รวมค่าคอม</p>
+                    <p class="text-sm sm:text-base font-bold tabular-nums text-brand-950">{{ L::money($stmt['gross']) }}</p>
+                    <p class="text-[12px] text-(--ag-hero-muted) mt-0.5">รวมค่าคอม</p>
                 </div>
-                <div class="border-x border-white/15">
-                    <p class="text-sm sm:text-base font-bold tabular-nums">-{{ L::money($stmt['wht']) }}</p>
-                    <p class="text-[11px] text-white/60 mt-0.5">หัก ณ ที่จ่าย {{ L::pct($stmt['wht_rate']) }}%</p>
+                <div class="border-x border-brand-600/20">
+                    <p class="text-sm sm:text-base font-bold tabular-nums text-brand-950">-{{ L::money($stmt['wht']) }}</p>
+                    <p class="text-[12px] text-(--ag-hero-muted) mt-0.5">หัก ณ ที่จ่าย {{ L::pct($stmt['wht_rate']) }}%</p>
                 </div>
                 <div>
-                    <p class="text-sm sm:text-base font-bold tabular-nums">{{ number_format($stmt['count']) }}</p>
-                    <p class="text-[11px] text-white/60 mt-0.5">รายการ</p>
+                    <p class="text-sm sm:text-base font-bold tabular-nums text-brand-950">{{ number_format($stmt['count']) }}</p>
+                    <p class="text-[12px] text-(--ag-hero-muted) mt-0.5">รายการ</p>
                 </div>
             </div>
         </div>
@@ -145,8 +145,8 @@
                             @endif
                         </span>
                         <div class="min-w-0">
-                            <p class="text-sm font-bold text-gray-800">{{ $g['label'] }} <span class="font-normal text-gray-400">· {{ $rows->count() }} รายการ</span></p>
-                            <p class="text-xs text-gray-400 truncate">{{ $g['hint'] }}</p>
+                            <p class="text-sm font-bold text-gray-800">{{ $g['label'] }} <span class="font-normal text-gray-500">· {{ $rows->count() }} รายการ</span></p>
+                            <p class="text-xs text-gray-500 truncate">{{ $g['hint'] }}</p>
                         </div>
                     </div>
                     <p class="text-sm font-bold tabular-nums text-gray-900 flex-shrink-0">{{ L::money($sumOf($rows)) }}</p>
@@ -223,7 +223,7 @@
             <header class="px-4 sm:px-5 pt-4 pb-3">
                 <div class="flex items-center justify-between gap-3">
                     <p class="text-sm font-bold text-gray-800 flex items-center gap-2">
-                        <svg class="w-[18px] h-[18px] text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <svg class="w-[18px] h-[18px] text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         รอผู้เช่าชำระ
                     </p>
                     <p class="text-sm font-bold tabular-nums text-amber-700">{{ L::money($waitingTotal) }}</p>
@@ -275,23 +275,23 @@
             <ol class="space-y-3 text-xs text-gray-600 leading-relaxed">
                 @foreach($shown as $kind => $text)
                     <li class="flex gap-2.5">
-                        <span class="w-5 h-5 rounded-full {{ $toneClass[L::KINDS[$kind]['tone']] }} text-[11px] font-bold flex items-center justify-center flex-shrink-0">{{ $loop->iteration }}</span>
+                        <span class="w-5 h-5 rounded-full {{ $toneClass[L::KINDS[$kind]['tone']] }} text-[11px] font-bold num-badge leading-none flex items-center justify-center flex-shrink-0">{{ $loop->iteration }}</span>
                         <span>{{ $text }}</span>
                     </li>
                 @endforeach
                 <li class="flex gap-2.5">
-                    <span class="w-5 h-5 rounded-full bg-gray-100 text-gray-600 text-[11px] font-bold flex items-center justify-center flex-shrink-0">{{ count($shown) + 1 }}</span>
+                    <span class="w-5 h-5 rounded-full bg-gray-100 text-gray-600 text-[11px] font-bold num-badge leading-none flex items-center justify-center flex-shrink-0">{{ count($shown) + 1 }}</span>
                     <span>ฐานคือค่าเช่าไม่รวม VAT และภาษีที่ดิน ได้รับใน<b class="text-gray-800">งวดของเดือนที่ผู้เช่าชำระ</b> ถ้าผู้เช่าจ่ายช้า รายการรออยู่ใน "รอผู้เช่าชำระ" และเข้างวดถัดไปเองเมื่อชำระ</span>
                 </li>
                 <li class="flex gap-2.5">
-                    <span class="w-5 h-5 rounded-full bg-gray-100 text-gray-600 text-[11px] font-bold flex items-center justify-center flex-shrink-0">{{ count($shown) + 2 }}</span>
+                    <span class="w-5 h-5 rounded-full bg-gray-100 text-gray-600 text-[11px] font-bold num-badge leading-none flex items-center justify-center flex-shrink-0">{{ count($shown) + 2 }}</span>
                     <span>หักภาษี ณ ที่จ่าย {{ L::pct(L::WHT_RATE) }}% จากยอดรวมของงวด ที่เหลือคือยอดโอนสุทธิ</span>
                 </li>
             </ol>
             @if(count(array_diff_key($rates, [0 => true])) > 0)
-                <p class="mt-3 text-[11px] text-gray-400">บางทรัพย์ใช้อัตราเฉพาะตามที่ตกลงไว้ อัตราของแต่ละรายการแสดงอยู่ใต้รายการนั้น</p>
+                <p class="mt-3 text-[12px] text-gray-500">บางทรัพย์ใช้อัตราเฉพาะตามที่ตกลงไว้ อัตราของแต่ละรายการแสดงอยู่ใต้รายการนั้น</p>
             @endif
-            <p class="mt-3 text-[11px] text-gray-400">
+            <p class="mt-3 text-[12px] text-gray-500">
                 ยอดอัปเดตทุก 15 นาที@if($syncedAt) · ล่าสุด {{ L::dateLabel($syncedAt) }} {{ $syncedAt->format('H:i') }} น.@endif
             </p>
         </section>
@@ -299,7 +299,7 @@
         <section class="bg-white rounded-2xl border border-gray-100 shadow-sm px-4 sm:px-5 py-4">
             <div class="flex items-center justify-between gap-3">
                 <p class="text-sm font-bold text-gray-800">บัญชีรับเงิน</p>
-                    <a href="{{ route('profile') }}" class="text-xs font-semibold text-brand-700 hover:text-brand-800">แก้ไข</a>
+                    <a href="{{ route('profile') }}" class="tap-target text-xs font-semibold text-brand-700 hover:text-brand-800">แก้ไข</a>
             </div>
             @if($bankNo !== '')
                 <p class="mt-2 text-sm text-gray-700">{{ $agent->bank_name ?: 'ธนาคาร' }}</p>
@@ -319,8 +319,7 @@
 
 @push('styles')
 <style>
-    .cm-hero { background: linear-gradient(135deg, #1c3514 0%, #2a5a1f 55%, #35702a 100%); }
-    .cm-hero::after { content: ''; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 9999px; background: rgba(154, 216, 114, .12); pointer-events: none; }
+    .cm-hero::after { content: ''; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 9999px; background: rgba(154, 216, 114, .28); pointer-events: none; }
     .cm-net { font-size: clamp(2rem, 8vw, 2.75rem); }
     .cm-months { scrollbar-width: thin; scroll-snap-type: x proximity; }
     .cm-chip { scroll-snap-align: start; }

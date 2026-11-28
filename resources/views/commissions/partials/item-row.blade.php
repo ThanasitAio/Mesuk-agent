@@ -33,16 +33,16 @@
     <div class="flex-1 min-w-0">
         <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">
-                <p class="text-sm font-semibold text-gray-800 leading-snug {{ $item->is_excluded ? 'line-through text-gray-400' : '' }}">{{ $headline }}</p>
+                <p class="text-sm font-semibold text-gray-800 leading-snug {{ $item->is_excluded ? 'line-through text-gray-500' : '' }}">{{ $headline }}</p>
                 @if($prop && $prop->title)
-                    <p class="text-xs text-gray-400 truncate">{{ \Illuminate\Support\Str::limit($prop->title, 25) }}</p>
+                    <p class="text-xs text-gray-500 truncate">{{ \Illuminate\Support\Str::limit($prop->title, 25) }}</p>
                 @endif
             </div>
             <div class="text-right flex-shrink-0">
                 @if($item->override_amount !== null)
-                    <p class="text-[11px] text-gray-400 line-through tabular-nums leading-none mb-0.5">{{ L::money((float) $item->calc_amount) }}</p>
+                    <p class="text-[12px] text-gray-500 line-through tabular-nums leading-none mb-0.5">{{ L::money((float) $item->calc_amount) }}</p>
                 @endif
-                <p class="text-sm font-bold tabular-nums {{ $item->is_excluded ? 'text-gray-300 line-through' : ($amount < 0 ? 'text-rose-600' : 'text-gray-900') }}">
+                <p class="text-sm font-bold tabular-nums {{ $item->is_excluded ? 'text-gray-500 line-through' : ($amount < 0 ? 'text-rose-600' : 'text-gray-900') }}">
                     {{ $amount < 0 ? '-' : '' }}{{ L::money(abs($amount)) }}
                 </p>
             </div>
@@ -55,7 +55,7 @@
             @endif
             @if($formula)
                 <span class="inline-flex items-center gap-1 tabular-nums">
-                    <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                    <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
                     {{ $formula }}
                 </span>
             @endif

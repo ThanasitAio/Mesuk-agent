@@ -27,14 +27,14 @@ $hasMigError    = isset($migrationStatus['error']);
 
         <div class="px-5 py-3.5 border-b border-gray-100 flex items-center gap-2">
             <div class="w-8 h-8 bg-amber-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-4 h-4 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                           d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
             </div>
             <div>
                 <h2 class="text-sm font-semibold text-gray-800">ล้าง Cache ระบบ</h2>
-                <p class="text-xs text-gray-400">php artisan optimize:clear</p>
+                <p class="text-xs text-gray-500">php artisan optimize:clear</p>
             </div>
             @if($cacheResults !== null)
                 <span class="ml-auto text-xs font-semibold px-2.5 py-1 rounded-full
@@ -55,9 +55,9 @@ $hasMigError    = isset($migrationStatus['error']);
 
                 <div class="w-5 h-5 rounded-md flex-shrink-0 flex items-center justify-center
                     @if($cacheResults !== null)
-                        {{ $cacheResults['success'] ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-500' }}
+                        {{ $cacheResults['success'] ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600' }}
                     @else
-                        bg-gray-100 text-gray-400
+                        bg-gray-100 text-gray-500
                     @endif">
                     @if($cacheResults?->offsetGet('success') ?? ($cacheResults['success'] ?? null) === true)
                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -81,7 +81,7 @@ $hasMigError    = isset($migrationStatus['error']);
                         @else
                             text-gray-700
                         @endif leading-tight">{{ $info['label'] }}</p>
-                    <p class="text-xs text-gray-400 font-mono">{{ $cmd }}</p>
+                    <p class="text-xs text-gray-500 font-mono">{{ $cmd }}</p>
                 </div>
             </div>
             @endforeach
@@ -93,7 +93,7 @@ $hasMigError    = isset($migrationStatus['error']);
                 <div class="flex items-center gap-3 p-3 rounded-xl
                     {{ $cacheResults['success'] ? 'bg-green-100 border border-green-200' : 'bg-red-50 border border-red-200' }}">
                     @if($cacheResults['success'])
-                        <svg class="w-4 h-4 text-green-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4 text-green-700 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
                         </svg>
                         <div class="min-w-0">
@@ -101,7 +101,7 @@ $hasMigError    = isset($migrationStatus['error']);
                             <p class="text-green-700 text-xs">{{ $cacheResults['time'] }}</p>
                         </div>
                     @else
-                        <svg class="w-4 h-4 text-red-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4 text-red-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
                         <div class="min-w-0">
@@ -142,7 +142,7 @@ $hasMigError    = isset($migrationStatus['error']);
             {{ $hasMigError ? 'border-red-100 bg-red-50' : ($pendingCount > 0 ? 'border-amber-100 bg-amber-50' : 'border-green-100 bg-green-50') }}">
             <div class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0
                 {{ $hasMigError ? 'bg-red-100' : ($pendingCount > 0 ? 'bg-amber-100' : 'bg-green-100') }}">
-                <svg class="w-4 h-4 {{ $hasMigError ? 'text-red-500' : ($pendingCount > 0 ? 'text-amber-600' : 'text-green-600') }}"
+                <svg class="w-4 h-4 {{ $hasMigError ? 'text-red-600' : ($pendingCount > 0 ? 'text-amber-700' : 'text-green-700') }}"
                      fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                           d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/>
@@ -152,7 +152,7 @@ $hasMigError    = isset($migrationStatus['error']);
                 <h2 class="text-sm font-semibold {{ $hasMigError ? 'text-red-800' : ($pendingCount > 0 ? 'text-amber-800' : 'text-green-800') }}">
                     Database Migrations
                 </h2>
-                <p class="text-xs {{ $hasMigError ? 'text-red-500' : ($pendingCount > 0 ? 'text-amber-500' : 'text-green-500') }}">
+                <p class="text-xs {{ $hasMigError ? 'text-red-600' : ($pendingCount > 0 ? 'text-amber-700' : 'text-green-700') }}">
                     php artisan migrate
                 </p>
             </div>
@@ -204,12 +204,12 @@ $hasMigError    = isset($migrationStatus['error']);
                     <div class="mt-2 space-y-1 max-h-48 overflow-y-auto">
                         @foreach(array_reverse($migrationStatus['completed']) as $m)
                         <div class="flex items-center gap-2 px-3 py-2 bg-green-50/60 rounded-xl text-xs font-mono text-green-800">
-                            <svg class="w-3 h-3 flex-shrink-0 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-3 h-3 flex-shrink-0 text-green-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
                             </svg>
                             <span class="flex-1 truncate">{{ $m }}</span>
                             @if(isset($migrationStatus['ran'][$m]))
-                                <span class="flex-shrink-0 text-green-500 opacity-60">batch {{ $migrationStatus['ran'][$m] }}</span>
+                                <span class="flex-shrink-0 text-green-800">batch {{ $migrationStatus['ran'][$m] }}</span>
                             @endif
                         </div>
                         @endforeach
@@ -225,7 +225,7 @@ $hasMigError    = isset($migrationStatus['error']);
             <button type="button"
                     onclick="openMigrateModal()"
                     class="w-full flex items-center justify-center gap-2
-                           {{ $pendingCount > 0 ? 'bg-amber-600 hover:bg-amber-500 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-600' }}
+                           {{ $pendingCount > 0 ? 'bg-amber-700 hover:bg-amber-800 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-600' }}
                            font-semibold text-sm py-2.5 px-4 rounded-xl transition-all">
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3l14 9-14 9V3z"/>
@@ -236,7 +236,7 @@ $hasMigError    = isset($migrationStatus['error']);
                 @endif
             </button>
             @if($pendingCount === 0)
-                <p class="text-xs text-green-600 mt-2 text-center">✓ ไม่มี migration ค้างอยู่</p>
+                <p class="text-xs text-green-700 mt-2 text-center">✓ ไม่มี migration ค้างอยู่</p>
             @endif
         </div>
         @endif
@@ -249,9 +249,9 @@ $hasMigError    = isset($migrationStatus['error']);
 $features = [
     ['icon' => 'M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1',       'label' => 'ระบบล็อกอิน',       'desc' => 'รหัสตัวแทน + รหัสผ่าน',       'color' => 'bg-slate-100 text-slate-600'],
     ['icon' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6', 'label' => 'Dashboard',           'desc' => 'สรุปข้อมูล ตัวแทน อสังหา',    'color' => 'bg-blue-100 text-blue-600'],
-    ['icon' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6', 'label' => 'อสังหาริมทรัพย์',    'desc' => 'ยูนิต การเช่า การจอง',       'color' => 'bg-green-100 text-green-600'],
+    ['icon' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6', 'label' => 'อสังหาริมทรัพย์',    'desc' => 'ยูนิต การเช่า การจอง',       'color' => 'bg-green-100 text-green-700'],
     ['icon' => 'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z', 'label' => 'บิลการชำระเงิน',    'desc' => 'สลิป มัดจำ ค่าเช่ารายเดือน', 'color' => 'bg-purple-100 text-purple-600'],
-    ['icon' => 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',                                  'label' => 'ประวัติการใช้งาน',   'desc' => 'Log ทุก action ในระบบ',       'color' => 'bg-orange-100 text-orange-600'],
+    ['icon' => 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',                                  'label' => 'ประวัติการใช้งาน',   'desc' => 'Log ทุก action ในระบบ',       'color' => 'bg-orange-100 text-orange-700'],
     ['icon' => 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z',                                                                                     'label' => 'โปรไฟล์ตัวแทน',      'desc' => 'ข้อมูลส่วนตัว ธนาคาร รูป',   'color' => 'bg-pink-100 text-pink-600'],
 ];
 @endphp
@@ -266,9 +266,9 @@ $features = [
         </div>
         <div>
             <h2 class="text-sm font-semibold text-gray-800">ฟีเจอร์ระบบตัวแทน</h2>
-            <p class="text-xs text-gray-400">ฟีเจอร์ที่เปิดใช้งานอยู่</p>
+            <p class="text-xs text-gray-500">ฟีเจอร์ที่เปิดใช้งานอยู่</p>
         </div>
-        <span class="ml-auto text-xs font-mono text-gray-400 bg-gray-100 px-2 py-0.5 rounded">v.current</span>
+        <span class="ml-auto text-xs font-mono text-gray-600 bg-gray-100 px-2 py-0.5 rounded">v.current</span>
     </div>
 
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-x divide-y divide-gray-100">
@@ -281,9 +281,9 @@ $features = [
             </div>
             <div>
                 <p class="text-xs font-semibold text-gray-800 leading-tight">{{ $feat['label'] }}</p>
-                <p class="text-[11px] text-gray-400 mt-0.5 leading-tight">{{ $feat['desc'] }}</p>
+                <p class="text-[12px] text-gray-500 mt-0.5 leading-tight">{{ $feat['desc'] }}</p>
             </div>
-            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-green-100 text-green-700 mt-auto">Active</span>
+            <span class="text-[12px] font-medium px-2 py-0.5 rounded-full bg-green-100 text-green-700 mt-auto">Active</span>
         </div>
         @endforeach
     </div>
@@ -300,14 +300,14 @@ $features = [
 
         <div class="bg-amber-50 border-b border-amber-100 px-5 py-4 flex items-center gap-3">
             <div class="w-9 h-9 bg-amber-100 rounded-xl flex items-center justify-center flex-shrink-0">
-                <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-5 h-5 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                           d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7"/>
                 </svg>
             </div>
             <div>
                 <p class="text-sm font-bold text-amber-900">ยืนยันการรัน Migrations</p>
-                <p class="text-xs text-amber-600 mt-0.5">php artisan migrate --force</p>
+                <p class="text-xs text-amber-700 mt-0.5">php artisan migrate --force</p>
             </div>
         </div>
 

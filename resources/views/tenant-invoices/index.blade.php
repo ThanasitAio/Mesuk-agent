@@ -67,13 +67,13 @@
 {{-- ── Header ──────────────────────────────────────────────────────────────── --}}
 <div class="flex items-center justify-between gap-3 mb-4">
     <div class="min-w-0">
-        <a href="{{ route('tenant-invoices.index', $kindQuery) }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-400 hover:text-brand-600 transition-colors mb-1.5">
+        <a href="{{ route('tenant-invoices.index', $kindQuery) }}" class="tap-target inline-flex items-center gap-1.5 text-xs font-semibold text-gray-500 hover:text-brand-600 transition-colors mb-1.5">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
             {{ $isUtility ? 'ใบแจ้งหนี้น้ำ/ไฟทั้งหมด' : 'ใบแจ้งหนี้ผู้เช่าทั้งหมด' }}
         </a>
         <h2 class="text-xl font-black text-gray-800 truncate">{{ $monthLabel }}</h2>
         @if($isUtility)
-            <p class="text-xs text-gray-400 mt-0.5">ใบแจ้งหนี้ค่าน้ำ/ค่าไฟที่ใช้ในงวดนี้</p>
+            <p class="text-xs text-gray-500 mt-0.5">ใบแจ้งหนี้ค่าน้ำ/ค่าไฟที่ใช้ในงวดนี้</p>
         @endif
     </div>
 </div>
@@ -86,14 +86,14 @@
         <input type="hidden" name="kind" value="utility">
     @endif
     <div class="relative border border-gray-300 rounded-xl bg-white transition-all focus-within:ring-2 focus-within:ring-brand-500/20 focus-within:border-brand-500 mb-2.5">
-        <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
         </svg>
         <input type="text" name="q" id="ti-search-input" value="{{ $search }}" placeholder="ค้นหารหัสทรัพย์ / ผู้เช่า / เลขที่ใบแจ้งหนี้..."
-               class="w-full pl-11 pr-9 py-2.5 text-sm bg-transparent focus:outline-none text-gray-800 placeholder-gray-400">
+               class="w-full pl-11 pr-9 py-2.5 text-sm bg-transparent focus:outline-none text-gray-800 placeholder-gray-500">
         @if($search !== '')
             <button type="button" onclick="document.getElementById('ti-search-input').value=''; document.getElementById('ti-filter-form').submit();"
-                    class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500 transition-colors">
+                    class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 transition-colors">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         @endif
@@ -102,18 +102,19 @@
     @php
         $filterLink = fn ($status) => route('tenant-invoices.show', array_merge(['month' => $month], request()->except(['pay_status', 'page']), ['pay_status' => $status]));
     @endphp
-    <div class="flex gap-1.5 bg-gray-100 rounded-xl p-1.5 overflow-x-auto w-fit">
-        <a href="{{ $filterLink('all') }}" class="flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap {{ $payFilter === 'all' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700' }}">
+    {{-- max-w-full: w-fit เฉยๆ กว้างเท่าแท็บทั้งหมด (347px) เกินจอ 320px และ overflow-x-auto ไม่ทำงาน - จำกัดความกว้างแล้วเลื่อนแท็บในกล่องแทน --}}
+    <div class="flex gap-1.5 bg-gray-100 rounded-xl p-1.5 overflow-x-auto w-fit max-w-full">
+        <a href="{{ $filterLink('all') }}" class="flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap {{ $payFilter === 'all' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-800' }}">
             ทั้งหมด
-            <span class="text-[10px] font-bold bg-gray-400 text-white rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center leading-none">{{ $payCounts['all'] }}</span>
+            <span class="text-[10px] font-bold num-badge bg-gray-500 text-white rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center leading-none">{{ $payCounts['all'] }}</span>
         </a>
-        <a href="{{ $filterLink('paid') }}" class="flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap {{ $payFilter === 'paid' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700' }}">
+        <a href="{{ $filterLink('paid') }}" class="flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap {{ $payFilter === 'paid' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-800' }}">
             ชำระแล้ว
-            <span class="text-[10px] font-bold bg-emerald-500 text-white rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center leading-none">{{ $payCounts['paid'] }}</span>
+            <span class="text-[10px] font-bold num-badge bg-emerald-700 text-white rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center leading-none">{{ $payCounts['paid'] }}</span>
         </a>
-        <a href="{{ $filterLink('unpaid') }}" class="flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap {{ $payFilter === 'unpaid' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700' }}">
+        <a href="{{ $filterLink('unpaid') }}" class="flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap {{ $payFilter === 'unpaid' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-800' }}">
             ยังไม่แนบสลิป
-            <span class="text-[10px] font-bold bg-gray-400 text-white rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center leading-none">{{ $payCounts['unpaid'] }}</span>
+            <span class="text-[10px] font-bold num-badge bg-gray-500 text-white rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center leading-none">{{ $payCounts['unpaid'] }}</span>
         </a>
     </div>
 </form>
@@ -121,7 +122,8 @@
 {{-- ── Toolbar (select-all + bulk download) ───────────────────────────────── --}}
 <div id="ti-toolbar" class="flex items-center justify-between gap-2 py-2 px-1 border-b border-gray-100 mb-3">
     <div class="flex items-center gap-2.5">
-        <input type="checkbox" id="ti-select-all" class="w-4 h-4 rounded accent-brand-600 cursor-pointer" {{ $invoices->isEmpty() ? 'disabled' : '' }}>
+        {{-- label ครอบ checkbox = พื้นที่แตะ 44px บนจอสัมผัส (tap-target) --}}
+        <label class="tap-target inline-flex flex-shrink-0 cursor-pointer"><input type="checkbox" id="ti-select-all" class="w-4 h-4 rounded accent-brand-600 cursor-pointer" aria-label="เลือกทั้งหมด" {{ $invoices->isEmpty() ? 'disabled' : '' }}></label>
         <span id="ti-toolbar-count" class="text-xs font-semibold text-gray-500">{{ $invoices->total() }} รายการ</span>
     </div>
     <div id="ti-toolbar-actions">
@@ -146,48 +148,48 @@
             [$payeeClasses, $payeeLabel, $payeeIcon] = $payeeStyleFor($invoice);
             $transferDates = $invoice->pay_summary['transfer_dates'] ?? collect();
             $utilityAmounts = $invoice->invoice_type === 'utility' ? $invoice->utilityBreakdown() : null;
-            $issuedAt = ($invoice->issued_date ?? $invoice->created_at)->format('d/m/Y');
+            $issuedAt = \App\Helpers\ThaiDate::format($invoice->issued_date ?? $invoice->created_at, 'd/m/Y');
         @endphp
         <div class="ti-row flex flex-col gap-2 bg-white border border-gray-100 rounded-xl px-3.5 py-3 shadow-sm hover:shadow-md transition-shadow"
              data-id="{{ $invoice->id }}" data-invoice-code="{{ $invoice->invoice_code }}" data-download-url="{{ $downloadUrl }}">
             <div class="flex items-center gap-3">
-                <input type="checkbox" class="ti-row-check w-4 h-4 rounded accent-brand-600 cursor-pointer flex-shrink-0" aria-label="เลือก {{ $invoice->invoice_code }}">
-                <span class="w-9 h-9 rounded-lg bg-red-50 text-red-500 flex items-center justify-center flex-shrink-0">
+                <label class="tap-target inline-flex flex-shrink-0 cursor-pointer"><input type="checkbox" class="ti-row-check w-4 h-4 rounded accent-brand-600 cursor-pointer flex-shrink-0" aria-label="เลือก {{ $invoice->invoice_code }}"></label>
+                <span class="w-9 h-9 rounded-lg bg-red-50 text-red-600 flex items-center justify-center flex-shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                 </span>
                 <div class="flex-1 min-w-0 flex items-center gap-2 flex-wrap">
                     <span class="font-mono text-xs font-bold text-amber-700 bg-amber-50 rounded-full px-2 py-0.5 flex-shrink-0">{{ $propCode }}</span>
                     <span class="text-sm font-semibold text-gray-800 truncate">{{ $tenantName }}</span>
                 </div>
-                <button type="button" class="ti-row-dl flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full text-gray-400 hover:bg-brand-50 hover:text-brand-600 transition-colors disabled:opacity-50"
+                <button type="button" class="ti-row-dl flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full text-gray-500 hover:bg-brand-50 hover:text-brand-600 transition-colors disabled:opacity-50"
                         data-download-url="{{ $downloadUrl }}" data-invoice-code="{{ $invoice->invoice_code }}" title="ดาวน์โหลด">
                     <svg class="w-4 h-4 ti-dl-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
                 </button>
             </div>
             <div class="pl-[52px] flex items-center gap-2 flex-wrap">
-                <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full {{ $typeClasses }}">
+                <span class="inline-flex items-center gap-1 text-[12px] font-bold px-2 py-0.5 rounded-full {{ $typeClasses }}">
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="{{ $typeIcon }}"/></svg>
                     {{ $invoice->detailed_type_label }}
                 </span>
-                <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full {{ $payClasses }}">
+                <span class="inline-flex items-center gap-1 text-[12px] font-bold px-2 py-0.5 rounded-full {{ $payClasses }}">
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="{{ $payIcon }}"/></svg>
                     {{ $payLabel }}
                 </span>
-                <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full {{ $payeeClasses }}" title="ผู้รับเงินตามใบแจ้งหนี้นี้">
+                <span class="inline-flex items-center gap-1 text-[12px] font-bold px-2 py-0.5 rounded-full {{ $payeeClasses }}" title="ผู้รับเงินตามใบแจ้งหนี้นี้">
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="{{ $payeeIcon }}"/></svg>
                     ผู้รับเงิน: {{ $payeeLabel }}
                 </span>
                 @if($invoice->line_sent)
                     {{-- happyest ส่งการ์ดใบนี้ถึงไลน์ของผู้เช่าแล้ว (งาน #53/#90) - ไม่ต้องดาวน์โหลดไปส่งเอง --}}
-                    <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-50 text-green-700"
-                          title="ส่งถึงไลน์ของ {{ implode(', ', $invoice->line_sent['groups']) }} เมื่อ {{ $invoice->line_sent['sent_at']?->format('d/m/Y H:i') }} น.{{ $invoice->line_sent['opened'] ? ' · ผู้เช่าเปิดดูแล้ว '.$invoice->line_sent['opened'].' ครั้ง' : '' }}">
+                    <span class="inline-flex items-center gap-1 text-[12px] font-bold px-2 py-0.5 rounded-full bg-green-50 text-green-700"
+                          title="ส่งถึงไลน์ของ {{ implode(', ', $invoice->line_sent['groups']) }} เมื่อ {{ \App\Helpers\ThaiDate::format($invoice->line_sent['sent_at'], 'd/m/Y H:i', '') }} น.{{ $invoice->line_sent['opened'] ? ' · ผู้เช่าเปิดดูแล้ว '.$invoice->line_sent['opened'].' ครั้ง' : '' }}">
                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
                         ส่งเข้าไลน์แล้ว
                     </span>
                 @endif
                 @if($utilityAmounts)
                     {{-- ยอดแยกแสดงเฉพาะที่ > 0 เหมือนหน้า happyest admin/utility-invoices, "รวม" = total_amount จริงของใบ --}}
-                    <span class="w-full flex items-center gap-x-3 gap-y-1 flex-wrap text-[11px] tabular-nums">
+                    <span class="w-full flex items-center gap-x-3 gap-y-1 flex-wrap text-[12px] tabular-nums">
                         @if($utilityAmounts['water'] > 0)
                             <span class="inline-flex items-center gap-1 text-sky-700 whitespace-nowrap">
                                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="{{ $dropletIcon }}"/></svg>
@@ -209,24 +211,25 @@
                         <span class="font-bold text-gray-800 whitespace-nowrap">
                             รวม ฿{{ number_format((float) $invoice->total_amount, 2) }}
                             @if($invoice->include_vat)
-                                <span class="font-normal text-gray-400">(รวม VAT 7%)</span>
+                                <span class="font-normal text-gray-500">(รวม VAT 7%)</span>
                             @endif
                         </span>
                     </span>
                     {{-- โฟลเดอร์เป็นงวดใช้งาน ไม่ใช่วันที่ออกใบ - ระบุ "ออกใบ" ให้ชัด และแยก span ให้ตัดบรรทัดได้บนมือถือ --}}
-                    <span class="text-[11px] text-gray-400 whitespace-nowrap">จอง {{ $bookingCode }} · เลขที่ {{ $invoice->invoice_code }}</span>
-                    <span class="text-[11px] text-gray-400 whitespace-nowrap">ออกใบ {{ $issuedAt }}</span>
+                    {{-- ตัดบรรทัดได้หลัง "·" เท่านั้น: ป้าย+ค่า 1 คู่ = span nowrap 1 อัน (ภาษาไทยตัดคำ "เลข|ที่" "ออก|ใบ" ได้เอง &nbsp; กันไม่อยู่) --}}
+                    <span class="text-[12px] text-gray-500"><span class="whitespace-nowrap">จอง {{ $bookingCode }}</span> · <span class="whitespace-nowrap">เลขที่ {{ $invoice->invoice_code }}</span></span>
+                    <span class="text-[12px] text-gray-500 whitespace-nowrap">ออกใบ {{ $issuedAt }}</span>
                 @else
-                    <span class="text-[11px] text-gray-400 whitespace-nowrap">จอง {{ $bookingCode }} · เลขที่ {{ $invoice->invoice_code }} · {{ $issuedAt }}</span>
+                    <span class="text-[12px] text-gray-500"><span class="whitespace-nowrap">จอง {{ $bookingCode }}</span> · <span class="whitespace-nowrap">เลขที่ {{ $invoice->invoice_code }}</span> · <span class="whitespace-nowrap">ออกใบ {{ $issuedAt }}</span></span>
                 @endif
                 @if($transferDates->isNotEmpty())
-                    <span class="text-[11px] text-gray-400 w-full">โอนวันที่ {{ $transferDates->map(fn ($d) => $d->format('d/m/Y'))->implode(', ') }}</span>
+                    <span class="text-[12px] text-gray-500 w-full">โอนวันที่ {{ $transferDates->map(fn ($d) => \App\Helpers\ThaiDate::format($d, 'd/m/Y'))->implode(', ') }}</span>
                 @endif
                 @if($invoice->pay_summary['verified_at'] ?? null)
                     {{-- วันที่/ผู้อนุมัติ "โอนสลิป" (hr_payment_records.verified_at/verified_by) ไม่ใช่วันที่
                          อนุมัติตัวใบแจ้งหนี้ (hr_invoices.approved_at/approved_by) --}}
-                    <span class="text-[11px] text-gray-400 w-full">
-                        อนุมัติโอนสลิปโดย {{ $invoice->pay_summary['verified_by_name'] ?? 'แอดมิน' }} เมื่อ {{ $invoice->pay_summary['verified_at']->format('d/m/Y H:i') }} น.
+                    <span class="text-[12px] text-gray-500 w-full">
+                        อนุมัติโอนสลิปโดย {{ $invoice->pay_summary['verified_by_name'] ?? 'แอดมิน' }} เมื่อ {{ \App\Helpers\ThaiDate::format($invoice->pay_summary['verified_at'], 'd/m/Y H:i') }} น.
                     </span>
                 @endif
             </div>
@@ -239,7 +242,7 @@
                 </svg>
             </div>
             <p class="text-gray-700 font-semibold text-sm">ไม่พบใบแจ้งหนี้ที่ตรงกับคำค้นหา</p>
-            <p class="text-gray-400 text-xs mt-1">ลองคำค้นหาหรือตัวกรองอื่น</p>
+            <p class="text-gray-500 text-xs mt-1">ลองคำค้นหาหรือตัวกรองอื่น</p>
         </div>
     @endforelse
 </div>
@@ -332,7 +335,7 @@
 
             const clearBtn = document.createElement('button');
             clearBtn.type = 'button';
-            clearBtn.className = 'w-7 h-7 flex items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors';
+            clearBtn.className = 'tap-target w-7 h-7 flex items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-600 transition-colors';
             clearBtn.setAttribute('aria-label', 'ล้างการเลือก');
             clearBtn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>';
             clearBtn.addEventListener('click', clearSelection);

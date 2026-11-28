@@ -13,6 +13,7 @@
     $colorClass = $colors[$action] ?? 'bg-gray-100 text-gray-600';
 @endphp
 
+{{-- สีตามรหัส (LOGIN, DELETE ...) · ตัวหนังสือเป็นภาษาไทย (App\Helpers\LogText) --}}
 <span {{ $attributes->merge(['class' => "inline-block $colorClass text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap"]) }}>
-    {{ $action ?? '-' }}
+    {{ \App\Helpers\LogText::action($action) }}
 </span>

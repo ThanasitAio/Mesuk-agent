@@ -11,18 +11,18 @@
 @php
     $iconColors = [
         'danger'  => 'bg-red-100 text-red-600',
-        'warning' => 'bg-amber-100 text-amber-600',
+        'warning' => 'bg-amber-100 text-amber-700',
         'info'    => 'bg-blue-100 text-blue-600',
-        'success' => 'bg-green-100 text-green-600',
+        'success' => 'bg-green-100 text-green-700',
         'brand'   => 'bg-brand-100 text-brand-600',
     ];
     $iconColor = $iconColors[$iconVariant] ?? $iconColors['danger'];
 
     $confirmVariants = [
         'danger'  => 'bg-red-600 hover:bg-red-700 text-white',
-        'warning' => 'bg-amber-500 hover:bg-amber-600 text-white',
+        'warning' => 'bg-amber-700 hover:bg-amber-800 text-white',
         'info'    => 'bg-blue-600 hover:bg-blue-700 text-white',
-        'success' => 'bg-green-600 hover:bg-green-700 text-white',
+        'success' => 'bg-green-700 hover:bg-green-800 text-white',
         'brand'   => 'bg-brand-600 hover:bg-brand-700 text-white',
     ];
     $confirmClass = $confirmVariants[$iconVariant] ?? $confirmVariants['danger'];
@@ -57,7 +57,7 @@
             </div>
             <button type="button"
                     onclick="closeModal('{{ $id }}')"
-                    class="flex-shrink-0 p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+                    class="flex-shrink-0 p-1.5 rounded-lg text-gray-500 hover:text-gray-600 hover:bg-gray-100 transition-colors"
                     aria-label="ปิด">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>

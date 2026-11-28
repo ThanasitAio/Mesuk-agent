@@ -78,19 +78,19 @@
 
     <div class="relative flex items-center justify-between gap-2 mb-2">
         <a href="{{ route('meters.index', ['year' => $year, 'month' => $month] + $listQuery) }}"
-           class="inline-flex items-center gap-1 -ml-1 px-1.5 py-1 rounded-lg text-xs font-semibold text-gray-500 hover:text-brand-600 hover:bg-gray-50 transition-colors flex-shrink-0">
+           class="tap-target inline-flex items-center gap-1 -ml-1 px-1.5 py-1 rounded-lg text-xs font-semibold text-gray-500 hover:text-brand-600 hover:bg-gray-50 transition-colors flex-shrink-0">
             <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
             รายการทรัพย์สิน
         </a>
 
         <div class="flex items-center gap-1.5 sm:gap-2">
             @if($alreadyInvoiced)
-                <span class="inline-flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-semibold px-2 sm:px-2.5 py-1 rounded-full border text-indigo-700 bg-indigo-50 border-indigo-200 whitespace-nowrap">
+                <span class="inline-flex items-center gap-1 sm:gap-1.5 text-[12px] sm:text-xs font-semibold px-2 sm:px-2.5 py-1 rounded-full border text-indigo-700 bg-indigo-50 border-indigo-200 whitespace-nowrap">
                     <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                     ออกใบแจ้งหนี้แล้ว
                 </span>
             @elseif($allConfirmed)
-                <span class="inline-flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-semibold px-2 sm:px-2.5 py-1 rounded-full border text-green-700 bg-green-50 border-green-200 whitespace-nowrap">
+                <span class="inline-flex items-center gap-1 sm:gap-1.5 text-[12px] sm:text-xs font-semibold px-2 sm:px-2.5 py-1 rounded-full border text-green-700 bg-green-50 border-green-200 whitespace-nowrap">
                     <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                     ยืนยันแล้ว
                 </span>
@@ -103,7 +103,7 @@
                     <span class="hidden sm:inline">ลบข้อมูล</span>
                 </button>
             @elseif($currentReadings->count() > 0)
-                <span class="inline-flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-semibold px-2 sm:px-2.5 py-1 rounded-full border text-blue-700 bg-blue-50 border-blue-200 whitespace-nowrap">
+                <span class="inline-flex items-center gap-1 sm:gap-1.5 text-[12px] sm:text-xs font-semibold px-2 sm:px-2.5 py-1 rounded-full border text-blue-700 bg-blue-50 border-blue-200 whitespace-nowrap">
                     <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                     {{ $currentReadings->count() }}/{{ $meters->count() }}
                 </span>
@@ -116,7 +116,7 @@
                     <span class="hidden sm:inline">ลบข้อมูล</span>
                 </button>
             @else
-                <span class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold px-2 sm:px-2.5 py-1 rounded-full border text-gray-600 bg-gray-50 border-gray-200 whitespace-nowrap">
+                <span class="inline-flex items-center gap-1.5 text-[12px] sm:text-xs font-semibold px-2 sm:px-2.5 py-1 rounded-full border text-gray-600 bg-gray-50 border-gray-200 whitespace-nowrap">
                     <span class="w-1.5 h-1.5 rounded-full bg-gray-400 flex-shrink-0"></span>
                     ยังไม่บันทึก
                 </span>
@@ -127,20 +127,20 @@
     <div class="relative flex items-center justify-center gap-1.5">
         <a href="{{ route('meters.show', ['property' => $property->id, 'year' => $prevYear, 'month' => $prevMonth] + $listQuery) }}"
            title="งวดก่อน" aria-label="งวดก่อน"
-           class="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 hover:border-gray-300 transition-colors flex-shrink-0">
+           class="tap-target w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 hover:border-gray-300 transition-colors flex-shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
         </a>
         <p class="text-sm font-bold text-gray-800 leading-tight px-1 whitespace-nowrap">งวด {{ $periodLabel }}</p>
         <a href="{{ route('meters.show', ['property' => $property->id, 'year' => $nextYear, 'month' => $nextMonth] + $listQuery) }}"
            title="งวดถัดไป" aria-label="งวดถัดไป"
-           class="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 hover:border-gray-300 transition-colors flex-shrink-0">
+           class="tap-target w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 hover:border-gray-300 transition-colors flex-shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
         </a>
     </div>
 
     <div class="relative mt-2 pt-2 border-t border-gray-100 min-w-0">
         <p class="text-sm font-bold text-gray-800 leading-tight truncate">{{ $property->title }}</p>
-        <p class="text-[11px] text-gray-400 leading-tight mt-0.5 font-mono">{{ $property->property_code ?: 'ไม่มีรหัส' }}</p>
+        <p class="text-[12px] text-gray-500 leading-tight mt-0.5 font-mono">{{ $property->property_code ?: 'ไม่มีรหัส' }}</p>
     </div>
 </div>
 
@@ -149,7 +149,7 @@
     <nav class="flex items-center justify-between gap-2 mb-2.5 sm:mb-3 text-xs" aria-label="ทรัพย์ก่อนหน้า/ถัดไป">
         @if($prevId)
             <a href="{{ route('meters.show', ['property' => $prevId, 'year' => $year, 'month' => $month] + $listQuery) }}" title="ทรัพย์ก่อนหน้า"
-               class="inline-flex items-center gap-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white font-semibold text-gray-600 hover:border-brand-500 hover:text-brand-700 transition-colors">
+               class="tap-target inline-flex items-center gap-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white font-semibold text-gray-600 hover:border-brand-500 hover:text-brand-700 transition-colors">
                 <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                 <span class="truncate max-w-[9rem] font-mono">{{ $navCodes[$prevId] ?? 'ก่อนหน้า' }}</span>
             </a>
@@ -159,7 +159,7 @@
         <span class="font-semibold text-gray-500 whitespace-nowrap">ทรัพย์ที่ {{ number_format($position + 1) }} / {{ number_format($scopeIds->count()) }}</span>
         @if($nextId)
             <a href="{{ route('meters.show', ['property' => $nextId, 'year' => $year, 'month' => $month] + $listQuery) }}" title="ทรัพย์ถัดไป"
-               class="inline-flex items-center gap-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white font-semibold text-gray-600 hover:border-brand-500 hover:text-brand-700 transition-colors">
+               class="tap-target inline-flex items-center gap-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white font-semibold text-gray-600 hover:border-brand-500 hover:text-brand-700 transition-colors">
                 <span class="truncate max-w-[9rem] font-mono">{{ $navCodes[$nextId] ?? 'ถัดไป' }}</span>
                 <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </a>
@@ -189,7 +189,7 @@
     </div>
 @elseif($allRecorded && ! $allConfirmed)
     <div class="mb-2.5 sm:mb-3 flex items-start gap-2.5 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-3">
-        <svg class="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <svg class="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         <p class="text-xs text-amber-800 leading-relaxed">
             <span class="font-semibold">บันทึกข้อมูลมิเตอร์ครบทุกตัวแล้ว</span> - กด "ยืนยันข้อมูล" ด้านล่างเพื่อให้พร้อมออกใบแจ้งหนี้
         </p>
@@ -217,16 +217,16 @@
                 </svg>
             </div>
             <div class="min-w-0 mr-auto">
-                <p class="text-[11px] text-gray-400 truncate leading-tight">ค่าส่วนกลาง/เดือน</p>
+                <p class="text-[12px] text-gray-500 truncate leading-tight">ค่าส่วนกลาง/เดือน</p>
                 <p class="text-sm font-bold text-gray-800 leading-tight">฿{{ number_format($property->common_fee_per_month ?? 0, 2) }}</p>
             </div>
             <span title="รูปภาพบนใบแจ้งหนี้: {{ $property->show_meter_image_on_invoice ? 'แสดง' : 'ไม่แสดง' }}"
-                  class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full border whitespace-nowrap {{ $property->show_meter_image_on_invoice ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-gray-400 bg-gray-50 border-gray-200' }}">
+                  class="inline-flex items-center gap-1 text-[12px] font-medium px-2 py-0.5 rounded-full border whitespace-nowrap {{ $property->show_meter_image_on_invoice ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-gray-500 bg-gray-50 border-gray-200' }}">
                 <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M4 6h16v12H4V6z"/></svg>
                 รูปภาพ: {{ $property->show_meter_image_on_invoice ? 'แสดง' : 'ไม่แสดง' }}
             </span>
             <span title="ที่อยู่จัดส่งหน้าถัดไป: {{ $property->show_shipping_address_on_invoice ? 'แสดง' : 'ไม่แสดง' }}"
-                  class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full border whitespace-nowrap {{ $property->show_shipping_address_on_invoice ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-gray-400 bg-gray-50 border-gray-200' }}">
+                  class="inline-flex items-center gap-1 text-[12px] font-medium px-2 py-0.5 rounded-full border whitespace-nowrap {{ $property->show_shipping_address_on_invoice ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-gray-500 bg-gray-50 border-gray-200' }}">
                 <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                 ที่อยู่: {{ $property->show_shipping_address_on_invoice ? 'แสดง' : 'ไม่แสดง' }}
             </span>
@@ -257,7 +257,7 @@
                             </div>
                             <div>
                                 <span class="text-xs font-semibold px-2 py-0.5 rounded-full {{ $style['badge'] }}">{{ $style['label'] }}</span>
-                                <span class="text-xs text-gray-400 ml-1">{{ $typeMeters->count() }} จุด</span>
+                                <span class="text-xs text-gray-500 ml-1">{{ $typeMeters->count() }} จุด</span>
                             </div>
                         </div>
                         @if($typeReadings->isNotEmpty())
@@ -283,7 +283,7 @@
                                 <span class="meter-accent-bar absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b {{ $style['icon'] }}" style="animation-delay: {{ $i * 70 }}ms"></span>
                                 <div class="flex items-center justify-between mb-2 sm:mb-2.5 flex-wrap gap-1">
                                     <span class="text-xs font-medium text-gray-500 flex items-center gap-1.5">
-                                        <span class="meter-badge-pop inline-flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-bold text-white bg-gradient-to-br {{ $style['icon'] }} shadow-sm"
+                                        <span class="meter-badge-pop inline-flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-bold num-badge leading-none text-white bg-gradient-to-br {{ $style['icon'] }} shadow-sm"
                                               style="animation-delay: {{ $i * 70 + 80 }}ms">{{ $i + 1 }}</span>
                                         {{ $style['label'] }} ตัวที่ {{ $i + 1 }} &middot;
                                         ฿{{ $fmtUnitPrice($effectiveUnitPrice) }}/หน่วย
@@ -357,7 +357,7 @@
         <button type="submit"
                 formaction="{{ $confirmAction }}"
                 formmethod="POST"
-                class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors">
+                class="inline-flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
             ยืนยันข้อมูล
         </button>
@@ -380,7 +380,7 @@
         <button type="submit"
                 formaction="{{ $confirmAction }}"
                 formmethod="POST"
-                class="flex-1 flex items-center justify-center gap-2 bg-emerald-600 active:bg-emerald-700 text-white font-semibold text-sm py-3 rounded-xl transition-colors tap-effect shadow-sm">
+                class="flex-1 flex items-center justify-center gap-2 bg-emerald-700 active:bg-emerald-800 text-white font-semibold text-sm py-3 rounded-xl transition-colors tap-effect shadow-sm">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
             ยืนยันข้อมูล
         </button>
@@ -421,7 +421,7 @@
             คุณต้องการ<span class="font-semibold text-red-600">ลบข้อมูลมิเตอร์ทั้งหมด</span>ของ {{ $property->title }} งวด {{ $periodLabel }} ใช่หรือไม่?
         </p>
         <div class="flex items-start gap-2.5 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-3">
-            <svg class="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                       d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.07 16.5c-.77.833.192 2.5 1.732 2.5z"/>
             </svg>

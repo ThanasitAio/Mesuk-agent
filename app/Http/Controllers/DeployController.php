@@ -45,7 +45,7 @@ class DeployController extends Controller
         return redirect()->route('deploy.show')->with('cache_results', [
             'success'  => $allSuccess,
             'error'    => $errorMessage,
-            'time'     => now()->format('H:i:s น. d/m/Y'),
+            'time'     => \App\Helpers\ThaiDate::format(now(), 'H:i:s น. d/m/Y'),
         ]);
     }
 

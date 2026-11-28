@@ -91,7 +91,7 @@
                         </span>
                     @endif
                 </div>
-                <p class="text-[11px] text-gray-400 mt-1.5">คลิกรูปเพื่อเปลี่ยนรูปโปรไฟล์ · JPG, PNG, WebP ไม่เกิน 3MB</p>
+                <p class="text-[12px] text-gray-500 mt-1.5">คลิกรูปเพื่อเปลี่ยนรูปโปรไฟล์ · JPG, PNG, WebP ไม่เกิน 3MB</p>
             </div>
         </div>
 
@@ -102,7 +102,7 @@
 
             {{-- ─── ส่วนที่ 1: ชื่อและข้อมูลพื้นฐาน ─── --}}
             <div class="space-y-4">
-                <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-widest">ข้อมูลพื้นฐาน</p>
+                <p class="text-[12px] font-semibold text-gray-500 uppercase tracking-widest">ข้อมูลพื้นฐาน</p>
 
                 {{-- คำนำหน้า + ชื่อ-นามสกุล --}}
                 <div class="grid grid-cols-3 gap-3">
@@ -151,7 +151,7 @@
 
             {{-- ─── ส่วนที่ 2: ช่องทางติดต่อ ─── --}}
             <div class="space-y-4">
-                <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-widest">ช่องทางโซเชียล & ที่อยู่</p>
+                <p class="text-[12px] font-semibold text-gray-500 uppercase tracking-widest">ช่องทางโซเชียล & ที่อยู่</p>
 
                 {{-- Line + Facebook --}}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -186,7 +186,7 @@
         <x-card>
             <div class="flex items-center gap-3 px-5 py-4 border-b border-gray-100">
                 <div class="w-8 h-8 bg-amber-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-4 h-4 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                               d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                     </svg>

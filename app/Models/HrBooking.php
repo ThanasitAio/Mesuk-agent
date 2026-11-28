@@ -158,41 +158,58 @@ class HrBooking extends Model
         };
     }
 
-    public function getStatusLabel(): string
+    /** ชื่อสถานะการจอง = happyest Booking::statusLabels() (คำเดียวกับหน้าแอดมิน ห้ามตั้งคำเอง) */
+    public static function statusLabels(): array
     {
-        return match ($this->status) {
-            'pending'            => 'รอการยืนยัน',
-            'deposit_confirmed'  => 'ยืนยันเงินมัดจำ',
-            'confirmed'          => 'ยืนยันการจอง',
-            'checked_in'         => 'เข้าพักแล้ว',
-            'checked_out'        => 'ออกแล้ว',
-            'cancelled'          => 'ยกเลิก',
-            'rejected'           => 'ปฏิเสธ',
-            'completed'          => 'เสร็จสิ้น',
-            default              => $this->status ?? '-',
-        };
+        return [
+            'pending'           => 'รอการยืนยัน',
+            'deposit_confirmed' => 'ยืนยันเงินมัดจำ',
+            'confirmed'         => 'ยืนยันการจอง',
+            'checked_in'        => 'เข้าใช้พื้นที่แล้ว',
+            'checked_out'       => 'คืนพื้นที่แล้ว',
+            'cancelled'         => 'ยกเลิก',
+            'rejected'          => 'ปฏิเสธ',
+            'completed'         => 'เสร็จสิ้น',
+        ];
     }
 
+    // = happyest Booking::AREA_RELEASED_LABEL / DEPOSIT_FORFEITED_LABEL (สถานะใน DB ยังเป็น checked_in / completed)
+    const AREA_RELEASED_LABEL = 'เข้าใช้พื้นที่ · หาผู้เช่าใหม่';
+    const DEPOSIT_FORFEITED_LABEL = 'ริบมัดจำ';
+
+    /** ชื่อสถานะแบบหน้าแอดมิน (happyest Booking::getAdminStatusLabelAttribute()) - ไม่มีคอลัมน์ = null = ใช้ชื่อปกติ */
+    public function getStatusLabel(): string
+    {
+        $status = strtolower((string) $this->status);
+
+        if ($status === 'checked_in' && $this->getAttribute('area_released_at') !== null) {
+            return self::AREA_RELEASED_LABEL;
+        }
+        if ($this->getAttribute('deposit_forfeited_at') !== null) {
+            return self::DEPOSIT_FORFEITED_LABEL;
+        }
+
+        return self::statusLabels()[$status] ?? ($this->status ?? '-');
+    }
+
+    /** = happyest Booking::paymentStatusLabels() */
     public function getPaymentStatusLabel(): string
     {
         return match ($this->payment_status) {
-            'pending'       => 'รอชำระ',
+            'pending'       => 'รอชำระเงิน',
             'partial_paid'  => 'ชำระบางส่วน',
             'fully_paid'    => 'ชำระครบแล้ว',
             'paid'          => 'ชำระแล้ว',
             'refunded'      => 'คืนเงินแล้ว',
-            'failed'        => 'ไม่ผ่าน',
+            'failed'        => 'ชำระไม่สำเร็จ',
             default         => $this->payment_status ?? '-',
         };
     }
 
+    /** = happyest Booking::contractStatusLabels() (ไม่มีค่า = ระหว่างทำสัญญา เหมือนแอดมิน) */
     public function getContractStatusLabel(): string
     {
-        return match ($this->contract_status) {
-            self::CONTRACT_STATUS_SENT     => 'ส่งสัญญาแล้ว',
-            self::CONTRACT_STATUS_DRAFTING => 'ร่างสัญญา (ยังไม่ส่ง)',
-            default                        => $this->contract_status ?? '-',
-        };
+        return $this->contract_status === self::CONTRACT_STATUS_SENT ? 'เปิดระบบชำระเงิน' : 'ระหว่างทำสัญญา';
     }
 
     public function updatePaymentStatus(): void

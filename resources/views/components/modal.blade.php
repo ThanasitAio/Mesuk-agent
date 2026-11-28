@@ -20,9 +20,9 @@
     $iconColors = [
         'brand'   => 'bg-brand-100 text-brand-600',
         'danger'  => 'bg-red-100 text-red-600',
-        'warning' => 'bg-amber-100 text-amber-600',
+        'warning' => 'bg-amber-100 text-amber-700',
         'info'    => 'bg-blue-100 text-blue-600',
-        'success' => 'bg-green-100 text-green-600',
+        'success' => 'bg-green-100 text-green-700',
     ];
     $iconColor = $iconColors[$iconVariant] ?? $iconColors['brand'];
 @endphp
@@ -66,7 +66,7 @@
                 @if($closeable)
                     <button type="button"
                             onclick="closeModal('{{ $id }}')"
-                            class="flex-shrink-0 p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+                            class="flex-shrink-0 p-1.5 rounded-lg text-gray-500 hover:text-gray-600 hover:bg-gray-100 transition-colors"
                             aria-label="ปิด">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -77,7 +77,7 @@
         @elseif($closeable)
             <button type="button"
                     onclick="closeModal('{{ $id }}')"
-                    class="absolute top-4 right-4 p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors z-10"
+                    class="absolute top-4 right-4 p-1.5 rounded-lg text-gray-500 hover:text-gray-600 hover:bg-gray-100 transition-colors z-10"
                     aria-label="ปิด">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>

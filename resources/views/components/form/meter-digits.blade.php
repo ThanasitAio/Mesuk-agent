@@ -38,7 +38,7 @@
 
 <div>
     @if($label)
-        <label for="{{ $uid }}" class="block text-sm font-medium text-gray-700 mb-1.5">{{ $label }}@if($req === 'always') <span class="text-red-500" title="ต้องกรอก">*</span>@elseif($req === 'filled') <span class="text-red-500" title="ต้องกรอกเมื่อกรอกเลขปัจจุบัน" x-show="v.current !== ''" @unless($currentFilled) style="display: none" @endunless>*</span>@endif</label>
+        <label for="{{ $uid }}" class="block text-sm font-medium text-gray-700 mb-1.5">{{ $label }}@if($req === 'always') <span class="text-red-600" title="ต้องกรอก">*</span>@elseif($req === 'filled') <span class="text-red-600" title="ต้องกรอกเมื่อกรอกเลขปัจจุบัน" x-show="v.current !== ''" @unless($currentFilled) style="display: none" @endunless>*</span>@endif</label>
     @endif
 
     <div class="{{ $base }} {{ $states[$initState] }}"
@@ -74,13 +74,13 @@
     </div>
 
     @if($field)
-        <p class="text-[11px] font-semibold text-yellow-700 mt-1"
+        <p class="text-[12px] font-semibold text-yellow-700 mt-1"
            x-show="def.{{ $field }} && ! invalid.{{ $field }}"
            @unless($isDefault && ! $hasError) style="display: none" @endunless>ค่าเริ่มต้น แก้ได้</p>
     @endif
 
     @if($hasError)
-        <p class="text-red-500 text-xs mt-1.5" @if($field) x-show="invalid.{{ $field }}" @endif>{{ $errors->first($errorKey) }}</p>
+        <p class="text-red-600 text-xs mt-1.5" @if($field) x-show="invalid.{{ $field }}" @endif>{{ $errors->first($errorKey) }}</p>
     @endif
 
     {{ $slot }}

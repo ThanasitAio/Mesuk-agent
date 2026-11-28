@@ -14,5 +14,5 @@
         <span class="font-semibold truncate {{ $isAgent ? 'text-emerald-700' : 'text-blue-700' }}">{{ $who }}</span>
     </div>
 @else
-    <span class="text-xs text-gray-300">-</span>
+    <span class="text-xs text-gray-500">-</span>
 @endif
