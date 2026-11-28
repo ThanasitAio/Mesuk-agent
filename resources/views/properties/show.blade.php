@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $property->title ?? 'รอบบิล')
-@section('breadcrumb', 'อสังหาริมทรัพย์ / รอบบิลและสลิป')
+@section('breadcrumb', 'แนบสลิป / รอบบิลและสลิป')
 
 @section('content')
 

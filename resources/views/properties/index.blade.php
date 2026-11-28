@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'อสังหาริมทรัพย์')
+@section('title', 'แนบสลิป')
 @section('breadcrumb', 'รายการทรัพย์สินในความรับผิดชอบ')
 
 @push('styles')
