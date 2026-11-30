@@ -300,7 +300,7 @@
 .opf-js .opf-sky:not(.is-in) .opf-bcode { opacity: 0; }
 /* ป้ายบอกรหัส+ขนาด (เฉพาะเมาส์ชี้/โฟกัสคีย์บอร์ด) */
 .opf-tip {
-    position: absolute; bottom: calc(100% + 18px); left: 50%; z-index: 6; transform: translateX(-50%);
+    position: absolute; bottom: calc(100% + 18px); left: 50%; z-index: 6; transform: translateX(calc(-50% + var(--opf-tip-shift, 0px)));
     padding: 4px 10px; border-radius: 8px; background: #fff; color: var(--opf-ink); border: 1px solid #e5e7eb;
     font-size: 12px; line-height: 1.4; white-space: nowrap; box-shadow: 0 6px 18px -6px rgba(28, 53, 20, .35);
     opacity: 0; pointer-events: none; transition: opacity .15s ease;

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * อัตราค่าบริหารโครงการ (% ของค่าเช่า) ที่ฝ่ายบัญชีตั้งที่ happyest (งาน #163)
- * property_id = 0 คืออัตราของคนนี้ทุกทรัพย์ ไม่มีแถว = ใช้ DEFAULT_RATE (2.0%) ของ happyest AgentCommissionService
+ * property_id = 0 คืออัตราของคนนี้ทุกทรัพย์ ไม่มีแถว = ใช้ DEFAULT_RATE (5%) ของ happyest AgentCommissionService
  */
 class AgCommissionRate extends Model
 {

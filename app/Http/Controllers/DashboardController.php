@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\ExpiringContracts;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
@@ -188,8 +189,12 @@ class DashboardController extends Controller
             $bookingStatusColors[] = $cfg['color'];
         }
 
+        // สัญญาใกล้หมด 3 เดือน (กติกาแอดมิน happyest: เดือนแรกติดต่อผู้เช่า อีก 2 เดือนแอดมินทำการตลาด) - ดู ExpiringContracts
+        $expiring = ExpiringContracts::forManager((string) $agentCode);
+
         return view('dashboard.index', compact(
             'isManager',
+            'expiring',
             'totalBookings',
             'totalCustomers',
             'paidAmount',

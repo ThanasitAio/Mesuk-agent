@@ -535,6 +535,24 @@
     white-space: nowrap;
 }
 
+/* จอกว้าง: วันที่/เวลาอยู่กลางแถบบนจริง ๆ (ไม่ขึ้นกับความกว้างของชื่อหน้า/ปุ่มขวา)
+   ชื่อหน้าถูกจำกัดไม่ให้ยาวไปทับนาฬิกา */
+@media (min-width: 1280px) {
+    .ag-clock {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        translate: -50% -50%;
+        text-align: center;
+    }
+
+    .ag-title {
+        flex: 0 1 auto;
+        max-width: calc(50% - 10rem);
+        margin-right: auto;
+    }
+}
+
 .ag-clock-date {
     display: block;
     color: var(--ag-text-muted);

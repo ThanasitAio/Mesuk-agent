@@ -718,8 +718,8 @@
 </div>
 @endif
 
-{{-- ===== Billing Records ===== --}}
-<div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+{{-- ===== Billing Records ===== (#billing-records = ลิงก์ "ค้างชำระ · แนบสลิป" จากการ์ดสัญญาใกล้หมดบนหน้าหลัก) --}}
+<div id="billing-records" class="scroll-mt-20 bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
 
     {{-- Section Header --}}
     <div class="flex items-center justify-between gap-2 flex-wrap px-4 sm:px-5 py-3.5 sm:py-4 border-b border-gray-100">

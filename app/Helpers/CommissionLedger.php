@@ -23,8 +23,8 @@ class CommissionLedger
     /** งวดแรกของระบบ (ก่อนหน้านี้ฝ่ายบัญชีดึงรายการค้างเข้ามาเองเป็น "ยอดยกมา") */
     public const START_PERIOD = '2026-11';
 
-    /** % ค่าบริหารโครงการเริ่มต้น (แบบฟอร์ม "โครงการบริหารโกดังเช่า" 2.0%) - ตรงกับ AgentCommissionService::DEFAULT_RATE */
-    public const DEFAULT_RATE = 2.0;
+    /** % ค่าบริหารโครงการเริ่มต้น 5% (ฝ่ายบัญชี 30 พ.ย. 69, เดิม 2.0%) - ตรงกับ AgentCommissionService::DEFAULT_RATE */
+    public const DEFAULT_RATE = 5.0;
 
     /** หัก ณ ที่จ่ายค่านายหน้า (6,808.80 -> 204.26) */
     public const WHT_RATE = 3.0;
@@ -43,7 +43,7 @@ class CommissionLedger
         'management'     => ['label' => 'ค่าบริหารโครงการ', 'hint' => 'ได้รับเมื่อผู้เช่าชำระค่าเช่าเดือนนั้น', 'tone' => 'brand'],
         'lister'         => ['label' => 'ค่านำทรัพย์มาฝาก', 'hint' => 'ได้รับเมื่อผู้เช่าชำระค่าเช่าเดือนนั้น ตลอดสัญญา', 'tone' => 'amber'],
         'finder_monthly' => ['label' => 'ค่าหาผู้เช่า (รายเดือน)', 'hint' => 'ได้รับเมื่อผู้เช่าชำระค่าเช่าเดือนนั้น ตลอดสัญญา', 'tone' => 'violet'],
-        'finder'         => ['label' => 'ค่าหาผู้เช่า', 'hint' => 'ได้รับครั้งเดียวเมื่อผู้เช่าเข้าใช้งาน', 'tone' => 'violet'],
+        'finder'         => ['label' => 'ค่าหาผู้เช่า', 'hint' => 'ได้รับเมื่อผู้เช่าที่หามาเข้าใช้งาน (ฝากทรัพย์ที่ได้ 2 เดือน งวดที่ 2 ได้เมื่อผู้เช่าชำระค่าเช่าเดือนที่ 13)', 'tone' => 'violet'],
         'leader_once'    => ['label' => 'ค่าหัวหน้าทีม', 'hint' => 'ได้รับครั้งเดียวเมื่อผู้เช่าที่ลูกทีมหามาเข้าใช้งาน', 'tone' => 'teal'],
         'leader'         => ['label' => 'ค่าหัวหน้าทีม (รายเดือน)', 'hint' => 'ได้รับเมื่อผู้เช่าที่ลูกทีมหามาชำระค่าเช่าเดือนนั้น ตลอดสัญญา', 'tone' => 'teal'],
         'manual'         => ['label' => 'ปรับยอดโดยฝ่ายบัญชี', 'hint' => 'บวกหรือหักตามที่ฝ่ายบัญชีแจ้ง', 'tone' => 'sky'],
@@ -193,15 +193,10 @@ class CommissionLedger
             return ['ค่าเช่า '.self::monthLabel($item->period), $base.' x '.self::pct($factor).'%'];
         }
         if ($item->kind === 'finder') {
+            // factor = ค่าเช่ากี่เดือน (0.5 = ฝากทรัพย์ค่าบริหาร 10% สัญญา 1 ปี, 0.3 = สัญญา 6 เดือน x 5% ซึ่งวิธีคิดอยู่ใน description)
             $head = 'ค่าหาผู้เช่า · '.($item->description ?: 'สัญญาเช่า');
-            if ($factor >= 1) {
-                return [$head, 'ค่าเช่า '.$base.' x '.self::pct($factor).' เดือน'];
-            }
-            if ($factor > 0) {
-                return [$head, 'ค่าเช่า '.$base.' x '.(int) round($factor * 100 / self::SHORT_LEASE_RATE).' เดือน x '.self::pct(self::SHORT_LEASE_RATE).'%'];
-            }
 
-            return [$head, 'สัญญาไม่ถึง 1 เดือน ไม่มีค่าหาผู้เช่า'];
+            return [$head, $factor > 0 ? 'ค่าเช่า '.$base.' x '.self::pct($factor).' เดือน' : 'สัญญาไม่ถึง 1 เดือน ไม่มีค่าหาผู้เช่า'];
         }
         if ($item->kind === 'leader_once') {
             // factor = เดือนตามสัญญา x 0.5 / 100 (36 เดือน = 0.18)

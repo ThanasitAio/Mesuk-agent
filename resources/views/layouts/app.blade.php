@@ -125,6 +125,9 @@
             $link('logs.index', 'logs.*', 'ประวัติ', 'clock'),
         ];
 
+    // ชิปแจ้งเตือนสัญญาใกล้หมด 3 เดือนบนแถบบน (ทุกหน้า) = สัญญาที่ยังไม่ต่อสัญญา · cache 5 นาที (ExpiringContracts::alertFor())
+    $expiringAlert = $isManager ? \App\Helpers\ExpiringContracts::alertFor(session('agent_code')) : null;
+
     $agentName = session('agent_name', 'ผู้ใช้');
     $agentRole = $isManager ? 'ผู้บริหารโครงการ' : 'ตัวแทน';
     $avatarUrl = session('agent_avatar')
@@ -294,6 +297,21 @@
                     <span class="ag-title-crumb hidden sm:block">@yield('breadcrumb')</span>
                 @endif
             </div>
+
+            {{-- สัญญาใกล้หมด (ผู้บริหารโครงการ): กด = การ์ดสัญญาใกล้หมดบนหน้าหลัก · มีสัญญาเหลือไม่เกิน 30 วัน = สีแดง
+                 มือถือเหลือไอคอน + ตัวเลข (ชื่อหน้ายังพอที่ 375px) --}}
+            @if($expiringAlert && $expiringAlert['needs_talk'] > 0)
+                @php $expUrgent = $expiringAlert['urgent'] > 0; @endphp
+                <a href="{{ route('dashboard') }}#expiring-contracts"
+                   class="tap-target inline-flex flex-shrink-0 items-center gap-1.5 h-10 pl-2.5 pr-2 rounded-full border text-xs font-bold shadow-sm transition-colors
+                          {{ $expUrgent ? 'border-red-200 bg-red-50 text-red-700 hover:bg-red-100' : 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100' }}"
+                   title="สัญญาที่จะหมดใน {{ \App\Helpers\ExpiringContracts::WITHIN_MONTHS }} เดือน ยังไม่ต่อสัญญา {{ $expiringAlert['needs_talk'] }} สัญญา{{ $expUrgent ? ' (ไม่เกิน 30 วัน ' . $expiringAlert['urgent'] . ' สัญญา)' : '' }}"
+                   aria-label="สัญญาใกล้หมด ยังไม่ต่อสัญญา {{ $expiringAlert['needs_talk'] }} สัญญา">
+                    <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg>
+                    <span class="hidden sm:inline whitespace-nowrap">สัญญาใกล้หมด</span>
+                    <span class="num-badge leading-none inline-flex items-center justify-center min-w-[1.5rem] h-6 px-1.5 rounded-full text-white text-xs font-black tabular-nums {{ $expUrgent ? 'bg-red-500' : 'bg-orange-500' }}">{{ $expiringAlert['needs_talk'] }}</span>
+                </a>
+            @endif
 
             {{-- วันที่/เวลาไทยแบบสด (จอใหญ่) --}}
             <div class="ag-clock hidden lg:block" id="agClock" role="timer" aria-live="off">

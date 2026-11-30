@@ -516,6 +516,26 @@
                 updateSkyControls();
             }, 180);
         }, { passive: true });
+        // ป้ายรหัส+ขนาดอยู่กลางตึก: ตึกริมซ้าย/ขวาของกรอบเลื่อน (overflow ซ่อน) ทำให้ป้ายถูกตัดครึ่ง = ดันเข้ามาในกรอบก่อนแสดง
+        function clampTip(event) {
+            var b = event.target.closest ? event.target.closest('.opf-bldg') : null;
+            var tip = b && b.querySelector('.opf-tip');
+            if (!tip) {
+                return;
+            }
+            tip.style.setProperty('--opf-tip-shift', '0px');
+            var s = sky.getBoundingClientRect();
+            var t = tip.getBoundingClientRect();
+            var shift = 0;
+            if (t.left < s.left + 2) {
+                shift = s.left + 2 - t.left;
+            } else if (t.right > s.right - 2) {
+                shift = s.right - 2 - t.right;
+            }
+            tip.style.setProperty('--opf-tip-shift', Math.round(shift) + 'px');
+        }
+        sky.addEventListener('mouseover', clampTip);
+        sky.addEventListener('focusin', clampTip);
         sky.addEventListener('focusin', function (event) {
             var buildings = Array.prototype.slice.call(sky.querySelectorAll('.opf-bldg'));
             var index = buildings.indexOf(event.target);

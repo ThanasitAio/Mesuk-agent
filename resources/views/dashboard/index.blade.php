@@ -139,6 +139,9 @@
 </div>
 @else
 
+{{-- ── สัญญาใกล้หมด 3 เดือน (เด่นสุด อยู่บนสุด) ─────────────────────────────── --}}
+@include('dashboard.partials.expiring')
+
 {{-- ── Stats Cards ──────────────────────────────────────────────────────────── --}}
 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
 
