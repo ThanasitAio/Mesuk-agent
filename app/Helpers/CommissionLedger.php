@@ -101,9 +101,10 @@ class CommissionLedger
 
     /**
      * งวดที่รายการนี้ได้รับ: งวดที่เปิดใบแล้ว (ตรึงไว้) หรือ max(เดือนของรายการ, เดือนที่พร้อมจ่าย, START_PERIOD)
-     * ถ้างวดนั้นเปิดใบไปแล้ว เลื่อนไปงวดถัดไป (เหมือน AgentCommissionService::statementMonth ของ happyest)
+     * งวดหนึ่งมีได้หลายใบ: รายการที่พร้อมจ่ายหลังเปิดใบแรกแล้วยังอยู่งวดเดิม รอเปิดเป็นใบแยก ไม่เลื่อนงวด
+     * (เหมือน AgentCommissionService::statementMonth ของ happyest)
      */
-    public static function statementMonth(AgCommissionItem $item, array $payoutMonthById, array $paidMonths): ?string
+    public static function statementMonth(AgCommissionItem $item, array $payoutMonthById): ?string
     {
         if ($item->payout_id) {
             return $payoutMonthById[$item->payout_id] ?? null;
@@ -111,13 +112,8 @@ class CommissionLedger
         if ($item->state !== 'ready') {
             return null;
         }
-        $month = max((string) $item->period, self::START_PERIOD, $item->ready_at ? $item->ready_at->format('Y-m') : (string) $item->period);
-        $guard = 0;
-        while (isset($paidMonths[$month]) && $guard++ < 240) {
-            $month = self::nextMonth($month);
-        }
 
-        return $month;
+        return max((string) $item->period, self::START_PERIOD, $item->ready_at ? $item->ready_at->format('Y-m') : (string) $item->period);
     }
 
     /**
@@ -129,14 +125,13 @@ class CommissionLedger
     {
         $items = AgCommissionItem::query()->where('agent_code', $agentCode)
             ->orderBy('period')->orderBy('property_code')->orderBy('id')->get();
-        $payouts = AgCommissionPayout::query()->where('agent_code', $agentCode)->live()->get()->keyBy('month');
+        $payouts = AgCommissionPayout::query()->where('agent_code', $agentCode)->live()->orderBy('id')->get();
         $payoutMonthById = $payouts->mapWithKeys(fn ($p) => [$p->id => $p->month])->all();
-        $paidMonths = $payouts->mapWithKeys(fn ($p) => [$p->month => true])->all();
 
         $current = now()->format('Y-m');
         $months = [];
         foreach ($items as $item) {
-            $m = self::statementMonth($item, $payoutMonthById, $paidMonths);
+            $m = self::statementMonth($item, $payoutMonthById);
             $item->setAttribute('stmt_month', $m);
             if ($m !== null) {
                 $months[$m] ??= [];
@@ -145,21 +140,27 @@ class CommissionLedger
         }
 
         // งวดตั้งแต่ START_PERIOD ถึงเดือนนี้ (หรือถึงงวดล่าสุดที่มีรายการ) เรียงใหม่สุดก่อน
-        $last = max($current, $months ? max(array_keys($months)) : $current, $payouts->keys()->max() ?? $current);
+        $last = max($current, $months ? max(array_keys($months)) : $current, $payouts->pluck('month')->max() ?? $current);
         $list = [];
         for ($m = self::START_PERIOD; $m <= $last; $m = self::nextMonth($m)) {
             $rows = collect($months[$m] ?? []);
-            $payout = $payouts->get($m);
-            $gross = round($rows->filter->counts()->sum(fn ($i) => $i->amount()), 2);
-            $wht = $gross > 0 ? round($gross * self::WHT_RATE / 100, 2) : 0.0;
+            // งวดหนึ่งมีได้หลายใบ: ยอด = ทุกใบของงวด + ส่วนที่ยังไม่อยู่ในใบ (รอฝ่ายบัญชีเปิดเป็นใบแยก)
+            $docs = $payouts->where('month', $m)->values();
+            $open = $rows->filter(fn ($i) => ! $i->payout_id)->values();
+            $openGross = round($open->filter->counts()->sum(fn ($i) => $i->amount()), 2);
+            $openWht = $openGross > 0 ? round($openGross * self::WHT_RATE / 100, 2) : 0.0;
             $list[$m] = [
                 'month'   => $m,
                 'items'   => $rows,
-                'payout'  => $payout,
-                'gross'   => $payout ? (float) $payout->gross : $gross,
-                'wht'     => $payout ? (float) $payout->wht_amount : $wht,
-                'wht_rate'=> $payout ? (float) $payout->wht_rate : self::WHT_RATE,
-                'net'     => $payout ? (float) $payout->net : round($gross - $wht, 2),
+                'payouts' => $docs,
+                'open'    => $open,
+                'open_net' => round($openGross - $openWht, 2),
+                // ใบเดียวและไม่มีรายการนอกใบ = แสดงเป็นใบนั้นเหมือนเดิม · หลายใบหรือมีรายการเพิ่ม = null (หน้าแสดงรายการใบแทน)
+                'payout'  => ($docs->count() === 1 && $open->isEmpty()) ? $docs->first() : null,
+                'gross'   => round($docs->sum(fn ($p) => (float) $p->gross) + $openGross, 2),
+                'wht'     => round($docs->sum(fn ($p) => (float) $p->wht_amount) + $openWht, 2),
+                'wht_rate'=> $docs->isNotEmpty() ? (float) $docs->first()->wht_rate : self::WHT_RATE,
+                'net'     => round($docs->sum(fn ($p) => (float) $p->net) + $openGross - $openWht, 2),
                 'count'   => $rows->filter->counts()->count(),
                 'is_current' => $m === $current,
                 'is_future'  => $m > $current,

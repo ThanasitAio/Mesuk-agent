@@ -52,7 +52,8 @@ class CommissionController extends Controller
     {
         $current = now()->format('Y-m');
         foreach ($months as $m => $s) {
-            if ($m < $current && ! ($s['payout'] && $s['payout']->isPaid()) && $s['items']->isNotEmpty()) {
+            // งวดที่ยังมีงานค้าง: มีรายการนอกใบ หรือมีใบที่ยังไม่โอน
+            if ($m < $current && ($s['open']->isNotEmpty() || $s['payouts']->contains(fn ($p) => ! $p->isPaid()))) {
                 return $m;
             }
         }

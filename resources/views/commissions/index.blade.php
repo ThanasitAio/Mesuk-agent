@@ -26,6 +26,8 @@
     $defaultRate = L::rateFor($rates, null);
     $bankNo     = $agent && $agent->bank_account_no ? preg_replace('/\D/', '', (string) $agent->bank_account_no) : '';
     $isPaid     = $payout && $payout->isPaid();
+    $docs       = $stmt['payouts'];
+    $multiDocs  = ! $payout && $docs->isNotEmpty();   // หลายใบ หรือใบแรก + รายการเพิ่มที่รอใบแยก
 @endphp
 
 {{-- แอดมินที่เข้าผ่านปุ่ม SSO: แก้ยอด/เปิดใบ/บันทึกโอน ทำที่หลังบ้าน (หน้านี้ดูอย่างเดียว) --}}
@@ -44,7 +46,10 @@
         @foreach($months as $m => $s)
             @php
                 $active = $m === $month;
-                $chipState = $s['payout'] ? ($s['payout']->isPaid() ? 'paid' : 'issued') : ($s['is_current'] ? 'current' : ($s['items']->isNotEmpty() ? 'due' : 'empty'));
+                // รายการนอกใบ (ยังไม่เปิดใบ/รอใบแยก) มาก่อนสถานะโอน
+                $chipState = ($s['open']->isNotEmpty() && ! $s['is_future']) ? ($s['is_current'] ? 'current' : 'due')
+                    : ($s['payouts']->isNotEmpty() ? ($s['payouts']->contains(fn ($p) => ! $p->isPaid()) ? 'issued' : 'paid')
+                    : ($s['is_current'] ? 'current' : 'empty'));
                 $params = ['month' => $m];
             @endphp
             <a href="{{ route('commissions.index', $params) }}"
@@ -61,10 +66,10 @@
                     @endif
                 </span>
                 <span class="block mt-0.5 text-xs tabular-nums {{ $active ? 'text-brand-800' : 'text-gray-500' }}">
-                    {{ $s['items']->isNotEmpty() || $s['payout'] ? '฿'.L::money($s['net']) : 'ไม่มีรายการ' }}
+                    {{ $s['items']->isNotEmpty() || $s['payouts']->isNotEmpty() ? '฿'.L::money($s['net']) : 'ไม่มีรายการ' }}
                 </span>
                 <span class="block text-[12px] {{ $active ? 'text-brand-700' : 'text-gray-500' }}">
-                    {{ ['paid' => 'โอนแล้ว', 'issued' => 'เปิดใบแล้ว รอโอน', 'current' => 'กำลังสะสม', 'due' => 'รอเปิดใบ', 'empty' => '-'][$chipState] }}
+                    {{ ['paid' => 'โอนแล้ว', 'issued' => 'เปิดใบแล้ว รอโอน', 'current' => 'กำลังสะสม', 'due' => $s['payouts']->isNotEmpty() ? 'รอเปิดใบแยก' : 'รอเปิดใบ', 'empty' => '-'][$chipState] }}{{ $s['payouts']->count() > 1 ? ' · '.$s['payouts']->count().' ใบ' : '' }}
                 </span>
             </a>
         @endforeach
@@ -87,6 +92,9 @@
                     @if($isPaid)
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M5 13l4 4L19 7"/></svg>
                         โอนแล้ว {{ L::dateLabel($payout->paid_on) }}
+                    @elseif($multiDocs)
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        เปิดใบแล้ว {{ $docs->count() }} ใบ{{ $stmt['open']->isNotEmpty() ? ' · มีรายการเพิ่ม รอเปิดใบแยก' : '' }}
                     @elseif($payout)
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                         เปิดใบแล้ว {{ L::dateLabel($payout->issued_at) }} รอโอน
@@ -159,6 +167,33 @@
             </section>
         @endforeach
 
+        {{-- งวดหนึ่งมีได้หลายใบ: รายการใบของงวด + ส่วนที่รอเปิดใบแยก --}}
+        @if($multiDocs)
+            <section class="bg-white rounded-2xl border border-gray-100 shadow-sm px-4 sm:px-5 py-4">
+                <p class="text-sm font-bold text-gray-800 mb-3">ใบของงวดนี้</p>
+                <ul class="divide-y divide-gray-100 text-sm">
+                    @foreach($docs as $d)
+                        <li class="flex items-center justify-between gap-3 py-2">
+                            <div class="min-w-0">
+                                <p class="font-semibold text-gray-800">ใบ {{ $d->doc_no }}</p>
+                                <p class="text-xs {{ $d->isPaid() ? 'text-emerald-700' : 'text-amber-700' }}">{{ $d->isPaid() ? 'โอนแล้ว '.L::dateLabel($d->paid_on) : 'เปิดใบแล้ว '.L::dateLabel($d->issued_at).' รอโอน' }}</p>
+                            </div>
+                            <p class="font-bold tabular-nums text-gray-900 flex-shrink-0">฿{{ L::money((float) $d->net) }}</p>
+                        </li>
+                    @endforeach
+                    @if($stmt['open']->isNotEmpty())
+                        <li class="flex items-center justify-between gap-3 py-2">
+                            <div class="min-w-0">
+                                <p class="font-semibold text-gray-800">รายการเพิ่ม</p>
+                                <p class="text-xs text-gray-500">รอฝ่ายบัญชีเปิดเป็นใบแยก</p>
+                            </div>
+                            <p class="font-bold tabular-nums text-gray-500 flex-shrink-0">฿{{ L::money($stmt['open_net']) }}</p>
+                        </li>
+                    @endif
+                </ul>
+            </section>
+        @endif
+
         @if($items->isEmpty())
             <div class="bg-white rounded-2xl border border-dashed border-gray-200 px-6 py-10 text-center">
                 <div class="w-14 h-14 mx-auto rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center">
@@ -172,7 +207,7 @@
         @endif
 
         {{-- สรุปการคำนวณ + การโอน --}}
-        @if($items->isNotEmpty() || $payout)
+        @if($items->isNotEmpty() || $payout || $multiDocs)
             <section class="bg-white rounded-2xl border border-gray-100 shadow-sm px-4 sm:px-5 py-4">
                 <p class="text-sm font-bold text-gray-800 mb-3">สรุปยอดงวด{{ L::monthLabel($month, true) }}</p>
                 <dl class="space-y-2 text-sm">
@@ -210,7 +245,7 @@
                 @elseif($payout)
                     <div class="mt-4 rounded-xl bg-amber-50 px-3.5 py-3 text-xs text-amber-900 leading-relaxed">
                         <p class="font-semibold">ฝ่ายบัญชีเปิดใบ {{ $payout->doc_no }} แล้ว รอโอนเข้าบัญชี</p>
-                        <p class="mt-1 text-amber-800/80">ยอดในใบนี้ถูกตรึงไว้ รายการที่ผู้เช่าชำระหลังเปิดใบจะไปอยู่งวดถัดไป</p>
+                        <p class="mt-1 text-amber-800/80">ยอดในใบนี้ถูกตรึงไว้ รายการที่ผู้เช่าชำระหลังเปิดใบ ฝ่ายบัญชีจะเปิดเป็นใบแยกให้</p>
                     </div>
                 @endif
             </section>
