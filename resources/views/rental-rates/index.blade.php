@@ -411,6 +411,9 @@
                                 @if($rent > 0)
                                     <span class="text-sm font-bold text-gray-900 tabular-nums">{{ number_format($rent, 0) }}</span>
                                     <span class="text-[12px] text-gray-500">฿</span>
+                                    @if($prop->is_occupied && isset($rentUps[$prop->booking?->booking_id]))
+                                        <p class="mt-0.5 text-[12px] font-bold text-sky-700 whitespace-nowrap" title="{{ $rentUps[$prop->booking->booking_id]['text'] }}">+{{ $rentUps[$prop->booking->booking_id]['pct_text'] }} จองล่วงหน้า</p>
+                                    @endif
                                 @else
                                     <span class="text-gray-500 text-xs">-</span>
                                 @endif
@@ -504,6 +507,9 @@
                             <p class="text-xs text-gray-500 mt-1">
                                 ราคา: <span class="font-bold text-gray-900 tabular-nums">{{ number_format($rent, 0) }} ฿/ด.</span>
                             </p>
+                            @if($prop->is_occupied && isset($rentUps[$prop->booking?->booking_id]))
+                                <p class="text-[12px] font-semibold text-sky-700 mt-0.5">{{ $rentUps[$prop->booking->booking_id]['text'] }}</p>
+                            @endif
                         @endif
                     </div>
                     

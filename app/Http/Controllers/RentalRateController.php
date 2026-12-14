@@ -45,6 +45,7 @@ class RentalRateController extends Controller
             ->where('b.status', 'checked_in')
             ->select(
                 'b.property_id',
+                'b.id as booking_id',
                 'b.booking_code',
                 'b.monthly_rent',
                 'b.check_in',
@@ -136,7 +137,11 @@ class RentalRateController extends Controller
         $totalVacant   = $totalProps - $totalOccupied;
         $overallRate   = $totalProps > 0 ? round($totalOccupied / $totalProps * 100, 1) : 0;
 
+        // ค่าเช่าที่ขึ้น 3% เพราะจองล่วงหน้าช่วง 2 เดือนก่อนสัญญาเดิมหมด (แสดงป้ายข้างราคา)
+        $rentUps = \App\Helpers\RentIncrease::forBookings($activeBookings->pluck('booking_id')->all());
+
         return view('rental-rates.index', compact(
+            'rentUps',
             'byManager',
             'totalProps',
             'totalOccupied',

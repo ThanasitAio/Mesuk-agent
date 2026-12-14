@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\ExpiringContracts;
+use App\Helpers\RenewalSteps;
+use App\Helpers\RentIncrease;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
@@ -126,7 +128,7 @@ class DashboardController extends Controller
             ->whereIn('b.id', $bookingIds)
             ->whereNull('c.deleted_at')
             ->select('c.id', 'c.first_name', 'c.last_name', 'c.mobile', 'c.photo', 'c.avatar', 'c.provider_id',
-                     'b.booking_code', 'b.status as booking_status', 'b.monthly_rent', 'b.created_at')
+                     'b.id as booking_id', 'b.booking_code', 'b.status as booking_status', 'b.monthly_rent', 'b.created_at')
             ->orderByDesc('b.created_at')
             ->limit(6)
             ->get();
@@ -136,7 +138,10 @@ class DashboardController extends Controller
             fn ($col) => \Illuminate\Support\Facades\Schema::hasColumn('hr_bookings', $col)));
         $extra = $extraCols ? DB::table('hr_bookings')->whereIn('booking_code', $recentCustomers->pluck('booking_code'))
             ->get(array_merge(['booking_code'], $extraCols))->keyBy('booking_code') : collect();
+        // ค่าเช่าขึ้น 3% เพราะจองล่วงหน้า (ป้ายใต้ราคา)
+        $recentRentUps = RentIncrease::forBookings($recentCustomers->pluck('booking_id')->all());
         foreach ($recentCustomers as $row) {
+            $row->rent_up = $recentRentUps[$row->booking_id] ?? null;
             $row->booking_status_label = (new \App\Models\HrBooking)
                 ->forceFill(array_merge(['status' => $row->booking_status], (array) ($extra->get($row->booking_code) ?? [])))
                 ->getStatusLabel();
@@ -191,10 +196,13 @@ class DashboardController extends Controller
 
         // สัญญาใกล้หมด 3 เดือน (กติกาแอดมิน happyest: เดือนแรกติดต่อผู้เช่า อีก 2 เดือนแอดมินทำการตลาด) - ดู ExpiringContracts
         $expiring = ExpiringContracts::forManager((string) $agentCode);
+        // ต่อสัญญาเอง: ขั้นถัดไปของแต่ละสัญญา (ใบเสนอราคา → จอง → สัญญาเช่า) สำหรับป้าย/ปุ่มบนการ์ด
+        $renewProgress = RenewalSteps::progressFor($expiring['rows']);
 
         return view('dashboard.index', compact(
             'isManager',
             'expiring',
+            'renewProgress',
             'totalBookings',
             'totalCustomers',
             'paidAmount',

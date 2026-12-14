@@ -460,6 +460,9 @@
                         <p class="text-xs font-bold text-gray-700 tabular-nums mt-0.5">
                             {{ number_format($customer->monthly_rent, 0) }}<span class="font-normal text-gray-500">฿</span>
                         </p>
+                        @if($customer->rent_up ?? null)
+                            <p class="text-[12px] font-bold text-sky-700 whitespace-nowrap" title="{{ $customer->rent_up['text'] }}">ขึ้น {{ $customer->rent_up['pct_text'] }} จองล่วงหน้า</p>
+                        @endif
                     @endif
                 </div>
             </div>

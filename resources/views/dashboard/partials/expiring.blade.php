@@ -6,9 +6,9 @@
     $expRows = collect($expiring['rows'])->sortBy(fn ($r) => [$r['needs_talk'] ? 0 : 1, $r['end']->timestamp, $r['id']])->values();
     $expShow = 6;
     $tiles = [
-        'early'  => ['range' => '2-3 เดือน', 'hint' => 'ติดต่อผู้เช่าเรื่องต่อสัญญา', 'hintShort' => 'ติดต่อผู้เช่า', 'box' => 'bg-white/80 border-brand-200', 'num' => 'text-brand-700', 'dot' => 'bg-brand-500'],
-        'admin'  => ['range' => '1-2 เดือน', 'hint' => 'แอดมินทำการตลาด',          'hintShort' => 'การตลาด', 'box' => 'bg-white/80 border-amber-200', 'num' => 'text-amber-700', 'dot' => 'bg-amber-500'],
-        'urgent' => ['range' => '30 วัน', 'hint' => 'แอดมินทำการตลาด · ด่วน', 'hintShort' => 'ด่วน',    'box' => 'bg-white/80 border-red-200',   'num' => 'text-red-600',   'dot' => 'bg-red-500'],
+        'early'  => ['range' => '2-3 เดือน', 'hint' => 'ติดต่อผู้เช่าเรื่องต่อสัญญา · ค่าเช่าเดิม', 'hintShort' => 'ติดต่อผู้เช่า', 'box' => 'bg-white/80 border-brand-200', 'num' => 'text-brand-700', 'dot' => 'bg-brand-500'],
+        'admin'  => ['range' => '1-2 เดือน', 'hint' => 'แอดมินทำการตลาด · ต่อสัญญา +3%', 'hintShort' => 'การตลาด', 'box' => 'bg-white/80 border-amber-200', 'num' => 'text-amber-700', 'dot' => 'bg-amber-500'],
+        'urgent' => ['range' => '30 วัน', 'hint' => 'ทำการตลาด · ด่วน · ต่อสัญญา +3%', 'hintShort' => 'ด่วน',    'box' => 'bg-white/80 border-red-200',   'num' => 'text-red-600',   'dot' => 'bg-red-500'],
     ];
     $dayBox = [
         'urgent' => 'bg-gradient-to-br from-red-500 to-rose-600 text-white shadow-md shadow-red-200',
@@ -25,6 +25,10 @@
         'warning' => 'bg-amber-50 text-amber-800 border-amber-200',
         'info'    => 'bg-sky-50 text-sky-700 border-sky-200',
     ];
+    // ต่อสัญญาเอง (ผู้ใช้ 2026-12-14): ป้ายความคืบหน้า + ปุ่มที่บอกขั้นถัดไป ทุกปุ่มไปหน้าแนะนำ /renewals/{booking} (RenewalSteps)
+    $renewProgress = $renewProgress ?? [];
+    $rentUpIcon = '<svg class="w-3 h-3 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M21 7v6M21 7h-6"/></svg>';
+    $renewIcon = '<svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>';
 @endphp
 
 @if($expiring['total'] === 0)
@@ -56,7 +60,7 @@
                 <p class="text-xs sm:text-sm text-amber-900/80 mt-0.5 leading-relaxed">
                     {{-- แจ้งล่วงหน้า 3 เดือน: เดือนแรก = ผู้บริหารโครงการติดต่อผู้เช่าเรื่องต่อสัญญา · 2 เดือนสุดท้าย = แอดมินทำการตลาด (ผู้ใช้ 2026-11-30) --}}
                     <span class="sm:hidden"><span class="block whitespace-nowrap">เดือนแรก ติดต่อผู้เช่า</span><span class="block whitespace-nowrap">อีก 2 เดือน แอดมินทำการตลาด</span></span>
-                    <span class="hidden sm:inline">เดือนแรกติดต่อผู้เช่าเรื่องต่อสัญญา · อีก 2 เดือนแอดมินทำการตลาด</span>
+                    <span class="hidden sm:inline">เดือนแรกติดต่อผู้เช่าเรื่องต่อสัญญา · อีก 2 เดือนแอดมินทำการตลาด · กด "ต่อสัญญา" ทำใบเสนอราคา จอง และสัญญาเช่าได้เอง</span>
                 </p>
             </div>
             <div class="flex-shrink-0 text-right">
@@ -112,12 +116,19 @@
                 $handled = ! $r['needs_talk'];
                 $propLabel = trim(($r['property_code'] !== '' ? $r['property_code'] . ' · ' : '') . $r['property']);
             @endphp
-            @php $tel = (! $handled && $r['mobile'] !== '') ? preg_replace('/[^0-9+]/', '', $r['mobile']) : ''; @endphp
+            @php
+                $tel = (! $handled && $r['mobile'] !== '') ? preg_replace('/[^0-9+]/', '', $r['mobile']) : '';
+                $prog = $renewProgress[$r['id']] ?? ['action' => '', 'chip' => null, 'tone' => 'muted'];
+                $renewUrl = $prog['action'] !== '' ? route('renewals.show', $r['id']) : null;
+                $renewBtn = $handled
+                    ? 'border border-gray-300 bg-white text-gray-700 hover:border-brand-400 hover:text-brand-700'
+                    : 'border border-brand-600 bg-white text-brand-700 hover:bg-brand-50';
+            @endphp
             <li class="px-4 sm:px-5 py-3.5 {{ $handled ? 'bg-gray-50/70' : '' }} {{ $i >= $expShow ? 'hidden' : '' }}"
                 @if($i >= $expShow) data-exp-more @endif>
                 {{-- ไอคอนวัน | ข้อความ | ปุ่มโทร อยู่กึ่งกลางแนวเดียวกัน (items-center)
                      มือถือ: ป้ายลงบรรทัดใหม่เต็มความกว้าง · จอ sm ขึ้นไป: ป้ายอยู่ใต้ข้อความ ไอคอนวัน/ปุ่มโทรคร่อมสองบรรทัด --}}
-                <div class="grid {{ $tel !== '' ? 'grid-cols-[auto_minmax(0,1fr)_auto]' : 'grid-cols-[auto_minmax(0,1fr)]' }} items-center gap-x-3 gap-y-2.5 sm:gap-y-1.5">
+                <div class="grid {{ ($tel !== '' || $renewUrl) ? 'grid-cols-[auto_minmax(0,1fr)_auto]' : 'grid-cols-[auto_minmax(0,1fr)]' }} items-center gap-x-3 gap-y-2.5 sm:gap-y-1.5">
                     {{-- เหลือกี่วัน --}}
                     <div class="sm:row-span-2 w-12 h-12 rounded-2xl flex flex-col items-center justify-center {{ $handled ? 'bg-gray-100 text-gray-500' : $dayBox[$r['bucket']] }}"
                          title="เหลือ {{ $r['days'] }} วันก่อนสัญญาหมด">
@@ -140,16 +151,26 @@
                         </p>
                     </div>
 
-                    {{-- โทรหาผู้เช่า (สัญญาที่ยังไม่ต่อเท่านั้น) - มือถือแสดงแค่ไอคอน --}}
-                    @if($tel !== '')
-                        <a href="tel:{{ $tel }}"
-                           class="sm:row-span-2 tap-target inline-flex items-center justify-center gap-1.5 w-10 sm:w-auto h-10 sm:px-3 rounded-xl bg-brand-600 text-white text-xs font-bold shadow-sm hover:bg-brand-700 transition-colors"
-                           aria-label="โทรหา {{ $r['customer'] }} {{ $r['mobile'] }}" title="โทร {{ $r['mobile'] }}">
-                            <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
-                            </svg>
-                            <span class="hidden sm:inline">โทร</span>
-                        </a>
+                    {{-- โทรหาผู้เช่า (สัญญาที่ยังไม่ต่อเท่านั้น, มือถือแสดงแค่ไอคอน) + ปุ่มต่อสัญญา (จอ sm ขึ้นไป อยู่ข้างโทร) --}}
+                    @if($tel !== '' || $renewUrl)
+                        <div class="sm:row-span-2 flex items-center gap-2">
+                            @if($tel !== '')
+                                <a href="tel:{{ $tel }}"
+                                   class="tap-target inline-flex items-center justify-center gap-1.5 w-10 sm:w-auto h-10 sm:px-3 rounded-xl bg-brand-600 text-white text-xs font-bold shadow-sm hover:bg-brand-700 transition-colors"
+                                   aria-label="โทรหา {{ $r['customer'] }} {{ $r['mobile'] }}" title="โทร {{ $r['mobile'] }}">
+                                    <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                                    </svg>
+                                    <span class="hidden sm:inline">โทร</span>
+                                </a>
+                            @endif
+                            @if($renewUrl)
+                                <a href="{{ $renewUrl }}"
+                                   class="hidden sm:inline-flex tap-target items-center justify-center gap-1.5 h-10 px-3 rounded-xl text-xs font-bold whitespace-nowrap transition-colors {{ $renewBtn }}">
+                                    {!! $renewIcon !!}{{ $prog['action'] }}
+                                </a>
+                            @endif
+                        </div>
                     @endif
 
                     <div class="col-span-full sm:col-span-1 sm:col-start-2 sm:self-start flex flex-wrap items-center gap-1.5">
@@ -162,6 +183,12 @@
                         @if($r['rent'] > 0)
                             <span class="inline-flex items-center text-[12px] font-semibold text-gray-700 bg-white border border-gray-200 px-2 py-0.5 rounded-md whitespace-nowrap">
                                 ค่าเช่า <span class="font-black tabular-nums mx-1">{{ number_format($r['rent']) }}</span> ฿/เดือน
+                            </span>
+                        @endif
+                        @if($r['rent_up'])
+                            {{-- สัญญานี้เองจองล่วงหน้า: ค่าเช่าขึ้น 3% จากสัญญาก่อน (RentIncrease) --}}
+                            <span class="inline-flex items-center gap-1 text-[12px] font-semibold border px-2 py-0.5 rounded-md whitespace-nowrap {{ $toneChip['info'] }}" title="{{ $r['rent_up']['text'] }}">
+                                {!! $rentUpIcon !!}{{ $r['rent_up']['chip'] }}
                             </span>
                         @endif
                         @if($r['overdue'] > 0)
@@ -188,7 +215,42 @@
                                 {{ $r['notice']['label'] }}
                             </span>
                         @endif
+                        @if($r['next_rent_up'])
+                            {{-- สัญญาถัดไปจองล่วงหน้า (ผู้เช่าเดิมจองเองผ่านเว็บ / ผู้เช่าใหม่): ค่าเช่าใหม่ +3% --}}
+                            <span class="inline-flex items-center text-[12px] font-semibold text-gray-700 bg-white border border-gray-200 px-2 py-0.5 rounded-md whitespace-nowrap">
+                                สัญญาใหม่ <span class="font-black tabular-nums mx-1">{{ number_format($r['next_rent_up']['new']) }}</span> ฿/เดือน
+                            </span>
+                            <span class="inline-flex items-center gap-1 text-[12px] font-semibold border px-2 py-0.5 rounded-md whitespace-nowrap {{ $toneChip['info'] }}" title="{{ $r['next_rent_up']['text'] }}">
+                                {!! $rentUpIcon !!}{{ $r['next_rent_up']['chip'] }}
+                            </span>
+                        @endif
+                        @if($r['renew_price'] && $prog['action'] === 'ต่อสัญญา' && ! $r['notice'])
+                            {{-- ต่อสัญญาวันนี้ได้ค่าเช่าเท่าไร: เหลือไม่ถึง 2 เดือน = ค่าเช่าเดิม +3% (user 2026-12-14) --}}
+                            @php $rp = $r['renew_price']; @endphp
+                            @if($rp['up'])
+                                <span class="inline-flex items-center gap-1 text-[12px] font-semibold border px-2 py-0.5 rounded-md whitespace-nowrap bg-amber-50 text-amber-800 border-amber-200"
+                                      title="สัญญาเหลือไม่ถึง {{ \App\Helpers\RentIncrease::WINDOW_MONTHS }} เดือน ต่อสัญญาตอนนี้ค่าเช่า = ค่าเช่าเดิม ฿{{ number_format($rp['old']) }} +{{ $rp['pct_text'] }}">
+                                    {!! $rentUpIcon !!}ต่อตอนนี้ <span class="font-black tabular-nums">{{ number_format($rp['new']) }}</span> ฿/เดือน (+{{ $rp['pct_text'] }})
+                                </span>
+                            @else
+                                <span class="inline-flex items-center gap-1 text-[12px] font-semibold border px-2 py-0.5 rounded-md whitespace-nowrap bg-brand-50 text-brand-800 border-brand-200"
+                                      title="ตั้งแต่ {{ \App\Helpers\ThaiDate::format($rp['opens_at'], 'j M Y') }} ค่าเช่าต่อสัญญาจะเป็น ฿{{ number_format($rp['new']) }} (+{{ $rp['pct_text'] }})">
+                                    ต่อก่อน {{ \App\Helpers\ThaiDate::format($rp['opens_at'], 'j M y') }} ใช้ค่าเช่าเดิม
+                                </span>
+                            @endif
+                        @endif
+                        @if($prog['chip'])
+                            <span class="inline-flex items-center text-[12px] font-semibold border px-2 py-0.5 rounded-md whitespace-nowrap {{ $toneChip[$prog['tone']] ?? 'bg-gray-50 text-gray-600 border-gray-200' }}">{{ $prog['chip'] }}</span>
+                        @endif
                     </div>
+
+                    {{-- มือถือ: ปุ่มต่อสัญญาเต็มแถวใต้ป้าย (จอ sm ขึ้นไปอยู่ข้างปุ่มโทร) --}}
+                    @if($renewUrl)
+                        <a href="{{ $renewUrl }}"
+                           class="sm:hidden col-span-full inline-flex items-center justify-center gap-1.5 h-10 rounded-xl text-sm font-bold transition-colors {{ $renewBtn }}">
+                            {!! $renewIcon !!}{{ $prog['action'] }}
+                        </a>
+                    @endif
                 </div>
             </li>
         @endforeach

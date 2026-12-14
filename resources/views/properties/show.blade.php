@@ -22,6 +22,11 @@
         ?? $monthlyRentRecords->sortBy('month_number')->first();
     $displayMonthlyRent = $canonicalRentRecord?->base_rent_amount ?? $booking->monthly_rent;
 
+    // ค่าเช่าขึ้น 3% เพราะจองล่วงหน้าช่วง 2 เดือนก่อนสัญญาเดิมหมด (RentIncrease, user 2026-12-14) - สัญญานี้ + สัญญาที่ซ้อนกัน
+    $rentUps = \App\Helpers\RentIncrease::forBookings(array_merge([$booking->id], $otherActiveBookings->pluck('id')->all()));
+    $rentUp = $rentUps[$booking->id] ?? null;
+    $rentUpIcon = '<svg class="w-3 h-3 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M21 7v6M21 7h-6"/></svg>';
+
     $depositPhase1Record = $allRecords
         ->where('payment_type', 'deposit')
         ->filter(fn($r) => ! $r->deposit_phase || (int) $r->deposit_phase === 1)
@@ -318,7 +323,10 @@
                 </p>
             </div>
             @if($booking->monthly_rent)
-            <p class="text-xs font-bold text-gray-900 tabular-nums flex-shrink-0">{{ $fmtAmt($booking->monthly_rent) }}<span class="text-[12px] text-gray-500 font-normal">฿/ด.</span></p>
+            <div class="flex-shrink-0 text-right">
+                <p class="text-xs font-bold text-gray-900 tabular-nums">{{ $fmtAmt($booking->monthly_rent) }}<span class="text-[12px] text-gray-500 font-normal">฿/ด.</span></p>
+                @if($rentUp)<p class="inline-flex items-center gap-0.5 text-[12px] font-bold text-sky-700" title="{{ $rentUp['text'] }}">{!! $rentUpIcon !!}+{{ ltrim($rentUp['pct_text'], '+') }} จองล่วงหน้า</p>@endif
+            </div>
             @endif
         </div>
 
@@ -334,7 +342,10 @@
                 </p>
             </div>
             @if($otherBooking->monthly_rent)
-            <p class="text-xs font-bold text-gray-600 tabular-nums flex-shrink-0">{{ $fmtAmt($otherBooking->monthly_rent) }}<span class="text-[12px] text-gray-500 font-normal">฿/ด.</span></p>
+            <div class="flex-shrink-0 text-right">
+                <p class="text-xs font-bold text-gray-600 tabular-nums">{{ $fmtAmt($otherBooking->monthly_rent) }}<span class="text-[12px] text-gray-500 font-normal">฿/ด.</span></p>
+                @isset($rentUps[$otherBooking->id])<p class="inline-flex items-center gap-0.5 text-[12px] font-bold text-sky-700" title="{{ $rentUps[$otherBooking->id]['text'] }}">{!! $rentUpIcon !!}+{{ ltrim($rentUps[$otherBooking->id]['pct_text'], '+') }} จองล่วงหน้า</p>@endisset
+            </div>
             @endif
         </a>
         @endforeach
@@ -427,6 +438,9 @@
         <div class="px-4 py-3.5">
             <p class="text-[12px] text-gray-500 mb-1 font-medium">ค่าเช่า/เดือน</p>
             <p class="text-sm font-bold text-gray-900 tabular-nums">{{ $fmtAmt($displayMonthlyRent) }} <span class="text-xs font-normal text-gray-500">฿</span></p>
+            @if($rentUp)
+                <p class="mt-1 inline-flex items-center gap-1 text-[12px] font-bold text-sky-700 bg-sky-50 border border-sky-200 px-1.5 py-0.5 rounded-md leading-none">{!! $rentUpIcon !!}ขึ้น {{ $rentUp['pct_text'] }}</p>
+            @endif
         </div>
         <div class="px-4 py-3.5">
             <p class="text-[12px] text-gray-500 mb-1 font-medium">เงินประกัน</p>
@@ -446,6 +460,14 @@
             <p class="text-sm font-bold text-gray-900">ทุกวันที่ <span class="text-brand-600">{{ $paymentDueDay }}</span></p>
         </div>
     </div>
+
+    @if($rentUp)
+        <div class="flex items-start gap-2 border-b border-gray-100 bg-sky-50/70 px-4 py-2.5 text-xs text-sky-900">
+            <svg class="w-4 h-4 flex-shrink-0 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M21 7v6M21 7h-6"/></svg>
+            <p><b>{{ $rentUp['text'] }}</b>
+                <span class="block text-sky-800/80 font-normal mt-0.5">กติกา: ช่วง {{ \App\Helpers\RentIncrease::WINDOW_MONTHS }} เดือนสุดท้ายก่อนสัญญาผู้เช่าหมด ทรัพย์เปิดให้จองรอบถัดไปผ่านหน้าเว็บหรือตัวแทน ราคา = ค่าเช่าเดิม +3% และเงินประกันคิดจากราคาใหม่ · ต่อสัญญาให้ผู้เช่าเดิมในช่วงนี้ก็ +3% (วางเงินประกันเพิ่มเฉพาะส่วนต่าง)</span></p>
+        </div>
+    @endif
 
     @php $canTogglePrePay = ! $booking->isContractSent() && $booking->hasInitialPaymentsUploaded(); @endphp
 

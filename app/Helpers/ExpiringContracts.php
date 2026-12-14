@@ -57,10 +57,15 @@ final class ExpiringContracts
                 'b.id', 'b.booking_code', 'b.property_id', 'b.customer_id', 'b.status', 'b.check_in', 'b.check_out', 'b.monthly_rent',
                 'p.property_code', 'p.title as property_title',
                 'c.first_name', 'c.last_name', 'c.company_name', 'c.mobile',
-            ], $hasReleased ? ['b.area_released_at'] : []));
+            ], $hasReleased ? ['b.area_released_at'] : [], RentIncrease::listedColumns('b.')));
 
         $next = self::nextContracts($bookings);
         $overdue = self::overdueByBooking($bookings->pluck('id')->all());
+        // ค่าเช่าที่ขึ้น 3% เพราะจองล่วงหน้า (สัญญานี้เอง / สัญญาถัดไป) - แสดงผลเท่านั้น ไม่มีผลกับตัวนับ
+        $rentUp = RentIncrease::forBookings(array_merge(
+            $bookings->pluck('id')->all(),
+            array_map(fn ($n) => $n->id, array_filter($next)),
+        ));
 
         $rows = [];
         $buckets = ['urgent' => 0, 'admin' => 0, 'early' => 0];
@@ -87,6 +92,12 @@ final class ExpiringContracts
                 'left' => $days === 0 ? 'หมดสัญญาวันนี้' : 'เหลือ '.self::monthsDaysBetween($today, $end),
                 'bucket' => $bucket,
                 'notice' => $notice,
+                // การจองถัดไปของทรัพย์ (ต่อสัญญา/ผู้เช่าใหม่) - RenewalSteps::progressFor() ดูสัญญาเช่าของการจองนี้
+                'next_id' => isset($next[$b->id]) ? (int) $next[$b->id]->id : null,
+                'rent_up' => $rentUp[$b->id] ?? null,
+                // ค่าเช่าถ้าผู้บริหารโครงการออกใบต่อสัญญาวันนี้ (เหลือไม่ถึง 2 เดือน = +3%) - happyest ManagerRenewalService
+                'renew_price' => RentIncrease::renewalPrice($b->id, $b->check_out, RentIncrease::listedOf($b)),
+                'next_rent_up' => isset($next[$b->id]) ? ($rentUp[$next[$b->id]->id] ?? null) : null,
                 'needs_talk' => $needsTalk,
                 'overdue' => (int) ($overdue[$b->id]->cnt ?? 0),
                 'overdue_since' => isset($overdue[$b->id]) ? Carbon::parse($overdue[$b->id]->since) : null,

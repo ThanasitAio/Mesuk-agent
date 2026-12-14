@@ -13,6 +13,7 @@ use App\Http\Controllers\MeterReadingController;
 use App\Http\Controllers\PortfolioController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PropertyBillingController;
+use App\Http\Controllers\RenewalController;
 use App\Http\Controllers\RentalRateController;
 use App\Http\Controllers\TenantInvoiceController;
 
@@ -97,6 +98,11 @@ Route::middleware('auth.agent')->group(function () {
 
     // ค่าคอมมิชชั่น (งาน #163) - ทุกคนดูของตัวเอง (ดูอย่างเดียว); ฝ่ายบัญชีจัดการที่หลังบ้าน happyest /admin/agent-commissions
     Route::get('/commissions', [CommissionController::class, 'index'])->name('commissions.index');
+
+    // ต่อสัญญาให้ผู้เช่าเอง (ผู้ใช้ 2026-12-14) - การ์ดสัญญาใกล้หมด → หน้าแนะนำทีละขั้น → ปุ่มพาไปหน้าตัวแทน happyest (ลิงก์เข้าสู่ระบบครั้งเดียว)
+    Route::get('/renewals/{booking}', [RenewalController::class, 'show'])->whereNumber('booking')->name('renewals.show');
+    Route::get('/renewals/{booking}/go/{target}', [RenewalController::class, 'go'])->whereNumber('booking')
+        ->where('target', 'quote-new|quote|booking|contract-new|contract')->name('renewals.go')->middleware('throttle:30,1');
 
     // Deploy / System (เฉพาะ agent_code 0000390)
     Route::get('/deploy', [DeployController::class, 'show'])->name('deploy.show');
