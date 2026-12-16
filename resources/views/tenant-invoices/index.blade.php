@@ -2,12 +2,15 @@
 
 @php
     // แท็บค่าน้ำ/ไฟ (?kind=utility) - $month คือ "งวดใช้งาน" (billing_month) ไม่ใช่เดือนที่ออกใบแบบแท็บค่าเช่า
+    // แท็บค่าปรับล่าช้า (?kind=late_fee) - $month คือเดือนที่ออกใบ เหมือนแท็บค่าเช่า
     $isUtility = $kind === 'utility';
-    $kindQuery = $isUtility ? ['kind' => 'utility'] : [];
+    $isLateFee = $kind === 'late_fee';
+    $kindQuery = $kind === 'rent' ? [] : ['kind' => $kind];
+    $kindTitle = $isUtility ? 'ใบแจ้งหนี้น้ำ/ไฟ' : ($isLateFee ? 'ใบแจ้งหนี้ค่าปรับล่าช้า' : 'ใบแจ้งหนี้ผู้เช่า');
 @endphp
 
-@section('title', $monthLabel . ' · ' . ($isUtility ? 'ใบแจ้งหนี้น้ำ/ไฟ' : 'ใบแจ้งหนี้ผู้เช่า'))
-@section('breadcrumb', ($isUtility ? 'ใบแจ้งหนี้น้ำ/ไฟ งวด ' : 'ใบแจ้งหนี้ผู้เช่า งวด ') . $monthLabel)
+@section('title', $monthLabel . ' · ' . $kindTitle)
+@section('breadcrumb', $kindTitle . ($isLateFee ? ' ที่ออกเดือน ' : ' งวด ') . $monthLabel)
 
 @section('content')
 
@@ -15,8 +18,9 @@
     $dropletIcon = 'M12 3.5c-3.2 4.1-5.5 7.2-5.5 10a5.5 5.5 0 0011 0c0-2.8-2.3-5.9-5.5-10z';
     $boltIcon = 'M13 10V3L4 14h7v7l9-11h-7z';
     $buildingIcon = 'M3 21h18M5 21V7l8-4v18M13 9h6v12M9 9v.01M9 12v.01M9 15v.01M9 18v.01';
+    $clockIcon = 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z';
 
-    $typeStyleFor = function ($invoice) use ($dropletIcon, $boltIcon, $buildingIcon) {
+    $typeStyleFor = function ($invoice) use ($dropletIcon, $boltIcon, $buildingIcon, $clockIcon) {
         $key = match (true) {
             ($invoice->invoice_sub_type ?? null) === 'land_tax' => 'land_tax',
             ($invoice->invoice_sub_type ?? null) === 'stamp_duty' => 'stamp_duty',
@@ -28,6 +32,7 @@
             $invoice->invoice_type === 'monthly_rent' => 'rent',
             $invoice->invoice_type === 'deposit' => 'deposit',
             $invoice->invoice_type === 'service_fee' => 'service_fee',
+            $invoice->invoice_type === 'late_fee' => 'late_fee',
             default => 'other',
         };
 
@@ -42,6 +47,7 @@
             'electric'     => ['bg-amber-50 text-amber-700', $boltIcon],
             'common_fee'   => ['bg-violet-50 text-violet-700', $buildingIcon],
             'utility'      => ['bg-cyan-50 text-cyan-700', $boltIcon],
+            'late_fee'     => ['bg-red-50 text-red-700', $clockIcon],
             default        => ['bg-gray-100 text-gray-600', 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
         };
     };
@@ -69,11 +75,13 @@
     <div class="min-w-0">
         <a href="{{ route('tenant-invoices.index', $kindQuery) }}" class="tap-target inline-flex items-center gap-1.5 text-xs font-semibold text-gray-500 hover:text-brand-600 transition-colors mb-1.5">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-            {{ $isUtility ? 'ใบแจ้งหนี้น้ำ/ไฟทั้งหมด' : 'ใบแจ้งหนี้ผู้เช่าทั้งหมด' }}
+            {{ $kindTitle }}ทั้งหมด
         </a>
         <h2 class="text-xl font-black text-gray-800 truncate">{{ $monthLabel }}</h2>
         @if($isUtility)
             <p class="text-xs text-gray-500 mt-0.5">ใบแจ้งหนี้ค่าน้ำ/ค่าไฟที่ใช้ในงวดนี้</p>
+        @elseif($isLateFee)
+            <p class="text-xs text-gray-500 mt-0.5">ใบค่าปรับล่าช้าที่ฝ่ายบัญชีออกในเดือนนี้</p>
         @endif
     </div>
 </div>
@@ -81,9 +89,9 @@
 {{-- ── Search + Filters ────────────────────────────────────────────────────── --}}
 <form method="GET" action="{{ route('tenant-invoices.show', $month) }}" id="ti-filter-form" class="mb-4">
     <input type="hidden" name="pay_status" value="{{ $payFilter }}">
-    @if($isUtility)
+    @if($kind !== 'rent')
         {{-- ไม่ใส่ไว้ ค้นหาแล้วจะหลุดกลับไปแท็บค่าเช่า --}}
-        <input type="hidden" name="kind" value="utility">
+        <input type="hidden" name="kind" value="{{ $kind }}">
     @endif
     <div class="relative border border-gray-300 rounded-xl bg-white transition-all focus-within:ring-2 focus-within:ring-brand-500/20 focus-within:border-brand-500 mb-2.5">
         <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -143,11 +151,13 @@
             $tenantName = $invoice->snapshot_customer['name'] ?? $invoice->customer?->full_name ?? '-';
             $bookingCode = $invoice->booking?->booking_code ?? '-';
             $downloadUrl = route('tenant-invoices.download', $invoice->id);
+            $viewUrl = route('tenant-invoices.view', $invoice->id);
             [$typeClasses, $typeIcon] = $typeStyleFor($invoice);
             [$payClasses, $payLabel, $payIcon] = $payStyleFor($invoice->pay_summary['status'] ?? null);
             [$payeeClasses, $payeeLabel, $payeeIcon] = $payeeStyleFor($invoice);
             $transferDates = $invoice->pay_summary['transfer_dates'] ?? collect();
             $utilityAmounts = $invoice->invoice_type === 'utility' ? $invoice->utilityBreakdown() : null;
+            $lateFee = $invoice->invoice_type === 'late_fee' ? $invoice->lateFeeDetail() : null;
             $issuedAt = \App\Helpers\ThaiDate::format($invoice->issued_date ?? $invoice->created_at, 'd/m/Y');
         @endphp
         <div class="ti-row flex flex-col gap-2 bg-white border border-gray-100 rounded-xl px-3.5 py-3 shadow-sm hover:shadow-md transition-shadow"
@@ -161,6 +171,12 @@
                     <span class="font-mono text-xs font-bold text-amber-700 bg-amber-50 rounded-full px-2 py-0.5 flex-shrink-0">{{ $propCode }}</span>
                     <span class="text-sm font-semibold text-gray-800 truncate">{{ $tenantName }}</span>
                 </div>
+                {{-- ดูรายงาน = PDF ตัวจริงเปิดในแท็บใหม่ · มือถืออยู่ท้ายการ์ด (ชื่อผู้เช่าไม่ถูกบีบ) --}}
+                <a href="{{ $viewUrl }}" target="_blank" rel="noopener" aria-label="ดูรายงาน {{ $invoice->invoice_code }}"
+                   class="ti-row-view hidden sm:inline-flex flex-shrink-0 items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-full text-brand-700 bg-brand-50 hover:bg-brand-100 transition-colors">
+                    <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                    ดูรายงาน
+                </a>
                 <button type="button" class="ti-row-dl flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full text-gray-500 hover:bg-brand-50 hover:text-brand-600 transition-colors disabled:opacity-50"
                         data-download-url="{{ $downloadUrl }}" data-invoice-code="{{ $invoice->invoice_code }}" title="ดาวน์โหลด">
                     <svg class="w-4 h-4 ti-dl-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
@@ -185,6 +201,26 @@
                           title="ส่งถึงไลน์ของ {{ implode(', ', $invoice->line_sent['groups']) }} เมื่อ {{ \App\Helpers\ThaiDate::format($invoice->line_sent['sent_at'], 'd/m/Y H:i', '') }} น.{{ $invoice->line_sent['opened'] ? ' · ผู้เช่าเปิดดูแล้ว '.$invoice->line_sent['opened'].' ครั้ง' : '' }}">
                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
                         ส่งเข้าไลน์แล้ว
+                    </span>
+                @endif
+                @if($lateFee)
+                    <span class="w-full flex items-center gap-x-3 gap-y-1 flex-wrap text-[12px] tabular-nums text-gray-600">
+                        @if($invoice->billing_month)
+                            <span class="whitespace-nowrap">ปรับจาก{{ $lateFee['source'] }} งวด {{ \App\Helpers\ThaiDate::format($invoice->billing_month.'-01', 'M Y') }}</span>
+                        @endif
+                        @if($lateFee['days'])
+                            <span class="whitespace-nowrap">ช้า {{ number_format($lateFee['days']) }} วัน @if($lateFee['from'] && $lateFee['to'])({{ \App\Helpers\ThaiDate::format($lateFee['from'], 'j M y') }} - {{ \App\Helpers\ThaiDate::format($lateFee['to'], 'j M y') }})@endif</span>
+                        @endif
+                        <span class="font-bold text-gray-800 whitespace-nowrap">
+                            รวม ฿{{ number_format((float) $invoice->total_amount, 2) }}
+                            @if($invoice->include_vat)
+                                <span class="font-normal text-gray-500">(รวม VAT 7%)</span>
+                            @endif
+                        </span>
+                        @if($lateFee['pay_by'])
+                            @php $lateFeeOverdue = ($invoice->pay_summary['status'] ?? null) === null && $lateFee['pay_by']->lt(today()); @endphp
+                            <span class="whitespace-nowrap {{ $lateFeeOverdue ? 'font-bold text-red-700' : '' }}">ชำระภายใน {{ \App\Helpers\ThaiDate::format($lateFee['pay_by'], 'j M Y') }}{{ $lateFeeOverdue ? ' (เลยกำหนด)' : '' }}</span>
+                        @endif
                     </span>
                 @endif
                 @if($utilityAmounts)
@@ -232,6 +268,13 @@
                         อนุมัติโอนสลิปโดย {{ $invoice->pay_summary['verified_by_name'] ?? 'แอดมิน' }} เมื่อ {{ \App\Helpers\ThaiDate::format($invoice->pay_summary['verified_at'], 'd/m/Y H:i') }} น.
                     </span>
                 @endif
+                <span class="w-full sm:hidden">
+                    <a href="{{ $viewUrl }}" target="_blank" rel="noopener" aria-label="ดูรายงาน {{ $invoice->invoice_code }}"
+                       class="ti-row-view tap-target inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-full text-brand-700 bg-brand-50 hover:bg-brand-100 transition-colors">
+                        <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                        ดูรายงาน
+                    </a>
+                </span>
             </div>
         </div>
     @empty

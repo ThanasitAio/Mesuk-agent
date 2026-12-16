@@ -109,8 +109,43 @@ class HrInvoice extends Model
             $this->invoice_type === 'deposit'      => 'ค่ามัดจำ',
             $this->invoice_type === 'service_fee'  => 'ค่าดำเนินการ',
             $this->invoice_type === 'monthly_rent' => 'ค่าเช่า',
+            $this->isUtilityLateFee()              => 'ค่าปรับน้ำ/ไฟล่าช้า',
+            $this->invoice_type === 'late_fee'     => 'ค่าปรับล่าช้า',
             default => $this->invoice_type_label ?: 'ใบแจ้งหนี้',
         };
+    }
+
+    /** ใบค่าปรับชำระค่าน้ำ/ไฟล่าช้า (ใบค่าปรับค่าเช่ามี invoice_sub_type = null) - เหมือน happyest Invoice::isUtilityLateFee() */
+    public function isUtilityLateFee(): bool
+    {
+        return $this->invoice_type === 'late_fee' && ($this->invoice_sub_type ?? null) === 'utility';
+    }
+
+    /** ใบค่าปรับใบนี้คู่กับ record ต้นทางที่ให้ key นี้หรือไม่ (HrPaymentRecord::lateFeeInvoiceKey()) - เหมือน happyest */
+    public function matchesLateFeeKey(?array $key): bool
+    {
+        return $key !== null
+            && $this->isUtilityLateFee() === ($key[0] === 'utility')
+            && $this->billing_month === $key[1];
+    }
+
+    /**
+     * รายละเอียดค่าปรับที่ฝ่ายบัญชีคิดไว้ตอนออกใบ (billing_items[0] จาก happyest LateFeeService) - ใบเก่าที่ไม่มีช่อง
+     * เหล่านี้ได้ null ทีละช่อง หน้าจอแสดงเฉพาะที่มี
+     *
+     * @return array{source: string, days: ?int, from: ?string, to: ?string, pay_by: ?\Carbon\Carbon}
+     */
+    public function lateFeeDetail(): array
+    {
+        $item = is_array($this->billing_items) ? ($this->billing_items[0] ?? []) : [];
+
+        return [
+            'source' => $this->isUtilityLateFee() ? 'ค่าน้ำ/ไฟ' : 'ค่าเช่า',
+            'days' => isset($item['late_days']) ? (int) $item['late_days'] : null,
+            'from' => $item['late_from'] ?? null,
+            'to' => $item['late_to'] ?? null,
+            'pay_by' => $this->matchingPaymentRecords()->first()?->due_date,
+        ];
     }
 
     /**
@@ -137,6 +172,23 @@ class HrInvoice extends Model
      */
     public function matchingPaymentRecords()
     {
+        // ค่าปรับล่าช้า: จับคู่ผ่านรายการต้นทางที่ชำระช้า (source_payment_record_id) ไม่ใช่วันครบกำหนดของค่าปรับเอง -
+        // ค่าเช่ากับน้ำ/ไฟครบกำหนดวันเดียวกัน จึงแยกกันด้วย sub_type ใน key (เหมือน happyest)
+        if ($this->invoice_type === 'late_fee') {
+            $all = $this->booking?->paymentRecords ?? collect();
+            $records = $all->where('payment_type', 'late_fee');
+
+            if ($this->billing_month) {
+                $records = $records->filter(function ($r) use ($all) {
+                    $source = $r->source_payment_record_id ? $all->firstWhere('id', $r->source_payment_record_id) : null;
+
+                    return $this->matchesLateFeeKey($source?->lateFeeInvoiceKey());
+                });
+            }
+
+            return $records->values();
+        }
+
         $payType = match ($this->invoice_type) {
             'deposit' => 'deposit',
             'service_fee' => 'processing_fee',

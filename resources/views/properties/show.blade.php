@@ -99,23 +99,9 @@
 
     $phaseCardColor = $isInitialPaymentPhase ? 'border-brand-500' : (($isWaitingContract || $isDepositPendingVerification) ? 'border-amber-400' : 'border-emerald-500');
     $fmtAmt = fn($a) => ((float) $a != floor((float) $a)) ? number_format((float) $a, 2) : number_format((int) $a);
-    $invoicePrintFormat = function ($invoice): string {
-        $snapshotCondition = $invoice->snapshot_property['payment_condition'] ?? null;
-        $snapshotDepositRoute = $invoice->snapshot_property['deposit_payment_route'] ?? null;
-        $effectiveRoute = in_array($invoice->invoice_type, ['deposit', 'service_fee'])
-            ? ($snapshotDepositRoute ?? $snapshotCondition)
-            : $snapshotCondition;
-
-        return $effectiveRoute === 'customer_investor_company'
-            ? 'customer-investor-company'
-            : 'customer-company-investor';
-    };
-    $invoicePrintUrl = fn($invoice) => $invoice
-        ? $happyestPublic . '/admin/invoices/' . $invoice->id . '/print?' . http_build_query([
-            'format' => $invoicePrintFormat($invoice),
-            'output' => 'stream',
-        ])
-        : '#';
+    // PDF ตัวจริงผ่านแอปนี้ (TenantInvoiceController::view) - ลิงก์ตรงไป happyest /admin/invoices ต้องล็อกอินแอดมิน
+    // ผู้บริหารโครงการกดแล้วจะเจอหน้าล็อกอินแทนใบแจ้งหนี้
+    $invoicePrintUrl = fn($invoice) => $invoice ? route('tenant-invoices.view', $invoice->id) : '#';
     $invoicePrintUrls = fn($recInv) => collect($recInv['invoices'] ?? [])
         ->map(fn($invoice) => $invoicePrintUrl($invoice))
         ->values()
@@ -139,7 +125,14 @@
     // เมื่อยอดของรอบบิลนั้นถูกแบ่งจ่ายให้ทั้งสองฝ่าย (ดู $meta['is_split_payment'] จากคอนโทรลเลอร์)
     $recordInvoiceMap = [];
     foreach ($displayRecords as $rec) {
-        $matchedInvoices = $invoices->filter(function ($inv) use ($rec) {
+        // ค่าปรับล่าช้าจับคู่ใบผ่านรายการต้นทาง (ค่าเช่า/ค่าน้ำไฟ ที่ชำระช้า)
+        $lateFeeKey = $rec->payment_type === 'late_fee'
+            ? $booking->paymentRecords->firstWhere('id', $rec->source_payment_record_id)?->lateFeeInvoiceKey()
+            : null;
+        $matchedInvoices = $invoices->filter(function ($inv) use ($rec, $lateFeeKey) {
+            if ($rec->payment_type === 'late_fee') {
+                return $inv->invoice_type === 'late_fee' && $inv->matchesLateFeeKey($lateFeeKey);
+            }
             if ($rec->payment_type === 'monthly_rent') {
                 return $inv->invoice_type === 'monthly_rent'
                     && $rec->due_date
@@ -932,7 +925,7 @@
                         $recordDetail = match ($record->payment_type) {
                             'deposit'        => $record->deposit_phase == 2 ? 'เงินมัดจำงวดที่ 2 (ชำระหลังสัญญาพร้อม)' : 'เงินมัดจำงวดแรก',
                             'processing_fee' => 'ค่าดำเนินการจัดหาที่พักอาศัย',
-                            'late_fee'       => 'ค่าปรับล่าช้า' . ($record->month_number ? " (ค่าเช่าเดือนที่ {$record->month_number})" : ''),
+                            'late_fee'       => $record->lateFeeDetailLabel(),
                             default          => null,
                         };
                     @endphp
@@ -1224,7 +1217,7 @@
                 $recordDetail = match ($record->payment_type) {
                     'deposit'        => $record->deposit_phase == 2 ? 'เงินมัดจำงวดที่ 2 (ชำระหลังสัญญาพร้อม)' : 'เงินมัดจำงวดแรก',
                     'processing_fee' => 'ค่าดำเนินการจัดหาที่พักอาศัย',
-                    'late_fee'       => 'ค่าปรับล่าช้า' . ($record->month_number ? " (ค่าเช่าเดือนที่ {$record->month_number})" : ''),
+                    'late_fee'       => $record->lateFeeDetailLabel(),
                     default          => null,
                 };
             @endphp

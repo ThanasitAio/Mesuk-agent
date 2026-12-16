@@ -17,7 +17,7 @@ class InvoiceBreakdownService
 {
     public static function computeDisplayBreakdown(HrInvoice $invoice): array
     {
-        // ค่าปรับล่าช้า: ยอดเดียวคงที่ เข้าบริษัท 100% เสมอ ไม่มี VAT/หัก ณ ที่จ่าย
+        // ค่าปรับล่าช้า: ยอดเดียวคงที่ ไม่มีหัก ณ ที่จ่าย - VAT มีเฉพาะค่าปรับน้ำ/ไฟหัวบิลมีสุข (amount = ก่อน VAT)
         if ($invoice->invoice_type === 'late_fee') {
             $amount = round((float) $invoice->amount, 2);
 
@@ -26,7 +26,7 @@ class InvoiceBreakdownService
                 'wht_amount' => 0.0,
                 'gross_total' => $amount,
                 'net_payable' => $amount,
-                'vat_amount' => 0.0,
+                'vat_amount' => round((float) $invoice->tax_amount, 2),
             ];
         }
 

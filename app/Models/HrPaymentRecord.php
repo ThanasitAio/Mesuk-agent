@@ -84,7 +84,7 @@ class HrPaymentRecord extends Model
         return match ($this->payment_type) {
             'monthly_rent'   => "ค่าเช่ารายเดือน เดือนที่ {$this->month_number}",
             'processing_fee' => 'ค่าดำเนินการ',
-            'late_fee'       => 'ค่าปรับล่าช้า' . ($this->month_number ? " เดือนที่ {$this->month_number}" : ''),
+            'late_fee'       => "ค่าปรับ{$this->lateFeeSourceName()}ล่าช้า" . ($this->month_number ? " เดือนที่ {$this->month_number}" : ''),
             'utility'        => 'ค่าน้ำ/ไฟ' . ($this->month_number ? " เดือนที่ {$this->month_number}" : ''),
             default          => $this->payment_type,
         };
@@ -131,7 +131,7 @@ class HrPaymentRecord extends Model
         return match ($this->payment_type) {
             'monthly_rent'   => 'ค่าเช่า' . $period,
             'utility'        => 'ค่าน้ำ/ไฟ' . $period,
-            'late_fee'       => 'ค่าปรับล่าช้า' . $period,
+            'late_fee'       => ($this->lateFeeSourceName() ? "ค่าปรับ{$this->lateFeeSourceName()}" : 'ค่าปรับล่าช้า') . $period,
             'deposit'        => 'เงินมัดจำงวดที่ ' . ((int) $this->deposit_phase ?: 1),
             'processing_fee' => 'ค่าดำเนินการ',
             default          => $this->getTypeLabel(),
@@ -304,6 +304,56 @@ class HrPaymentRecord extends Model
         return true;
     }
 
+    /** บิลที่ชำระช้าจนเกิดค่าปรับรายการนี้ (ค่าเช่า หรือค่าน้ำ/ไฟ) - ใช้รายการที่โหลดมากับการจองก่อน ไม่มีค่อยถามฐานข้อมูล */
+    public function lateFeeSource(): ?self
+    {
+        if ($this->payment_type !== 'late_fee' || ! $this->source_payment_record_id) {
+            return null;
+        }
+        if (! $this->relationLoaded('lateFeeSourceRecord')) {
+            $booking = $this->relationLoaded('booking') ? $this->booking : null;
+            $source = $booking?->relationLoaded('paymentRecords')
+                ? $booking->paymentRecords->firstWhere('id', $this->source_payment_record_id)
+                : null;
+            $this->setRelation('lateFeeSourceRecord', $source ?? self::find($this->source_payment_record_id));
+        }
+
+        return $this->getRelation('lateFeeSourceRecord');
+    }
+
+    /** "ค่าเช่า" / "ค่าน้ำ/ไฟ" ('' = ไม่พบต้นทาง) - เดือนเดียวกันโดนปรับได้ทั้งสองอย่าง ไม่ระบุแล้วดูเหมือนรายการซ้ำ */
+    private function lateFeeSourceName(): string
+    {
+        $source = $this->lateFeeSource();
+
+        return $source ? ($source->payment_type === 'utility' ? 'ค่าน้ำ/ไฟ' : 'ค่าเช่า') : '';
+    }
+
+    /** "ปรับจากค่าน้ำ/ไฟ งวด พ.ย. 2569" - งวดเดียวกับที่ใบแจ้งหนี้ค่าปรับเขียน (น้ำ/ไฟ = เดือนที่ใช้) */
+    public function lateFeeDetailLabel(): ?string
+    {
+        $key = $this->lateFeeSource()?->lateFeeInvoiceKey();
+
+        return $key
+            ? "ปรับจาก{$this->lateFeeSourceName()} งวด " . \App\Helpers\ThaiDate::format($key[1] . '-01', 'M Y')
+            : null;
+    }
+
+    /**
+     * เรียกบนรายการต้นทางของค่าปรับ (ค่าเช่า หรือค่าน้ำ/ไฟ ที่ชำระช้า): ใบค่าปรับที่คู่กันคือ [invoice_sub_type, billing_month]
+     * ค่าเช่า = [null, เดือนครบกำหนด] · น้ำ/ไฟ = ['utility', เดือนที่ใช้จริง] - เหมือน happyest PaymentRecord::lateFeeInvoiceKey()
+     */
+    public function lateFeeInvoiceKey(): ?array
+    {
+        if (! $this->due_date) {
+            return null;
+        }
+
+        return $this->payment_type === 'utility'
+            ? ['utility', $this->due_date->copy()->subMonthNoOverflow()->format('Y-m')]
+            : [null, $this->due_date->format('Y-m')];
+    }
+
     /**
      * จับคู่กับใบแจ้งหนี้จริง (hr_invoices) ถ้ามี แล้วคืนยอดสุทธิ/ผู้รับเงินจริงจากใบแจ้งหนี้นั้น แทนการคำนวณสด
      * จาก Property/Booking config - พอร์ตมาจาก happyest PaymentRecord::resolveInvoiceMatch() (ดู
@@ -339,10 +389,10 @@ class HrPaymentRecord extends Model
                 ->values(),
             'late_fee' => $pool->where('invoice_type', 'late_fee')
                 ->when($this->source_payment_record_id, function ($c) {
-                    $source = $this->booking?->paymentRecords?->firstWhere('id', $this->source_payment_record_id);
-                    $ym = $source?->due_date?->format('Y-m');
+                    // key แยกค่าเช่า/น้ำไฟ (ครบกำหนดวันเดียวกัน) - เทียบแค่เดือนจะหยิบใบค่าปรับสลับกัน เหมือน happyest
+                    $key = $this->booking?->paymentRecords?->firstWhere('id', $this->source_payment_record_id)?->lateFeeInvoiceKey();
 
-                    return $ym ? $c->where('billing_month', $ym) : $c;
+                    return $key ? $c->filter(fn ($inv) => $inv->matchesLateFeeKey($key)) : $c;
                 })
                 ->values(),
             default => collect(),

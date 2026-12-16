@@ -27,13 +27,30 @@ use Illuminate\Support\Facades\Schema;
  * AdminUtilityInvoiceController) ดาวน์โหลดใช้ endpoint เดิมได้เลย เพราะ AdminInvoiceController::print() ไม่กรอง
  * ประเภท และ InvoicePdfService เลือก template ใบน้ำ/ไฟเองจาก invoice_type + billing_route (ได้ PDF ตัวเดียวกับ
  * ปุ่มในหน้า admin/utility-invoices)
+ *
+ * แท็บ "ค่าปรับล่าช้า" (?kind=late_fee) = ใบค่าปรับที่ฝ่ายบัญชีออก ทั้งค่าปรับค่าเช่าและค่าปรับน้ำ/ไฟ (invoice_type='late_fee'
+ * แยกด้วย invoice_sub_type, happyest LateFeeService) รวมไว้แท็บเดียว จึงไม่อยู่ในแท็บค่าเช่าอีก
+ *
+ * "ดูรายงาน" (view()) = PDF ตัวเดียวกับดาวน์โหลด แต่เปิดดูในแท็บใหม่ (Content-Disposition: inline) เหมือนปุ่ม PDF ของแอดมิน
  */
 class TenantInvoiceController extends Controller
 {
-    /** ค่าอื่นทั้งหมดที่ไม่ใช่ 'utility' (รวมไม่ส่งมา) = แท็บค่าเช่า */
+    /** ค่าอื่นทั้งหมด (รวมไม่ส่งมา) = แท็บค่าเช่า */
     private function resolveKind(Request $request): string
     {
-        return $request->get('kind') === 'utility' ? 'utility' : 'rent';
+        $kind = $request->get('kind');
+
+        return in_array($kind, ['utility', 'late_fee'], true) ? $kind : 'rent';
+    }
+
+    /** ชื่อเรียกใบแจ้งหนี้ของแท็บ ใช้ในประวัติการใช้งาน */
+    private function kindLabel(string $kind): string
+    {
+        return match ($kind) {
+            'utility' => 'ใบแจ้งหนี้น้ำ/ไฟ',
+            'late_fee' => 'ใบแจ้งหนี้ค่าปรับล่าช้า',
+            default => 'ใบแจ้งหนี้ผู้เช่า',
+        };
     }
 
     private function ownedInvoiceQuery(string $agentCode, string $kind)
@@ -41,9 +58,9 @@ class TenantInvoiceController extends Controller
         return HrInvoice::approved()
             ->whereHas('property', fn ($q) => $q->where('manager_agent_code', $agentCode))
             ->when(
-                $kind === 'utility',
-                fn ($q) => $q->where('invoice_type', 'utility'),
-                fn ($q) => $q->where('invoice_type', '!=', 'utility')
+                $kind === 'rent',
+                fn ($q) => $q->whereNotIn('invoice_type', ['utility', 'late_fee']),
+                fn ($q) => $q->where('invoice_type', $kind)
             );
     }
 
@@ -115,7 +132,7 @@ class TenantInvoiceController extends Controller
             userId: session('agent_id'),
             module: 'TenantInvoice',
             action: 'VIEW',
-            description: $kind === 'utility' ? 'ดูรายการโฟลเดอร์ใบแจ้งหนี้น้ำ/ไฟ' : 'ดูรายการโฟลเดอร์ใบแจ้งหนี้ผู้เช่า'
+            description: 'ดูรายการโฟลเดอร์'.$this->kindLabel($kind)
         );
 
         return view('tenant-invoices.folders', compact('months', 'kind'));
@@ -145,7 +162,7 @@ class TenantInvoiceController extends Controller
         $all = $query->with([
             'property:id,property_code,title',
             'booking:id,booking_code',
-            'booking.paymentRecords:id,booking_id,payment_type,deposit_phase,payment_status,due_date,paid_at,payment_slip_batches,verified_at,verified_by',
+            'booking.paymentRecords:id,booking_id,payment_type,source_payment_record_id,deposit_phase,payment_status,due_date,paid_at,payment_slip_batches,verified_at,verified_by',
             'booking.paymentRecords.verifiedBy:id,name',
             'customer:id,first_name,last_name,company_name',
         ])
@@ -241,9 +258,7 @@ class TenantInvoiceController extends Controller
             userId: session('agent_id'),
             module: 'TenantInvoice',
             action: 'VIEW',
-            description: $kind === 'utility'
-                ? "ดูรายการใบแจ้งหนี้น้ำ/ไฟ งวด {$monthLabel}"
-                : "ดูรายการใบแจ้งหนี้ผู้เช่า งวด {$monthLabel}"
+            description: "ดูรายการ{$this->kindLabel($kind)} งวด {$monthLabel}"
         );
 
         return view('tenant-invoices.index', [
@@ -290,12 +305,7 @@ class TenantInvoiceController extends Controller
      */
     public function download(HrInvoice $invoice)
     {
-        $agentCode = session('agent_code');
-
-        if ($invoice->property?->manager_agent_code !== $agentCode) {
-            abort(403, 'คุณไม่มีสิทธิ์เข้าถึงใบแจ้งหนี้นี้');
-        }
-        abort_if($invoice->status !== 'approved', 403, 'ใบแจ้งหนี้นี้ยังไม่ได้รับการอนุมัติ');
+        $this->authorizeInvoice($invoice);
 
         try {
             $content = HappyestAdminPdf::fetchInvoicePdf($invoice->id, $this->resolvePrintFormat($invoice));
@@ -319,9 +329,47 @@ class TenantInvoiceController extends Controller
             description: "ดาวน์โหลดใบแจ้งหนี้ผู้เช่า {$invoice->invoice_code}"
         );
 
+        return $this->pdfResponse($content, $invoice, 'attachment');
+    }
+
+    /**
+     * ปุ่ม "ดูรายงาน": เปิด PDF ตัวจริงจาก happyest ในแท็บใหม่ (inline) ไม่ดาวน์โหลด - ไฟล์เดียวกับ download()
+     * ดึงไม่สำเร็จ = หน้า errors/502 ที่มีปุ่มลองใหม่ (ผู้ใช้อยู่ในแท็บใหม่ ไม่มี alert ของหน้ารายการให้เห็น)
+     */
+    public function view(HrInvoice $invoice)
+    {
+        $this->authorizeInvoice($invoice);
+
+        try {
+            $content = HappyestAdminPdf::fetchInvoicePdf($invoice->id, $this->resolvePrintFormat($invoice));
+        } catch (\Throwable $e) {
+            report($e);
+            abort(502, $e instanceof \RuntimeException ? $e->getMessage() : 'เชื่อมต่อ happyest ไม่สำเร็จ');
+        }
+
+        logSystem(
+            userType: 'agent',
+            userId: session('agent_id'),
+            module: 'TenantInvoice',
+            action: 'VIEW',
+            description: "ดูรายงานใบแจ้งหนี้ผู้เช่า {$invoice->invoice_code}"
+        );
+
+        return $this->pdfResponse($content, $invoice, 'inline');
+    }
+
+    /** เฉพาะใบที่อนุมัติแล้ว ของทรัพย์ที่ผู้บริหารโครงการคนนี้ดูแล */
+    private function authorizeInvoice(HrInvoice $invoice): void
+    {
+        abort_if($invoice->property?->manager_agent_code !== session('agent_code'), 403, 'คุณไม่มีสิทธิ์เข้าถึงใบแจ้งหนี้นี้');
+        abort_if($invoice->status !== 'approved', 403, 'ใบแจ้งหนี้นี้ยังไม่ได้รับการอนุมัติ');
+    }
+
+    private function pdfResponse(string $content, HrInvoice $invoice, string $disposition)
+    {
         return response($content, 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => $this->buildContentDisposition($invoice),
+            'Content-Disposition' => $this->buildContentDisposition($invoice, $disposition),
             'Content-Length' => strlen($content),
         ]);
     }
@@ -367,6 +415,7 @@ class TenantInvoiceController extends Controller
             $invoice->invoice_type === 'utility' && ($invoice->invoice_sub_type ?? null) === 'electric' => 'ค่าไฟ',
             $invoice->invoice_type === 'utility' && ($invoice->invoice_sub_type ?? null) === 'common_fee' => 'ค่าส่วนกลาง',
             $invoice->invoice_type === 'utility' => 'ค่าน้ำไฟ',
+            $invoice->isUtilityLateFee() => 'ค่าปรับน้ำไฟ',
             // งวดที่N เฉพาะมัดจำแบบแบ่ง 2 งวดจริง (booking->deposit_type=half) - ใบมัดจำจ่ายครั้งเดียวบางใบมี
             // deposit_phase ค้างเป็น 1 จากบั๊กเก่าของ happyest ตอนสร้าง (เงื่อนไขเดียวกับ happyest)
             $invoice->invoice_type === 'deposit' => ($invoice->booking?->isHalfDeposit() && $invoice->deposit_phase)
@@ -411,13 +460,14 @@ class TenantInvoiceController extends Controller
      * เบราว์เซอร์สมัยใหม่ทุกตัวอ่าน, filename="" (ASCII-only invoice-{code}.pdf) เป็น fallback -
      * เหมือน happyest InvestorInvoiceController::buildContentDisposition() ทุกประการ
      */
-    private function buildContentDisposition(HrInvoice $invoice): string
+    private function buildContentDisposition(HrInvoice $invoice, string $disposition): string
     {
         $filename = $this->buildDisplayName($invoice).'.pdf';
         $asciiFallback = "invoice-{$invoice->invoice_code}.pdf";
 
         return sprintf(
-            'attachment; filename="%s"; filename*=UTF-8\'\'%s',
+            '%s; filename="%s"; filename*=UTF-8\'\'%s',
+            $disposition,
             $asciiFallback,
             rawurlencode($filename)
         );
