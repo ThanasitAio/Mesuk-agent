@@ -10,7 +10,7 @@
     use App\Helpers\PriceTerms;
 
     $tabs = ['all' => 'ทั้งหมด'] + array_map(fn ($t) => $t['label'], \App\Http\Controllers\BookingInfoController::TABS);
-    $query = fn (array $change = []) => array_filter(array_merge(['search' => $search, 'tab' => $tab === 'all' ? '' : $tab, 'incomplete' => $incomplete ? '1' : '', 'need' => $need], $change), fn ($v) => $v !== '');
+    $query = fn (array $change = []) => array_filter(array_merge(['search' => $search, 'tab' => $tab === 'all' ? '' : $tab, 'incomplete' => $incomplete ? '1' : '', 'need' => $need, 'todo' => $todoOnly ? '1' : ''], $change), fn ($v) => $v !== '');
     $link = fn (string $key) => route('bookings.index', $query(['tab' => $key === 'all' ? '' : $key]));
 
     // ชื่อเรื่องเมื่อกรอง ?need= (NextSteps) · เรื่องเงินในแถวอยู่ในช่องการชำระ (partials/pay) ช่องสถานะ = สถานะการจองอย่างเดียว
@@ -33,6 +33,7 @@
 <form method="GET" action="{{ route('bookings.index') }}" class="flex items-center gap-1.5 mb-3 lg:max-w-xl">
     @if($tab !== 'all')<input type="hidden" name="tab" value="{{ $tab }}">@endif
     @if($incomplete)<input type="hidden" name="incomplete" value="1">@endif
+    @if($todoOnly)<input type="hidden" name="todo" value="1">@endif
     <div class="flex-1 min-w-0">
         <x-form.input name="search" :value="$search" placeholder="ค้นหาเลขการจอง ผู้เช่า เบอร์โทร หรือทรัพย์..." aria-label="ค้นหาการจอง" clearable />
     </div>
@@ -49,6 +50,14 @@
             </a>
         @endforeach
     </x-scroll-tabs>
+    {{-- ต้องจัดการ = ตัวเลขหลังเมนู "การจอง" (MenuCounts::bookingTodo) กด = เหลือเฉพาะการจองพวกนั้น กดอีกครั้ง = เอาออก --}}
+    @if($todoTotal > 0)
+        <a href="{{ route('bookings.index', $query(['todo' => $todoOnly ? '' : '1'])) }}" @if($todoOnly) aria-current="true" @endif
+           class="tap-target-y inline-flex items-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition-colors {{ $todoOnly ? 'border-red-400 bg-red-100 text-red-900' : 'border-red-200 bg-red-50 text-red-800 hover:bg-red-100' }}">
+            ต้องจัดการ
+            <span class="num-badge leading-none inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold tabular-nums">{{ number_format($todoCount) }}</span>
+        </a>
+    @endif
     {{-- ข้อมูลยังไม่ครบ: กด = เหลือเฉพาะที่ข้อมูลยังไม่ครบ (กดอีกครั้ง = เอาออก) · ไม่มีที่ขาด = ชิปเขียว "ข้อมูลครบ" ให้เห็นว่าตรวจแล้ว --}}
     @if($missingTotal > 0)
         <a href="{{ route('bookings.index', $query(['incomplete' => $incomplete ? '' : '1'])) }}" @if($incomplete) aria-current="true" @endif
@@ -66,13 +75,16 @@
             เฉพาะ: {{ $NS::briefLabel($need, $todo['counts'][$need] ?? []) }}
         </span>
     @endif
-    @if($search !== '' || $tab !== 'all' || $incomplete || $need !== '')
+    @if($search !== '' || $tab !== 'all' || $incomplete || $todoOnly || $need !== '')
         <a href="{{ route('bookings.index') }}" class="tap-target inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs text-red-600 hover:bg-red-50 font-semibold transition-colors">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             ล้างตัวกรอง
         </a>
     @endif
 </div>
+@if($todoOnly)
+    <p class="-mt-1.5 mb-4 text-xs leading-5 text-gray-600">สัญญาใกล้หมดหรือหมดแล้ว มัดจำเลยกำหนด ข้อมูลไม่ครบ และยอดค้างชำระที่ไม่ได้อยู่ในหน้าแนบสลิป · บิลที่รอแนบสลิปดูที่เมนู <a href="{{ route('properties.index') }}" class="font-semibold text-brand-700 hover:underline">แนบสลิป</a></p>
+@endif
 
 @if($bookings->isEmpty())
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-10 text-center">

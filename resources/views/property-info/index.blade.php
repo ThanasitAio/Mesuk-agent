@@ -95,7 +95,8 @@
         @endforeach
     </x-scroll-tabs>
     {{-- ข้อมูลยังไม่ครบ: กด = เหลือเฉพาะที่ข้อมูลยังไม่ครบ (กดอีกครั้ง = เอาออก) · ไม่มีที่ขาด = ชิปเขียว "ข้อมูลครบ" ให้เห็นว่าตรวจแล้ว --}}
-    @if($missingTotal > 0)
+    {{-- ตัวเลขบนปุ่มนับตามตัวกรองที่เปิดอยู่: เปิดกลุ่มที่ไม่ตรวจ (เก็บถาวร/โครงการในอนาคต) แล้วได้ 0 = ไม่แสดงปุ่มส้มที่เตือนเรื่องที่ไม่มี (เว้นแต่กดกรองค้างไว้ ต้องมีปุ่มให้เอาออก) --}}
+    @if($missingTotal > 0 && ($incompleteCount > 0 || $incomplete))
         <a href="{{ route('property-info.index', $query(['incomplete' => $incomplete ? null : 1])) }}" @if($incomplete) aria-current="true" @endif
            class="tap-target-y inline-flex items-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition-colors {{ $incomplete ? 'border-amber-400 bg-amber-100 text-amber-900' : 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100' }}">
             <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
@@ -105,8 +106,16 @@
     @else
         <span class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs font-semibold text-emerald-800"><svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>ข้อมูลทรัพย์ครบ</span>
     @endif
+    {{-- ว่างแต่ไม่ได้ประกาศ: นับรวมในตัวเลขหลังเมนู "ทรัพย์" (MenuCounts) คู่กับข้อมูลยังไม่ครบ --}}
+    @if($unlisted->isNotEmpty())
+        <a href="{{ route('property-info.index', $query(['need' => $need === 'unlisted' ? null : 'unlisted'])) }}" @if($need === 'unlisted') aria-current="true" @endif
+           class="tap-target-y inline-flex items-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition-colors {{ $need === 'unlisted' ? 'border-indigo-400 bg-indigo-100 text-indigo-900' : 'border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100' }}">
+            ว่างแต่ไม่ได้ประกาศ
+            <span class="num-badge leading-none inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-indigo-600 text-white text-[10px] font-bold tabular-nums">{{ number_format($unlisted->count()) }}</span>
+        </a>
+    @endif
     {{-- มาจากลิงก์บนหน้าหลัก (?need= เช่น ผู้เช่าค้างชำระ): บอกว่ากรองเรื่องอะไรอยู่ --}}
-    @if($need !== '')
+    @if($need !== '' && $need !== 'unlisted')
         <span class="inline-flex items-center gap-1.5 rounded-xl border border-brand-300 bg-brand-50 px-3 py-2.5 text-xs font-semibold text-brand-900">
             เฉพาะ: {{ $NS::briefLabel($need, $todo['counts'][$need] ?? []) }}
         </span>
@@ -129,9 +138,12 @@
         // ราคา +3% ที่หน้าเว็บแสดงอยู่ (RentIncrease::webPrices) - ไอคอนเดียวกับป้ายค่าเช่าขึ้นในหน้าอื่น
         $rentUpIcon = '<svg class="w-3 h-3 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M21 7v6M21 7h-6"/></svg>';
         $rows = $properties->getCollection()->map(function ($p) use ($current, $areas, $missing, $byProperty, $vacantSince, $NS, $webPrices) {
-            $b = $current[$p->id] ?? null;
+            // เก็บถาวร / โครงการในอนาคต = ไม่แสดงผู้เช่าปัจจุบัน (ManagedAssets::hidesTenant) · สองกลุ่มนี้ไม่มี "ข้อมูลยังไม่ระบุ" ด้วย ($missing ว่างจาก missingFields)
+            $hideTenant = ManagedAssets::hidesTenant($p);
+            $b = $hideTenant ? null : ($current[$p->id] ?? null);
 
             return (object) [
+                'hideTenant' => $hideTenant,
                 'p' => $p,
                 'web' => $webPrices[$p->id] ?? null,
                 'b' => $b,
@@ -148,7 +160,7 @@
                 // ตาใคร: เรื่องที่ควรทำก่อนของทรัพย์นี้ (ทุกการจอง + ว่างแต่ไม่ได้ประกาศ)
                 'todo' => isset($byProperty[$p->id]) ? $NS::rowLabel($byProperty[$p->id]) : null,
                 // ว่างมานานเท่าไร (ไม่มีผู้เช่า/ผู้จอง)
-                'vacant' => ! $b && ($vacantSince[$p->id] ?? null) ? \App\Helpers\ExpiringContracts::monthsDaysBetween($vacantSince[$p->id]->copy()->startOfDay(), today()) : null,
+                'vacant' => ! $hideTenant && ! $b && ($vacantSince[$p->id] ?? null) ? \App\Helpers\ExpiringContracts::monthsDaysBetween($vacantSince[$p->id]->copy()->startOfDay(), today()) : null,
             ];
         });
     @endphp
@@ -183,7 +195,7 @@
                         @endif
                     </div>
                     <div class="min-w-0"><dt class="text-gray-500">ที่ตั้ง</dt><dd class="font-semibold text-gray-700">{{ $row->place ?: 'ยังไม่ระบุ' }}</dd></div>
-                    <div class="min-w-0"><dt class="text-gray-500">ผู้เช่าปัจจุบัน</dt><dd class="font-semibold text-gray-700">{{ $row->b ? ManagedAssets::tenantName($row->b) : 'ไม่มีผู้เช่า' }}@if($row->released)<span class="block font-medium text-gray-500">เปิดหาผู้เช่าใหม่แล้ว</span>@endif @if($row->vacant)<span class="block font-medium text-gray-500">ว่างมา {{ $row->vacant }}</span>@endif</dd></div>
+                    <div class="min-w-0"><dt class="text-gray-500">ผู้เช่าปัจจุบัน</dt><dd class="font-semibold text-gray-700">{{ $row->hideTenant ? '-' : ($row->b ? ManagedAssets::tenantName($row->b) : 'ไม่มีผู้เช่า') }}@if($row->released)<span class="block font-medium text-gray-500">เปิดหาผู้เช่าใหม่แล้ว</span>@endif @if($row->vacant)<span class="block font-medium text-gray-500">ว่างมา {{ $row->vacant }}</span>@endif</dd></div>
                     <div class="min-w-0"><dt class="text-gray-500">สิ้นสุดสัญญา</dt><dd class="font-semibold text-gray-700">{{ $row->b ? \App\Helpers\ThaiDate::format($row->b->check_out, 'j M Y') : '-' }}@if($row->left)<span class="block {{ $row->left['ended'] ? 'text-red-700' : 'text-gray-900' }}">{{ $row->left['label'] }}</span>@endif</dd></div>
                 </dl>
                 @if($row->todo)
@@ -242,6 +254,8 @@
                                 <p class="text-xs text-gray-500">ถึง {{ \App\Helpers\ThaiDate::format($row->b->check_out, 'j M Y') }}</p>
                                 @if($row->left)<p class="text-xs font-semibold {{ $row->left['ended'] ? 'text-red-700' : 'text-gray-900' }}">{{ $row->left['label'] }}</p>@endif
                                 @if($row->released)<p class="text-xs text-gray-500">เปิดหาผู้เช่าใหม่แล้ว</p>@endif
+                            @elseif($row->hideTenant)
+                                <p class="text-xs text-gray-500">-</p>
                             @else
                                 <p class="text-xs text-gray-500">ไม่มีผู้เช่า{{ $row->vacant ? ' · ว่างมา '.$row->vacant : '' }}</p>
                             @endif

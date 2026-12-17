@@ -85,6 +85,11 @@
     ];
     $link = fn (string $route, string $pattern, string $label, string $icon, array $extra = []) => ['route' => $route, 'pattern' => $pattern, 'label' => $label, 'icon' => $icon] + $extra;
 
+    // ตัวเลขงานค้างหลังเมนู ทรัพย์ / การจอง / แนบสลิป (MenuCounts, cache 5 นาที) = จำนวนเดียวกับปุ่ม/แถบในหน้านั้น
+    $menuCounts = $isManager ? \App\Helpers\MenuCounts::forMenu(session('agent_code')) : [];
+    $count = fn (string $key) => ['count' => $menuCounts[$key] ?? null];
+    $navCount = fn (?array $c, string $class = '') => $c ? '<span class="ag-count num-badge ' . ($c['urgent'] ? 'is-urgent ' : '') . $class . '" title="' . e($c['title']) . '"><span aria-hidden="true">' . number_format($c['n']) . '</span><span class="sr-only">' . e($c['title']) . '</span></span>' : '';
+
     $navEntries = [
         $link('dashboard', 'dashboard', 'หน้าหลัก', 'home'),
         ['group' => 'analysis', 'label' => 'วิเคราะห์', 'icon' => 'analysis', 'items' => $isManager ? [
@@ -92,11 +97,11 @@
             $link('meter-portfolio.index', 'meter-portfolio.*', 'พอร์ตมิเตอร์น้ำ/ไฟ', 'meterchart'),
         ] : []],
         ['group' => 'assets', 'label' => 'ข้อมูลในความดูแล', 'icon' => 'collection', 'items' => $isManager ? [
-            $link('property-info.index', 'property-info.*', 'ทรัพย์', 'place'),
-            $link('bookings.index', 'bookings.*', 'การจอง', 'calendar'),
+            $link('property-info.index', 'property-info.*', 'ทรัพย์', 'place', $count('property')),
+            $link('bookings.index', 'bookings.*', 'การจอง', 'calendar', $count('booking')),
         ] : []],
         ['group' => 'monthly', 'label' => 'งานประจำเดือน', 'icon' => 'monthly', 'items' => $isManager ? [
-            $link('properties.index', 'properties.*', 'แนบสลิป', 'building'),
+            $link('properties.index', 'properties.*', 'แนบสลิป', 'building', $count('slip')),
             $link('meters.index', 'meters.*', 'บันทึกมิเตอร์', 'bolt'),
             $link('master-meters.index', 'master-meters.*', 'บันทึกมิเตอร์หลัก', 'gauge'),
             $link('tenant-invoices.index', 'tenant-invoices.*', 'ใบแจ้งหนี้ผู้เช่า', 'doc'),
@@ -122,7 +127,7 @@
     $bottomNav = $isManager
         ? [
             $link('dashboard', 'dashboard', 'หน้าหลัก', 'home'),
-            $link('properties.index', 'properties.*', 'แนบสลิป', 'building'),
+            $link('properties.index', 'properties.*', 'แนบสลิป', 'building', $count('slip')),
             $link('meters.index', 'meters.*', 'มิเตอร์', 'bolt'),
             $link('tenant-invoices.index', 'tenant-invoices.*', 'ใบแจ้งหนี้', 'doc'),
         ]
@@ -173,12 +178,16 @@
                     @php
                         $groupActive = collect($entry['items'])->contains(fn ($i) => request()->routeIs($i['pattern']));
                         $groupId = 'ag-group-' . $entry['group'];
+                        // กลุ่มที่พับอยู่: รวมตัวเลขของเมนูข้างในไว้ที่หัวกลุ่ม (กางแล้วซ่อน เห็นที่เมนูแทน)
+                        $inside = collect($entry['items'])->pluck('count')->filter();
+                        $groupCount = $inside->isEmpty() ? null : ['n' => $inside->sum('n'), 'urgent' => $inside->contains('urgent', true), 'title' => $inside->pluck('title')->implode(' · ')];
                     @endphp
                     <div class="ag-group" data-group="{{ $entry['group'] }}">
                         <button type="button" class="ag-group-btn {{ $groupActive ? 'has-active' : '' }}"
                                 aria-expanded="true" aria-controls="{{ $groupId }}">
                             <span class="ag-ico">{!! $svg($icons[$entry['icon']]) !!}</span>
                             <span class="ag-group-label">{{ $entry['label'] }}</span>
+                            {!! $navCount($groupCount, 'ag-group-count') !!}
                             {!! $svg($icons['chevron'], 'ag-group-arrow') !!}
                         </button>
                         <div class="ag-group-body" id="{{ $groupId }}">
@@ -188,6 +197,7 @@
                                     <span class="ag-tick" aria-hidden="true"></span>
                                     <span class="ag-ico">{!! $svg($icons[$item['icon']]) !!}</span>
                                     <span class="ag-link-label">{{ $item['label'] }}</span>
+                                    {!! $navCount($item['count'] ?? null) !!}
                                 </a>
                             @endforeach
                         </div>
@@ -199,6 +209,7 @@
                        @if($active) aria-current="page" @endif>
                         <span class="ag-ico">{!! $svg($icons[$entry['icon']]) !!}</span>
                         <span class="ag-link-label">{{ $entry['label'] }}</span>
+                        {!! $navCount($entry['count'] ?? null) !!}
                     </a>
                 @endif
             @endforeach
@@ -305,6 +316,12 @@
                 @endif
             </div>
 
+            {{-- วันที่/เวลาไทยแบบสด (จอใหญ่) · ลำดับ: ชื่อหน้า → นาฬิกา → ชิปสัญญาใกล้หมด → ผู้ใช้ (ผู้ใช้สั่ง 2026-12-17 "สลับการแสดง": ชิปอยู่ติดปุ่มผู้ใช้ นาฬิกาอยู่ก่อนหน้า) --}}
+            <div class="ag-clock hidden lg:block" id="agClock" role="timer" aria-live="off">
+                <span class="ag-clock-date"></span>
+                <span class="ag-clock-time"></span>
+            </div>
+
             {{-- สัญญาใกล้หมด (ผู้บริหารโครงการ): กด = การ์ดสัญญาใกล้หมดบนหน้าหลัก · มีสัญญาเหลือไม่เกิน 30 วัน = สีแดง
                  มือถือเหลือไอคอน + ตัวเลข (ชื่อหน้ายังพอที่ 375px) --}}
             @if($expiringAlert && $expiringAlert['needs_talk'] > 0)
@@ -320,12 +337,6 @@
                     <span class="num-badge leading-none inline-flex items-center justify-center min-w-[1.5rem] h-6 px-1.5 rounded-full text-white text-xs font-black tabular-nums {{ $expUrgent ? 'bg-red-500' : 'bg-orange-500' }}">{{ $expiringAlert['needs_talk'] }}</span>
                 </a>
             @endif
-
-            {{-- วันที่/เวลาไทยแบบสด (จอใหญ่) --}}
-            <div class="ag-clock hidden lg:block" id="agClock" role="timer" aria-live="off">
-                <span class="ag-clock-date"></span>
-                <span class="ag-clock-time"></span>
-            </div>
 
             {{-- ผู้ใช้: โปรไฟล์ / ออกจากระบบ --}}
             <div class="relative" id="user-dropdown-container">
@@ -504,6 +515,7 @@
                       {{ $active ? 'text-brand-600' : 'text-gray-500' }}">
                 <div class="relative">
                     {!! str_replace('stroke-width="2"', 'stroke-width="1.75"', $svg($icons[$item['icon']], 'w-6 h-6')) !!}
+                    {!! $navCount($item['count'] ?? null, 'ag-count--float') !!}
                     @if($active)
                         <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 bg-brand-600 rounded-full"></span>
                     @endif
@@ -514,7 +526,14 @@
 
         <button type="button" id="more-tab-btn" onclick="agSidebarOpen()" aria-controls="agSidebar"
                 class="flex-1 min-w-0 flex flex-col items-center justify-center gap-2.5 text-gray-500 tap-effect transition-colors">
-            {!! str_replace('stroke-width="2"', 'stroke-width="1.75"', $svg('<path d="M4 6h16M4 12h16M4 18h7"/>', 'w-6 h-6')) !!}
+            {{-- จุด = มีตัวเลขค้างที่เมนูทรัพย์/การจอง ซึ่งอยู่ในแถบซ้าย (แนบสลิปมีตัวเลขบนแถบนี้แล้ว) --}}
+            @php $hiddenCounts = collect([$menuCounts['property'] ?? null, $menuCounts['booking'] ?? null])->filter(); @endphp
+            <div class="relative">
+                {!! str_replace('stroke-width="2"', 'stroke-width="1.75"', $svg('<path d="M4 6h16M4 12h16M4 18h7"/>', 'w-6 h-6')) !!}
+                @if($hiddenCounts->isNotEmpty())
+                    <span class="ag-count-dot {{ $hiddenCounts->contains('urgent', true) ? 'is-urgent' : '' }}"><span class="sr-only">{{ $hiddenCounts->pluck('title')->implode(' · ') }}</span></span>
+                @endif
+            </div>
             <span class="text-[12px] leading-none">เมนู</span>
         </button>
     </div>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\ManagedAssets;
+use App\Helpers\MenuCounts;
 use App\Helpers\NextSteps;
 use App\Helpers\PortfolioOverview;
 use App\Helpers\PriceTerms;
@@ -45,6 +46,7 @@ class PropertyInfoController extends Controller
         $todo = NextSteps::forManager($agentCode);
         NextSteps::rememberSummary($agentCode, $todo); // ตัวเลขค้างชำระบนหน้าหลักให้ตรงกับหน้านี้
         $unlisted = $all->mapWithKeys(fn ($p) => [$p->id => NextSteps::unlisted($p)])->filter();
+        MenuCounts::putProperty($agentCode, array_keys(array_filter($missing)), $unlisted->keys()->all()); // ตัวเลขหลังเมนูทรัพย์ตรงกับหน้านี้ทันที
         $byProperty = NextSteps::byProperty($todo['bookings'], $unlisted->map(fn () => ['unlisted' => 1])->all());
         $propCounts = [];
         foreach ($byProperty as $pid => $o) {
@@ -138,7 +140,12 @@ class PropertyInfoController extends Controller
 
         // ตาใคร + ทำอะไรต่อ (NextSteps): ผู้เช่าปัจจุบันคิดสด · การจองอื่นของทรัพย์นี้ที่ยังมีเรื่องค้าง (เช่น ยอดค้างของสัญญาที่จบแล้ว) จากชุดเดียวกับหน้ารายการ
         $agentCode = (string) session('agent_code');
-        $current = ManagedAssets::currentBookings([$property->id])[$property->id] ?? null;
+        // เก็บถาวร / โครงการในอนาคต = ไม่แสดงผู้เช่าปัจจุบัน (เรื่องค้างของการจองยังขึ้นในแถบ "ตาใคร" ผ่าน $others)
+        $hideTenant = ManagedAssets::hidesTenant($property);
+        // เก็บถาวร / โครงการในอนาคต = ไม่แสดง "ข้อมูลยังไม่ระบุ" (x-missing ขึ้น "-" แทนป้ายส้ม ทั้งในแถวของ x-info-row และที่อื่นในหน้า)
+        $hideMissing = ManagedAssets::hidesMissing($property);
+        view()->share('hideMissing', $hideMissing);
+        $current = $hideTenant ? null : (ManagedAssets::currentBookings([$property->id])[$property->id] ?? null);
         $todo = null;
         if ($current) {
             $current->setRelation('property', $property);
@@ -148,7 +155,7 @@ class PropertyInfoController extends Controller
         $todoRows = collect(NextSteps::forManager($agentCode)['bookings'])->filter(fn ($t) => $t['property_id'] === (int) $property->id);
         $others = $todoRows->except([$current?->id ?? 0]);
         // ว่างอยู่: ว่างมานานเท่าไร + คนเห็น/ติดต่อประกาศ 30 วัน (ชุดเดียวกับวิเคราะห์พอร์ตทรัพย์)
-        $vacancy = ! $current && $property->propertyStatus?->slug === 'available' ? [
+        $vacancy = ! $hideTenant && ! $current && $property->propertyStatus?->slug === 'available' ? [
             'since' => PortfolioOverview::stayVacantSince([$property->id])[$property->id] ?? null,
             'stats' => PortfolioOverview::statsFor([$property->id], 30)[$property->id] ?? null,
         ] : null;
@@ -172,6 +179,7 @@ class PropertyInfoController extends Controller
             'videos' => $media->whereIn('media_type', ['video', 'embed'])->values(),
             'terms' => PriceTerms::forProperty($property),
             'current' => $current,
+            'hideTenant' => $hideTenant,
             'todo' => $todo,
             'others' => $others,
             'todoRows' => $todoRows,

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\HappyestInvoiceBridge;
+use App\Helpers\MenuCounts;
 use App\Models\HrCompany;
 use App\Models\HrInvoice;
 use App\Models\HrPaymentRecord;
@@ -20,6 +21,8 @@ class PropertyBillingController extends Controller
         $properties = HrProperty::where('manager_agent_code', $agentCode)
             ->with(['propertyStatus', 'activeBookings.customer', 'activeBookings.paymentRecords', 'activeBookings.invoices', 'primaryImageMedia'])
             ->get();
+
+        MenuCounts::putSlip((string) $agentCode, $properties); // ตัวเลขหลังเมนู "แนบสลิป" ตรงกับหน้านี้ทันที
 
         $withContract    = $properties->filter(fn ($p) => $p->activeBookings->isNotEmpty())->values();
         $withoutContract = $properties->reject(fn ($p) => $p->activeBookings->isNotEmpty())->values();
@@ -133,6 +136,7 @@ class PropertyBillingController extends Controller
 
         $newValue = ! $booking->allow_pay_before_contract;
         $booking->update(['allow_pay_before_contract' => $newValue]);
+        MenuCounts::forgetSlip(session('agent_code'));
 
         logSystem(
             userType: 'agent',
@@ -244,6 +248,8 @@ class PropertyBillingController extends Controller
 
         $booking->updatePaymentStatus();
 
+        MenuCounts::forgetSlip(session('agent_code'));
+
         $logDescription = $linkedUtilityRecord
                 ? "แนบสลิปแทนลูกค้า (รวม): {$record->getTypeLabel()} + ค่าน้ำ/ไฟ - {$property->title}"
                 : "แนบสลิปแทนลูกค้า: {$record->getTypeLabel()} - {$property->title}";
@@ -353,6 +359,8 @@ class PropertyBillingController extends Controller
 
         $booking->updatePaymentStatus();
 
+        MenuCounts::forgetSlip(session('agent_code'));
+
         logSystem(
             userType: 'agent',
             userId: session('agent_id'),
@@ -435,6 +443,8 @@ class PropertyBillingController extends Controller
             $logDescription .= " | ประเภท: {$rentalLabels}";
         }
 
+        MenuCounts::forgetSlip(session('agent_code'));
+
         logSystem(
             userType: 'agent',
             userId: session('agent_id'),
@@ -507,6 +517,8 @@ class PropertyBillingController extends Controller
             'payment_slip_path'    => $slips[0] ?? null,
             'payment_slip_batches' => $batches,
         ]);
+
+        MenuCounts::forgetSlip(session('agent_code'));
 
         logSystem(
             userType: 'agent',

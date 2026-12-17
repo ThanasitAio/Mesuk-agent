@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Helpers\HappyestInvoiceBridge;
 use App\Helpers\ManagedAssets;
+use App\Helpers\MenuCounts;
 use App\Helpers\NextSteps;
 use App\Helpers\RenewalSteps;
 use App\Helpers\RentIncrease;
@@ -44,6 +45,10 @@ class BookingInfoController extends Controller
             ->mapWithKeys(fn ($b) => [$b->id => count(ManagedAssets::missingBookingFields($b))])
             ->filter();
         $incompleteIds = $missing->keys()->all();
+        // ปุ่ม "ต้องจัดการ" (?todo=1) = ตัวเลขหลังเมนูการจอง (MenuCounts): เรื่องที่ผู้บริหารต้องทำ ไม่รวมบิลที่รอแนบในเมนูแนบสลิป
+        $menuTodo = MenuCounts::bookingTodo($todo, MenuCounts::slip($agentCode), $incompleteIds);
+        MenuCounts::putBooking($agentCode, $menuTodo);
+        $todoOnly = $request->query('todo') === '1';
 
         $scoped = ManagedAssets::bookings($agentCode)->when($search !== '', function ($q) use ($search) {
             $like = ManagedAssets::like($search);
@@ -57,10 +62,15 @@ class BookingInfoController extends Controller
         $incompleteCount = (clone $scoped)
             ->when($tab !== 'all', fn ($q) => $q->whereIn('status', self::TABS[$tab]['statuses']))
             ->whereIn('id', $incompleteIds)->count();
+        $todoCount = (clone $scoped)
+            ->when($tab !== 'all', fn ($q) => $q->whereIn('status', self::TABS[$tab]['statuses']))
+            ->whereIn('id', $menuTodo['ids'])->count();
         $scoped->when($incomplete, fn ($q) => $q->whereIn('id', $incompleteIds));
+        $scoped->when($todoOnly, fn ($q) => $q->whereIn('id', $menuTodo['ids'] ?: [0]));
         // ?need=: เฉพาะการจองของเรื่องนั้น เรียงเลยกำหนดนานสุดก่อน
         $needIds = $need !== '' ? collect($todo['counts'][$need]['bookings'])
             ->sortByDesc(fn ($id) => $todo['bookings'][$id]['late'] ?? 0)->values()->all() : [];
+        $order = $needIds ?: ($todoOnly ? $menuTodo['ids'] : []);
         $scoped->when($need !== '', fn ($q) => $q->whereIn('id', $needIds ?: [0]));
 
         $countIn = fn ($byStatus) => ['all' => $byStatus->sum()]
@@ -70,7 +80,7 @@ class BookingInfoController extends Controller
         $bookings = (clone $scoped)
             ->when($tab !== 'all', fn ($q) => $q->whereIn('status', self::TABS[$tab]['statuses']))
             ->with(['customer', 'property'])
-            ->when($needIds, fn ($q) => $q->orderByRaw('FIELD(id, '.implode(',', array_map('intval', $needIds)).')'))
+            ->when($order, fn ($q) => $q->orderByRaw('FIELD(id, '.implode(',', array_map('intval', $order)).')'))
             ->orderByDesc('booking_code')->orderByDesc('id') // ลำดับเดียวกับหน้าการจองของแอดมิน
             ->paginate(self::PER_PAGE)
             ->withQueryString();
@@ -98,6 +108,9 @@ class BookingInfoController extends Controller
             'missingTotal' => count($incompleteIds),
             'todo' => $todo,
             'need' => $need,
+            'todoOnly' => $todoOnly,
+            'todoCount' => $todoCount,
+            'todoTotal' => count($menuTodo['ids']),
         ]);
     }
 

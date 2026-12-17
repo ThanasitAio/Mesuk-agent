@@ -41,7 +41,8 @@ final class ManagedAssets
         'confirmed' => 'text-emerald-700 bg-emerald-50 border-emerald-200',
         'checked_in' => 'text-blue-700 bg-blue-50 border-blue-200',
         'checked_out' => 'text-gray-700 bg-gray-50 border-gray-200',
-        'completed' => 'text-gray-700 bg-gray-100 border-gray-300',
+        // เสร็จสิ้น = เขียว (user 2026-12-17; happyest ใช้ dark) - เข้มกว่า "ยืนยันการจอง" (emerald อ่อน) จะได้ไม่เหมือนกัน
+        'completed' => 'text-green-800 bg-green-100 border-green-300',
         'cancelled' => 'text-red-700 bg-red-50 border-red-200',
         'rejected' => 'text-red-700 bg-red-50 border-red-200',
     ];
@@ -83,6 +84,26 @@ final class ManagedAssets
     public static function like(string $text): string
     {
         return '%'.addcslashes($text, '%_\\').'%';
+    }
+
+    /**
+     * ทรัพย์ที่ไม่แสดง "ผู้เช่าปัจจุบัน" (ผู้ใช้ 2026-12-17): ประกาศเก็บถาวร หรือสถานะพื้นที่ "โครงการในอนาคต"
+     * - ยังไม่ใช่ทรัพย์ที่ให้เช่าอยู่จริง จึงไม่มีผู้เช่า/ว่างมานาน ให้ดู
+     * ต้องโหลด propertyStatus มาแล้ว
+     */
+    public static function hidesTenant(HrProperty $property): bool
+    {
+        return self::hidesMissing($property);
+    }
+
+    /**
+     * ทรัพย์ที่ไม่ตรวจ/ไม่แสดง "ข้อมูลยังไม่ระบุ" (ผู้ใช้ 2026-12-17: "โครงการในอนาคต ไม่ต้องแสดง ข้อมูลยังไม่ระบุ",
+     * แล้วเห็นเก็บถาวรยังขึ้นป้ายส้ม: "ทำไมยังแสดงอยู่ ตรวจสอบและแก้ไข"): ประกาศเก็บถาวร หรือสถานะพื้นที่ "โครงการในอนาคต"
+     * - ทรัพย์เลิกให้เช่า/ยังสร้างไม่เสร็จ ข้อมูลไม่ครบเป็นเรื่องปกติ · ต้องโหลด propertyStatus มาแล้ว
+     */
+    public static function hidesMissing(HrProperty $property): bool
+    {
+        return $property->status === 'archived' || $property->propertyStatus?->slug === 'future_project';
     }
 
     /**
@@ -236,6 +257,12 @@ final class ManagedAssets
 
         $out = [];
         foreach ($properties as $p) {
+            // โครงการในอนาคต = ไม่ตรวจ: ป้ายในรายการ ปุ่ม "ข้อมูลทรัพย์ยังไม่ครบ" ตัวเลขหลังเมนู และกล่องสรุปหน้าทรัพย์ต้องตรงกัน
+            if (self::hidesMissing($p)) {
+                $out[(int) $p->id] = [];
+
+                continue;
+            }
             $type = $p->propertyType;
             $checks = [
                 ['info', 'title', 'ชื่อทรัพย์', $blank($p->title)],

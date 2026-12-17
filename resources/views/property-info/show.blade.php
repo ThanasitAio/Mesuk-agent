@@ -97,7 +97,8 @@
         ];
     }
     if (! $attention) {
-        $attention[] = ['tone' => 'green', 'title' => 'ไม่มีเรื่องค้างของทรัพย์นี้', 'text' => $current ? 'ผู้เช่าปัจจุบันไม่มียอดค้าง ไม่มีสัญญาที่ต้องต่อในช่วงนี้ ข้อมูลหลักครบ' : 'ข้อมูลหลักครบ'];
+        // เก็บถาวร/โครงการในอนาคตไม่ตรวจข้อมูลครบ/ไม่ครบ จึงไม่พูดว่า "ข้อมูลหลักครบ"
+        $attention[] = ['tone' => 'green', 'title' => 'ไม่มีเรื่องค้างของทรัพย์นี้', 'text' => $hideMissing ? null : ($current ? 'ผู้เช่าปัจจุบันไม่มียอดค้าง ไม่มีสัญญาที่ต้องต่อในช่วงนี้ ข้อมูลหลักครบ' : 'ข้อมูลหลักครบ')];
     }
 @endphp
 
@@ -116,7 +117,7 @@
         @if($p->show_on_website === 0)
             <span class="inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded-full border whitespace-nowrap text-gray-700 bg-gray-50 border-gray-200">ไม่แสดงบนเว็บ</span>
         @endif
-        @if(! $missing)
+        @if(! $missing && ! $hideMissing)
             <span class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full border whitespace-nowrap text-emerald-700 bg-emerald-50 border-emerald-200">
                 <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>ข้อมูลหลักครบ
             </span>
@@ -146,7 +147,7 @@
         </div>
         <div class="text-center min-w-0 px-1" style="border-left:1px solid var(--ag-hero-line)">
             <p class="text-base sm:text-2xl font-black text-brand-950 leading-tight sm:whitespace-nowrap">{{ $current ? ThaiDate::format($current->check_out, 'j M y') : '-' }}</p>
-            <p class="text-[12px] font-medium mt-0.5" style="color: var(--ag-hero-muted)">{{ $current ? 'สิ้นสุดสัญญา' : 'ไม่มีผู้เช่า' }}</p>
+            <p class="text-[12px] font-medium mt-0.5" style="color: var(--ag-hero-muted)">{{ $current || $hideTenant ? 'สิ้นสุดสัญญา' : 'ไม่มีผู้เช่า' }}</p>
         </div>
     </x-slot:stats>
 </x-ag-hero>
@@ -283,7 +284,7 @@
                 @endif
                 @foreach($terms['lines'] as $key => $line)
                     <x-info-row :field="$key" :label="$line['label']">
-                        @if($line['state'] === 'pending')ไม่รวม · <x-missing label="ยังไม่กรอกยอด" />@else<span class="{{ $lineTone[$line['state']] }}">{{ $line['value'] }}</span>@endif
+                        @if($line['state'] === 'pending')ไม่รวม@if(! $hideMissing) · <x-missing label="ยังไม่กรอกยอด" />@endif @else<span class="{{ $lineTone[$line['state']] }}">{{ $line['value'] }}</span>@endif
                     </x-info-row>
                 @endforeach
                 <x-info-row label="ไฟล์ใบแจ้งหนี้" :value="$p->separate_invoice_file ? 'แยกไฟล์ต่อรายการ' : 'รวมเป็นไฟล์เดียว'" />
