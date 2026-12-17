@@ -53,7 +53,7 @@
             placeholder="{{ $placeholder }}"
             @disabled($disabled)
             {{ $attributes->merge(['class' =>
-                'flex-1 min-w-0 py-2.5 bg-transparent focus:outline-none text-gray-800 placeholder-gray-500'
+                'peer flex-1 min-w-0 py-2.5 bg-transparent focus:outline-none text-gray-800 text-ellipsis placeholder-gray-500'
                 . ($icon || $prefix ? ' pl-3' : ' pl-4')
                 . ($isPassword || $clearable || $suffix ? ' pr-2' : ' pr-4')
             ]) }}
@@ -64,11 +64,11 @@
             <span class="pr-3 text-gray-500 text-sm flex-shrink-0 select-none">{{ $suffix }}</span>
         @endif
 
-        {{-- Clear button --}}
+        {{-- Clear button: ซ่อนเมื่อช่องว่าง (ยังเห็น placeholder อยู่) เก็บที่ไว้ไม่ให้ช่องขยับตอนพิมพ์ --}}
         @if($clearable && !$isPassword)
             <button type="button"
                     onclick="clearInput('{{ $uid }}')"
-                    class="tap-target-y pr-2 text-gray-500 hover:text-gray-700 transition-colors flex-shrink-0 focus:outline-none"
+                    class="peer-placeholder-shown:invisible tap-target-y pr-2 text-gray-500 hover:text-gray-700 transition-colors flex-shrink-0 focus:outline-none"
                     tabindex="-1" aria-label="ล้างข้อมูล">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>

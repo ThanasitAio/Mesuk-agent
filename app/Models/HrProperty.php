@@ -29,9 +29,36 @@ class HrProperty extends Model
             ->whereNotIn('status', ['cancelled', 'rejected', 'completed', 'checked_out']);
     }
 
+    /** การจองทั้งหมดที่ยังไม่ถูกลบ ทุกสถานะ (HrBooking ใช้ SoftDeletes) */
+    public function bookings()
+    {
+        return $this->hasMany(HrBooking::class, 'property_id');
+    }
+
     public function owner()
     {
         return $this->belongsTo(HrCustomer::class, 'customer_id');
+    }
+
+    /** เจ้าของทรัพย์จริง (ค่าเช่าช่วง) - customer_id คือ "หัวบิลผู้บริหาร" (happyest Property::subleaseOwner()) */
+    public function subleaseOwner()
+    {
+        return $this->belongsTo(HrCustomer::class, 'sublease_owner_customer_id');
+    }
+
+    public function landOwner()
+    {
+        return $this->belongsTo(HrCustomer::class, 'land_owner_customer_id');
+    }
+
+    public function propertyType()
+    {
+        return $this->belongsTo(HrPropertyType::class, 'property_type_id');
+    }
+
+    public function propertyGroup()
+    {
+        return $this->belongsTo(HrPropertyGroup::class, 'property_group_id', 'property_group_id');
     }
 
     public function manager()

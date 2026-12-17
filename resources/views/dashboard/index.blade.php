@@ -51,14 +51,14 @@
                 {{ session('agent_code') }}
             </span>
             @if($isManager && $overdueCount > 0)
-            <span class="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold text-red-700"
+            <a href="{{ route('bookings.index', ['need' => 'chase']) }}" class="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold text-red-700"
                   style="background:rgba(239,68,68,0.08); border-color:rgba(239,68,68,0.3); backdrop-filter:blur(8px);">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                           d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.07 16.5c-.77.833.192 2.5 1.732 2.5z"/>
                 </svg>
-                ค้างชำระ {{ $overdueCount }} รายการ
-            </span>
+                ผู้เช่าค้างชำระ {{ $overdueCount }} รายการ
+            </a>
             @endif
         </div>
     </div>
@@ -219,20 +219,25 @@
         </div>
     </div>
 
-    {{-- ค้างชำระ --}}
-    <div class="relative overflow-hidden bg-white rounded-2xl shadow-sm border {{ $overdueCount > 0 ? 'border-red-100' : 'border-gray-100' }} p-3.5 sm:p-4 transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5">
+    {{-- ผู้เช่าค้างชำระ (NextSteps chase): ออกใบแล้วยังไม่จ่าย · กด = รายการการจองที่ค้าง
+         บิลที่เลยกำหนดแต่ยังไม่ออกใบ ไม่นับเป็นค้าง (บอกแยกว่ารอแอดมิน) --}}
+    <a href="{{ route('bookings.index', ['need' => 'chase']) }}" class="group relative overflow-hidden bg-white rounded-2xl shadow-sm border {{ $overdueCount > 0 ? 'border-red-100' : 'border-gray-100' }} p-3.5 sm:p-4 transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5">
         <div class="pointer-events-none absolute -top-4 -right-4 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-red-50 opacity-70"></div>
         <div class="relative flex items-start justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[12px] sm:text-xs text-gray-500 font-medium mb-1.5 truncate">ค้างชำระ</p>
+                <p class="text-[12px] sm:text-xs text-gray-500 font-medium mb-1.5 truncate">ผู้เช่าค้างชำระ</p>
                 <div class="flex items-end gap-2 flex-wrap">
                     <p class="text-xl sm:text-2xl lg:text-3xl font-black tabular-nums leading-none {{ $overdueCount > 0 ? 'text-red-600' : 'text-gray-900' }}">
                         {{ number_format($overdueCount) }}
                     </p>
-                    @if($overdueCount > 0)
-                        <span class="mb-0.5 text-[12px] font-bold text-red-600 bg-red-50 px-1.5 py-0.5 rounded-md">เลยกำหนด</span>
-                    @endif
+                    <span class="mb-0.5 text-[12px] font-semibold text-gray-500">รายการ</span>
                 </div>
+                @if($overdueCount > 0)
+                    <p class="mt-1.5 text-[12px] font-bold text-red-600 tabular-nums">฿{{ \App\Helpers\PriceTerms::money($overdueAmount) }}</p>
+                @endif
+                @if($waitInvoiceCount > 0)
+                    <p class="mt-1 text-[12px] leading-5 font-semibold text-indigo-700">+ ยังไม่ออกใบ {{ number_format($waitInvoiceCount) }} (รอแอดมิน)</p>
+                @endif
             </div>
             <div class="w-9 h-9 sm:w-10 sm:h-10 flex-shrink-0 rounded-xl bg-red-500 bg-gradient-to-br from-red-400 to-red-600
                         flex items-center justify-center shadow-md shadow-red-200">
@@ -242,7 +247,7 @@
                 </svg>
             </div>
         </div>
-    </div>
+    </a>
 
 </div>
 
@@ -509,7 +514,7 @@
         <div class="divide-y divide-gray-50">
 
             @if($overdueCount > 0)
-            <div class="flex items-center gap-3 px-4 sm:px-5 py-3.5 bg-red-50/50">
+            <a href="{{ route('bookings.index', ['need' => 'chase']) }}" class="flex items-center gap-3 px-4 sm:px-5 py-3.5 bg-red-50/50 hover:bg-red-50 transition-colors">
                 <div class="w-8 h-8 rounded-xl bg-red-100 flex items-center justify-center flex-shrink-0">
                     <svg class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -517,13 +522,13 @@
                     </svg>
                 </div>
                 <div class="flex-1 min-w-0">
-                    <p class="text-sm font-bold text-red-700">ค้างชำระเลยกำหนด</p>
-                    <p class="text-xs text-red-600">{{ $overdueCount }} รายการที่เลยวันครบกำหนดแล้ว</p>
+                    <p class="text-sm font-bold text-red-700">ผู้เช่าค้างชำระ</p>
+                    <p class="text-xs text-red-600">ออกใบแจ้งหนี้แล้ว เลยกำหนดยังไม่ได้รับเงิน {{ $overdueCount }} รายการ</p>
                 </div>
                 <span class="text-xs font-black text-red-600 bg-red-100 px-2.5 py-1 rounded-xl tabular-nums">
                     {{ $overdueCount }}
                 </span>
-            </div>
+            </a>
             @endif
 
             @foreach($upcomingDues as $due)

@@ -1,0 +1,2 @@
+{{-- ป้ายสถานะการจอง ชื่อเดียวกับหน้าแอดมิน (HrBooking::getStatusLabel()) - $b = HrBooking --}}
+<span class="inline-flex items-center text-xs font-bold px-2.5 py-1 rounded-full border whitespace-nowrap {{ $b->deposit_forfeited_at !== null ? \App\Helpers\ManagedAssets::BOOKING_TONES['rejected'] : (\App\Helpers\ManagedAssets::BOOKING_TONES[$b->status] ?? 'text-gray-700 bg-gray-50 border-gray-200') }}">{{ $b->getStatusLabel() }}</span>

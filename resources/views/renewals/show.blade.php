@@ -34,9 +34,11 @@
         .'<span>'.e($up['text']).'</span></p>';
 @endphp
 
-<a href="{{ route('dashboard') }}#expiring-contracts" class="tap-target-y inline-flex items-center gap-1.5 text-sm font-semibold text-gray-600 hover:text-brand-700 mb-3">
+{{-- มาจากปุ่มต่อสัญญาในหน้าการจอง (?from=booking) = กลับไปหน้าการจองนั้น · อื่นๆ = การ์ดสัญญาใกล้หมดบนหน้าหลัก --}}
+@php $fromBooking = request()->query('from') === 'booking'; @endphp
+<a href="{{ $fromBooking ? route('bookings.show', $b->id) : route('dashboard').'#expiring-contracts' }}" class="tap-target-y inline-flex items-center gap-1.5 text-sm font-semibold text-gray-600 hover:text-brand-700 mb-3">
     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-    กลับไปสัญญาใกล้หมด
+    {{ $fromBooking ? 'กลับไปข้อมูลการจอง' : 'กลับไปสัญญาใกล้หมด' }}
 </a>
 
 {{-- ── หัวหน้า: ผู้เช่า + ทรัพย์ + วันหมดสัญญา ── --}}

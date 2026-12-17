@@ -49,14 +49,11 @@ class DashboardController extends Controller
         $paidAmount = (float) ($paymentStats->get('paid')?->total ?? 0);
         $pendingVerificationCount = (int) ($paymentStats->get('pending_verification')?->cnt ?? 0);
 
-        $overdueCount = DB::table('hr_payment_records')
-            ->whereIn('booking_id', $bookingIds)
-            ->whereNull('deleted_at')
-            ->where('is_hidden', 0)
-            ->where('payment_status', 'pending')
-            ->whereNotNull('due_date')
-            ->whereRaw('DATE(due_date) < CURDATE()')
-            ->count();
+        // ค้างชำระ = กติกาเดียวกับหน้าการจอง (NextSteps): ออกใบแจ้งหนี้แล้วผู้เช่ายังไม่จ่าย · เลยกำหนดแต่ยังไม่ออกใบ = รอแอดมิน แยกบอก
+        $tasks = \App\Helpers\NextSteps::summaryFor((string) $agentCode);
+        $overdueCount = (int) ($tasks['lines']['chase']['n'] ?? 0);
+        $overdueAmount = (float) ($tasks['lines']['chase']['amount'] ?? 0);
+        $waitInvoiceCount = (int) ($tasks['lines']['noinvoice']['n'] ?? 0);
 
         // Monthly paid amounts - last 6 months
         $monthlyData = DB::table('hr_payment_records')
@@ -198,6 +195,17 @@ class DashboardController extends Controller
         $expiring = ExpiringContracts::forManager((string) $agentCode);
         // ต่อสัญญาเอง: ขั้นถัดไปของแต่ละสัญญา (ใบเสนอราคา → จอง → สัญญาเช่า) สำหรับป้าย/ปุ่มบนการ์ด
         $renewProgress = RenewalSteps::progressFor($expiring['rows']);
+        // ป้าย "ค้างชำระ" บนการ์ด = กติกาเดียวกับหน้าการจอง (NextSteps): นับเฉพาะบิลที่ออกใบแล้วผู้เช่ายังไม่จ่าย
+        // เลยกำหนดแต่ยังไม่ออกใบ/ใบรออนุมัติ = held (ป้ายม่วง "รอแอดมิน") ไม่ให้โทรทวงผู้เช่าที่ยังไม่ได้รับบิล
+        $nextRows = \App\Helpers\NextSteps::forManager((string) $agentCode)['bookings'];
+        foreach ($expiring['rows'] as $i => $row) {
+            $late = collect($nextRows[$row['id']]['items'] ?? [])->where('overdue', true);
+            $chase = $late->where('need', 'chase');
+            $expiring['rows'][$i]['overdue'] = $chase->count();
+            $expiring['rows'][$i]['overdue_since'] = $chase->isNotEmpty() ? \Carbon\Carbon::parse($chase->min('due')) : null;
+            $expiring['rows'][$i]['held'] = $late->where('who', 'admin')->count();
+        }
+        $expiring['overdue_contracts'] = count(array_filter($expiring['rows'], fn ($r) => $r['needs_talk'] && $r['overdue'] > 0));
 
         return view('dashboard.index', compact(
             'isManager',
@@ -208,6 +216,8 @@ class DashboardController extends Controller
             'paidAmount',
             'pendingVerificationCount',
             'overdueCount',
+            'overdueAmount',
+            'waitInvoiceCount',
             'chartMonths',
             'chartAmounts',
             'donutLabels',

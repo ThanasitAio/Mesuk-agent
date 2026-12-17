@@ -65,6 +65,9 @@
         'meterchart'=> '<path d="M8 13v-1m4 1v-3m4 3V8M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/>',
         'monthly'   => '<path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>',
         'building'  => '<path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>',
+        'collection'=> '<path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>',
+        'place'     => '<path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>',
+        'calendar'  => '<path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>',
         'bolt'      => '<path d="M13 10V3L4 14h7v7l9-11h-7z"/>',
         'gauge'     => '<path d="M4 16a8 8 0 1116 0M12 16l3.5-3.5M12 16h.01"/>',
         'doc'       => '<path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>',
@@ -87,6 +90,10 @@
         ['group' => 'analysis', 'label' => 'วิเคราะห์', 'icon' => 'analysis', 'items' => $isManager ? [
             $link('portfolio.index', 'portfolio.*', 'พอร์ตทรัพย์', 'pie'),
             $link('meter-portfolio.index', 'meter-portfolio.*', 'พอร์ตมิเตอร์น้ำ/ไฟ', 'meterchart'),
+        ] : []],
+        ['group' => 'assets', 'label' => 'ข้อมูลในความดูแล', 'icon' => 'collection', 'items' => $isManager ? [
+            $link('property-info.index', 'property-info.*', 'ทรัพย์', 'place'),
+            $link('bookings.index', 'bookings.*', 'การจอง', 'calendar'),
         ] : []],
         ['group' => 'monthly', 'label' => 'งานประจำเดือน', 'icon' => 'monthly', 'items' => $isManager ? [
             $link('properties.index', 'properties.*', 'แนบสลิป', 'building'),
@@ -283,7 +290,7 @@
     <div class="ag-column" data-layout="column">
 
         {{-- แถบบน (ผืนเดียวกับแถบซ้าย) --}}
-        <header class="ag-topbar" data-layout="topbar">
+        <header class="ag-topbar {{ ($expiringAlert['needs_talk'] ?? 0) > 0 ? 'ag-topbar--busy' : '' }}" data-layout="topbar">
             <button type="button" class="ag-frame-btn" id="agMenuBtn" onclick="agToggleSidebar()"
                     aria-controls="agSidebar" aria-expanded="false" aria-label="เปิดหรือปิดเมนู" title="เปิด/ปิดเมนู">
                 {!! $svg($icons['menu']) !!}
@@ -308,7 +315,8 @@
                    title="สัญญาที่จะหมดใน {{ \App\Helpers\ExpiringContracts::WITHIN_MONTHS }} เดือน ยังไม่ต่อสัญญา {{ $expiringAlert['needs_talk'] }} สัญญา{{ $expUrgent ? ' (ไม่เกิน 30 วัน ' . $expiringAlert['urgent'] . ' สัญญา)' : '' }}"
                    aria-label="สัญญาใกล้หมด ยังไม่ต่อสัญญา {{ $expiringAlert['needs_talk'] }} สัญญา">
                     <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg>
-                    <span class="hidden sm:inline whitespace-nowrap">สัญญาใกล้หมด</span>
+                    {{-- ชื่อชิป: ซ่อนช่วง 1024-1279px (มีแถบซ้าย + ชื่อผู้ใช้ แถบบนแคบ) เหลือไอคอน + ตัวเลข --}}
+                    <span class="hidden sm:inline lg:hidden xl:inline whitespace-nowrap">สัญญาใกล้หมด</span>
                     <span class="num-badge leading-none inline-flex items-center justify-center min-w-[1.5rem] h-6 px-1.5 rounded-full text-white text-xs font-black tabular-nums {{ $expUrgent ? 'bg-red-500' : 'bg-orange-500' }}">{{ $expiringAlert['needs_talk'] }}</span>
                 </a>
             @endif
@@ -472,7 +480,7 @@
                 </nav>
 
                 {{-- Agent Badge --}}
-                <div class="flex items-center gap-2 bg-white/80 border border-brand-100 rounded-xl px-3 py-1.5 flex-shrink-0 shadow-sm">
+                <div class="hidden xl:flex items-center gap-2 bg-white/80 border border-brand-100 rounded-xl px-3 py-1.5 flex-shrink-0 shadow-sm">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse flex-shrink-0"></span>
                     <span class="font-mono text-xs font-bold text-brand-700">{{ session('agent_code', '') }}</span>
                     <span class="text-gray-200 text-sm leading-none select-none">|</span>

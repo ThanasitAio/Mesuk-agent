@@ -273,6 +273,51 @@
     font-family: 'IBM Plex Sans Thai Num', var(--font-sans);
 }
 
+/* ─── หน้าทรัพย์ / การจอง (x-scroll-tabs, x-section-nav, x-attention) ────────────────────────────────
+   แถบที่เลื่อนได้: ขอบจางข้างที่ยังมีต่อ (สคริปต์ใน x-scroll-tabs ใส่ has-left / has-right) */
+.scroll-tabs {
+    --fade-l: 0px;
+    --fade-r: 0px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+.scroll-tabs::-webkit-scrollbar { display: none; }
+.scroll-tabs.has-left { --fade-l: 2.25rem; }
+.scroll-tabs.has-right { --fade-r: 2.25rem; }
+.scroll-tabs.has-left,
+.scroll-tabs.has-right {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
+}
+
+.section-tab[aria-current] {
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(28, 53, 20, 0.14);
+    color: var(--color-brand-800);
+}
+
+/* จุดที่กดไปหาจากแถบหัวข้อ/กล่องเรื่องที่ควรดูก่อน: กรอบเขียวค่อยๆ จางหาย (สคริปต์ถอดคลาสเองใน 2.6 วินาที) */
+@keyframes info-flash {
+    0%, 55% { opacity: 1; }
+    100% { opacity: 0; }
+}
+.info-flash::before {
+    content: '';
+    position: absolute;
+    inset: 0 -0.5rem;
+    z-index: 1;
+    border-radius: 0.75rem;
+    background: rgba(154, 216, 114, 0.14);
+    box-shadow: 0 0 0 2px var(--color-brand-400);
+    opacity: 0;
+    pointer-events: none;
+    animation: info-flash 2.4s ease-out;
+}
+.info-card.info-flash::before {
+    inset: 0;
+    border-radius: 1rem;
+}
+
 /* ─── Form element enhancements ────────────────────────────────────── */
 
 /* Native select: gray text when placeholder option is selected */
@@ -457,6 +502,11 @@ input[type="month"] {
         transition-duration: 0.01ms !important;
         transition-delay: 0s !important;
         scroll-behavior: auto !important;
+    }
+
+    /* กรอบบอกจุดที่กดไปหา: เห็นนิ่งๆ จนสคริปต์ถอดคลาส */
+    .info-flash::before {
+        opacity: 1;
     }
 
     /* ของตกแต่งที่วนตลอด: หยุดในท่าที่ดูปกติ (แสงเรืองกลางๆ · แถบแสงวิ่งไม่ค้างกลางการ์ด) */

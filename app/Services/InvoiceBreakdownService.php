@@ -212,6 +212,8 @@ class InvoiceBreakdownService
         $netPayable = round($grossBaseAmount - $whtAmount, 2);
 
         return [
+            'wht_amount' => $whtAmount,
+            'gross_total' => $grossBaseAmount,
             'net_payable' => $netPayable,
             'vat_amount' => $vatAmount,
         ];

@@ -51,6 +51,12 @@ class HrBooking extends Model
         return $this->belongsTo(HrCustomer::class, 'customer_id');
     }
 
+    /** ตัวแทนของการจอง */
+    public function agent()
+    {
+        return $this->belongsTo(HrAgent::class, 'agent_id');
+    }
+
     public function paymentRecords()
     {
         return $this->hasMany(HrPaymentRecord::class, 'booking_id')

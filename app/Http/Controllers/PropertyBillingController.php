@@ -223,7 +223,8 @@ class PropertyBillingController extends Controller
             foreach ($oldSlips as $oldPath) {
                 Storage::disk('payment_storage')->delete($oldPath);
             }
-            $record->update(['payment_slip_batches' => []]);
+            // ล้างชื่อไฟล์เดิมด้วย: ไฟล์ถูกลบไปแล้ว ถ้ายังค้างใน payment_slips สลิปใบแรกของบิลจะเปิดไม่ได้ (404) ทั้งที่นี่และฝั่งแอดมิน
+            $record->update(['payment_slip_batches' => [], 'payment_slips' => [], 'payment_slip_path' => null]);
         }
 
         $newPaths = [];

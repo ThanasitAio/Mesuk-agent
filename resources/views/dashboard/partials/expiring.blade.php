@@ -203,6 +203,14 @@
                                 <svg class="w-3 h-3 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                             </a>
                         @endif
+                        @if(($r['held'] ?? 0) > 0)
+                            {{-- เลยกำหนดแต่แอดมินยังไม่ออกใบ: ไม่ใช่ผู้เช่าค้าง (NextSteps) --}}
+                            <a href="{{ route('bookings.show', $r['id']) }}#payments"
+                               class="tap-target-y inline-flex items-center gap-1 text-[12px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-md whitespace-nowrap hover:bg-indigo-100 transition-colors"
+                               title="ครบกำหนดแล้วแต่แอดมินยังไม่ออกใบแจ้งหนี้ ผู้เช่าอาจยังไม่ได้รับบิล">
+                                ยังไม่ออกใบ {{ $r['held'] }} · รอแอดมิน
+                            </a>
+                        @endif
                         @if($r['released'])
                             <span class="inline-flex items-center text-[12px] font-semibold text-violet-700 bg-violet-50 px-2 py-0.5 rounded-md whitespace-nowrap">หาผู้เช่าใหม่</span>
                         @endif

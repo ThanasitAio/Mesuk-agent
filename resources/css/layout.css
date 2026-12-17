@@ -553,6 +553,20 @@
     }
 }
 
+/* ผู้บริหารโครงการมีชิปสัญญาใกล้หมดบนแถบบน: นาฬิกาไม่ลอยกลางแถบ (ทับชิปที่ 1280px) ให้อยู่ในแถวต่อจากชื่อหน้า */
+@media (min-width: 1280px) {
+    .ag-topbar--busy .ag-clock {
+        position: static;
+        translate: none;
+        text-align: right;
+    }
+
+    .ag-topbar--busy .ag-title {
+        flex: 1;
+        max-width: none;
+    }
+}
+
 .ag-clock-date {
     display: block;
     color: var(--ag-text-muted);

@@ -21,6 +21,8 @@ class LogText
         'Profile'        => 'โปรไฟล์',
         'Log'            => 'ประวัติการใช้งาน',
         'Property'       => 'แนบสลิป',
+        'PropertyInfo'   => 'ทรัพย์',
+        'Booking'        => 'การจอง',
         'Meter'          => 'บันทึกมิเตอร์',
         'MasterMeter'    => 'มิเตอร์หลัก',
         'TenantInvoice'  => 'ใบแจ้งหนี้ผู้เช่า',

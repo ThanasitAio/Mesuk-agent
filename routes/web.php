@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdsController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BookingInfoController;
 use App\Http\Controllers\CommissionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeployController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\MeterReadingController;
 use App\Http\Controllers\PortfolioController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PropertyBillingController;
+use App\Http\Controllers\PropertyInfoController;
 use App\Http\Controllers\RenewalController;
 use App\Http\Controllers\RentalRateController;
 use App\Http\Controllers\TenantInvoiceController;
@@ -46,6 +48,14 @@ Route::middleware('auth.agent')->group(function () {
     // ดูอย่างเดียว · ไม่ใช่ทรัพย์ในความดูแล = 404 · รูปเลขมิเตอร์ใช้ meters.image (ตรวจ manager_agent_code อยู่แล้ว)
     Route::get('/meter-portfolio', [MeterPortfolioController::class, 'index'])->name('meter-portfolio.index');
     Route::get('/meter-portfolio/{property}', [MeterPortfolioController::class, 'show'])->whereNumber('property')->name('meter-portfolio.show');
+
+    // ข้อมูลในความดูแล (ผู้ใช้ 2026-12-16) - ข้อมูลทั้งหมดของทรัพย์ที่ดูแล ให้ตรวจความถูกต้อง · ดูอย่างเดียว มีแต่ GET
+    // ไม่ถูกต้อง/ต้องการแก้ = แจ้งแอดมินนอกระบบ · ไม่ใช่ทรัพย์ในความดูแล = 404 · /properties เดิม = แนบสลิป
+    // /bookings/{id} แนบสลิปของบิลที่ออกใบแจ้งหนี้แล้วได้ ผ่าน billing.slip.upload เดิม (ผู้ใช้ 2026-12-16)
+    Route::get('/property-info', [PropertyInfoController::class, 'index'])->name('property-info.index');
+    Route::get('/property-info/{property}', [PropertyInfoController::class, 'show'])->whereNumber('property')->name('property-info.show');
+    Route::get('/bookings', [BookingInfoController::class, 'index'])->name('bookings.index');
+    Route::get('/bookings/{booking}', [BookingInfoController::class, 'show'])->whereNumber('booking')->name('bookings.show');
 
     // Logs
     Route::get('/logs', [LogController::class, 'index'])->name('logs.index');

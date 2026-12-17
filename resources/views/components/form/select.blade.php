@@ -24,8 +24,9 @@
     @endif
 
     @if($searchable)
-        {{-- Typeable combobox: type directly in the field to filter, or click to browse --}}
-        <div class="relative" id="{{ $uid }}_wrap" x-data="selectSearch('{{ $uid }}')" @click.outside="closeList()">
+        {{-- Typeable combobox: type directly in the field to filter, or click to browse.
+             data-* goes on the wrapper (the hidden input inside fires a bubbling "change" on pick/clear), aria-label on the text field --}}
+        <div class="relative" id="{{ $uid }}_wrap" x-data="selectSearch('{{ $uid }}')" @click.outside="closeList()" {{ $attributes->whereStartsWith('data-') }}>
             <input type="hidden" name="{{ $name }}" id="{{ $uid }}" :value="selected">
 
             <div class="relative">
@@ -42,6 +43,7 @@
                        @blur="closeList()"
                        :placeholder="placeholder"
                        autocomplete="off"
+                       {{ $attributes->only('aria-label') }}
                        class="w-full pl-4 pr-16 py-2.5 border {{ $ring }} rounded-xl text-sm bg-white transition-all focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-gray-800 placeholder-gray-500
                               {{ $disabled ? 'opacity-50 cursor-not-allowed' : '' }}"
                        :class="open ? 'border-brand-500 ring-2 ring-brand-500/20' : ''"

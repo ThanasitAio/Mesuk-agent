@@ -146,14 +146,22 @@ final class RenewalSteps
     /**
      * ป้ายความคืบหน้าบนการ์ด "สัญญาใกล้หมด" ทีละแถว ใน query ชุดเดียว
      *
+     * จองต่อแล้วแต่ทีมงานเป็นผู้จอง = ผู้บริหารโครงการทำสัญญาเช่าเองไม่ได้ (หน้าต่อสัญญาไม่มีปุ่ม) → "ดูการต่อสัญญา" + รอทีมงาน
+     * ไม่ขึ้นเป็นงานของผู้บริหารโครงการ (ผู้ใช้ 2026-12-17) · กติกาเดียวกับ build() ($bookingMine → links['contract-new'])
+     *
      * @param  list<array>  $rows  ExpiringContracts::forManager()['rows']
      * @return array<int, array{action: string, chip: ?string, tone: string}>
      */
-    public static function progressFor(array $rows): array
+    public static function progressFor(array $rows, ?int $managerAgentId = null): array
     {
         if (! $rows) {
             return [];
         }
+        $managerAgentId ??= (int) session('agent_id');
+        $nextIds = array_filter(array_map(fn ($r) => $r['next_id'] ?? null, $rows));
+        $creators = $nextIds
+            ? DB::table('hr_bookings')->whereIn('id', $nextIds)->pluck('created_by_agent_id', 'id')
+            : collect();
 
         $quotes = self::available('hr_quotations')
             ? DB::table('hr_quotations')
@@ -188,6 +196,7 @@ final class RenewalSteps
                 $out[$id] = match (true) {
                     $contract && $contract->status === 'completed' => ['action' => 'ดูการต่อสัญญา', 'chip' => 'สัญญาเช่าเสร็จสมบูรณ์', 'tone' => 'success'],
                     $contract !== null => ['action' => 'ดูสัญญาเช่า', 'chip' => 'สัญญาเช่า: '.(self::CONTRACT_LABELS[$contract->status] ?? $contract->status), 'tone' => 'info'],
+                    (int) ($creators[$r['next_id']] ?? 0) !== $managerAgentId => ['action' => 'ดูการต่อสัญญา', 'chip' => 'รอทีมงานทำสัญญาเช่า', 'tone' => 'info'],
                     default => ['action' => 'ทำสัญญาเช่า', 'chip' => 'ยังไม่ทำสัญญาเช่า', 'tone' => 'warning'],
                 };
 

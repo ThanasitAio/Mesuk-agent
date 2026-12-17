@@ -116,6 +116,70 @@ class RentIncrease
         ];
     }
 
+    /**
+     * ราคาจองล่วงหน้า +3% ที่หน้าเว็บ happyest แสดงอยู่ตอนนี้ ของหลายทรัพย์ในครั้งเดียว (user 2026-12-17: "ต้องแสดงราคาที่บวก 3% เหมือนหน้าเว็บ
+     * ผู้บริหารโครงการจะได้รู้ว่าราคาบวกแล้วเพราะไม่ไปรีบคุยกับผู้เช่าต่อสัญญาเอง")
+     * = happyest Property::preLeaseRebookInfo() (ทรัพย์ "ไม่ว่าง" + latestActiveBooking = การจองไม่ยกเลิกที่ check_out ช้าสุด หมดภายใน
+     * WINDOW_MONTHS เดือน) + isEligibleForPreLeaseRebook() (ยังไม่มีการจองอื่นที่ไม่ยกเลิกเริ่มตั้งแต่วันถัดจากสัญญาเดิมหมด) = การ์ดทรัพย์บนเว็บ
+     * แสดง new แทนราคาปกติ · ส่งคืนเฉพาะทรัพย์ที่เว็บแสดงราคา +3% อยู่จริง
+     *
+     * @param  iterable<\App\Models\HrProperty>  $properties  ที่โหลด propertyStatus ไว้แล้ว
+     * @return array<int, array{booking_id: int, old: float, new: float, old_deposit: float, new_deposit: float, end: \Carbon\Carbon, days: int, pct_text: string}> keyed by property id
+     */
+    public static function webPrices(iterable $properties): array
+    {
+        $props = collect($properties)->filter(fn ($p) => $p->propertyStatus?->slug === 'unavailable')->keyBy('id');
+        if ($props->isEmpty()) {
+            return [];
+        }
+
+        $byProperty = \App\Models\HrBooking::query()
+            ->whereIn('property_id', $props->keys())
+            ->where('status', '!=', 'cancelled')
+            ->orderByDesc('check_out')
+            ->get(array_merge(['id', 'property_id', 'check_in', 'check_out', 'monthly_rent'], self::listedColumns()))
+            ->groupBy('property_id');
+
+        $today = today();
+        $out = [];
+        foreach ($byProperty as $pid => $rows) {
+            $tenancy = $rows->first();
+            if (! $tenancy->check_out) {
+                continue;
+            }
+            $end = \Carbon\Carbon::parse($tenancy->check_out)->startOfDay();
+            if ($end->lt($today) || $end->gt($today->copy()->addMonthsNoOverflow(self::WINDOW_MONTHS))) {
+                continue;
+            }
+            $earliest = $end->copy()->addDay()->toDateString();
+            $taken = $rows->contains(fn ($b) => $b->id !== $tenancy->id && $b->check_in
+                && \Carbon\Carbon::parse($b->check_in)->toDateString() >= $earliest);
+            if ($taken) {
+                continue;
+            }
+
+            $old = self::listedOf($tenancy) ?: (float) $props[$pid]->price_per_month;
+            $new = round($old * (1 + self::RATE));
+            $pctText = rtrim(rtrim(number_format(self::RATE * 100, 1), '0'), '.').'%';
+            $out[(int) $pid] = [
+                'booking_id' => (int) $tenancy->id,
+                'old' => $old,
+                'new' => $new,
+                // = happyest Property::depositForRent(): ค่าเช่า x DEPOSIT_MONTHS ปัดเป็นบาท
+                'old_deposit' => (float) round($old * PriceTerms::DEPOSIT_MONTHS),
+                'new_deposit' => (float) round($new * PriceTerms::DEPOSIT_MONTHS),
+                'end' => $end,
+                'days' => max(0, (int) $today->diffInDays($end, false)),
+                'pct_text' => $pctText,
+                // ประโยคเต็ม (คำอธิบายใต้ราคา / title)
+                'text' => 'ค่าเช่าเดิม ฿'.number_format($old).' ขึ้น '.$pctText.' เป็น ฿'.number_format($new).' เพราะสัญญาผู้เช่าหมด '.ThaiDate::format($end, 'j M y')
+                    .' เหลือไม่ถึง '.self::WINDOW_MONTHS.' เดือนแล้วยังไม่ต่อสัญญา · ผู้เช่าเดิมต่อตอนนี้ก็ +'.$pctText,
+            ];
+        }
+
+        return $out;
+    }
+
     /** = happyest Booking::listedMonthlyRent() บนแถวที่มี monthly_rent (+ listed_monthly_rent, rent_wht_basis ถ้ามี) */
     public static function listedOf(object $row): float
     {

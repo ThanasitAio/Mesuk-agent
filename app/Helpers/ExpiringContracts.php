@@ -198,7 +198,7 @@ final class ExpiringContracts
      *
      * @return array<int, object>
      */
-    private static function nextContracts($bookings): array
+    public static function nextContracts($bookings): array
     {
         $targets = $bookings->filter(fn ($b) => $b->property_id && $b->check_in);
         if ($targets->isEmpty()) {
@@ -229,7 +229,7 @@ final class ExpiringContracts
      *
      * @return array{state: string, label: string, tone: string, code: string, start: Carbon, pending: bool}|null
      */
-    private static function renewalNotice(object $booking, ?object $next): ?array
+    public static function renewalNotice(object $booking, ?object $next): ?array
     {
         if (! $next) {
             return null;
@@ -249,7 +249,7 @@ final class ExpiringContracts
     }
 
     /** = happyest Booking::monthsDaysBetween(): "1 เดือน 12 วัน" / "20 วัน" นับเดือนแบบไม่ล้นเดือน */
-    private static function monthsDaysBetween(CarbonInterface $from, CarbonInterface $to): string
+    public static function monthsDaysBetween(CarbonInterface $from, CarbonInterface $to): string
     {
         $months = max(0, (int) $from->diffInMonths($to)) + 1;
         while ($months > 0 && $from->copy()->addMonthsNoOverflow($months)->gt($to)) {
