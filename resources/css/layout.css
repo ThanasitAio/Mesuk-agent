@@ -549,6 +549,14 @@
     height: 1.2rem;
 }
 
+/* กระดิ่งประวัติแจ้งเตือนสลิป: เปิดหน้าประวัติอยู่ = ปุ่มเขียวเต็ม (เหมือนเมนูที่เลือกอยู่) */
+.ag-bell-btn.is-active {
+    border-color: var(--color-brand-700, #38692a);
+    background: var(--color-brand-600, #468432);
+    color: #fff;
+    box-shadow: 0 1px 2px rgba(28, 53, 20, 0.25);
+}
+
 .ag-topbar :is(.ag-frame-btn, .ag-user-btn):focus-visible,
 .ag-sidebar :is(a, button):focus-visible {
     outline: 2px solid #52a038;

@@ -204,6 +204,80 @@ class HrPaymentRecord extends Model
         return $this->paid_at;
     }
 
+    /**
+     * ใครแนบสลิปแต่ละรอบ และแนบเมื่อไหร่ - อ่านจาก payment_slip_batches (ผู้แนบ = uploaded_by_type แบบเดียวกับ happyest
+     * PaymentReviewContextService::uploaderLabel()) · ช่องทาง (ไลน์/เว็บ) บอกเฉพาะรอบที่ผู้เช่าแนบเอง (ผู้ใช้ 2026-12-19):
+     *   customer ไม่มี via = หน้าชำระเงินบนเว็บไซต์ · via line = ปุ่มแนบสลิปในการ์ดไลน์ · line_chat = ส่งรูปสลิปในแชทไลน์
+     * "คุณ" = รอบของผู้บริหารที่ดูอยู่ (uploaded_by_agent_id ของรอบจากหน้าไลน์ผู้บริหาร หรือชื่อตรงกับ session agent_name
+     * ที่แอปนี้บันทึก) · สลิปเก่าก่อนมี batch = 1 รอบ legacy ไม่รู้ผู้แนบ/เวลาแนบ (paid_at คือวันที่โอน ไม่ใช่เวลาแนบ)
+     * คืน [tone, label (ประโยค), name (ชื่อผู้แนบ ถ้ามี), channel line|web|null, channel_detail, at, legacy, files]
+     */
+    public function slipRounds(?int $viewerAgentId = null, ?string $viewerName = null): array
+    {
+        $batches = array_values(array_filter((array) ($this->payment_slip_batches ?? []), 'is_array'));
+        if (! $batches) {
+            $paths = $this->payment_slips ?: ($this->payment_slip_path ? [$this->payment_slip_path] : []);
+
+            return $paths ? [[
+                'tone' => 'legacy', 'label' => 'ไม่มีข้อมูลผู้แนบ', 'name' => null, 'channel' => null,
+                'channel_detail' => null, 'at' => null, 'legacy' => true, 'files' => count($paths),
+            ]] : [];
+        }
+
+        $viewerName = trim((string) $viewerName);
+        $rounds = [];
+        foreach ($batches as $b) {
+            $type = $b['uploaded_by_type'] ?? null;
+            $via = (string) ($b['via'] ?? '');
+            $name = trim((string) ($b['uploaded_by_name'] ?? '')) ?: null;
+            $channel = null;
+            $detail = null;
+
+            if ($type === 'agent_manager') {
+                $mine = isset($b['uploaded_by_agent_id'])
+                    ? $viewerAgentId && (int) $b['uploaded_by_agent_id'] === $viewerAgentId
+                    : $viewerName !== '' && $name === $viewerName;
+                [$tone, $label] = $mine ? ['you', 'คุณแนบเอง'] : ['manager', 'ผู้บริหารโครงการแนบให้'];
+                if ($mine) {
+                    $name = null;
+                }
+            } else {
+                [$tone, $label] = match ($type) {
+                    'customer' => ['tenant', 'ผู้เช่าแนบเอง'],
+                    'admin' => ['admin', 'แอดมินแนบให้'],
+                    'agent' => ['agent', 'ตัวแทนแนบให้'],
+                    'system' => ['system', 'ระบบแนบให้อัตโนมัติ'],
+                    default => ['unknown', 'ไม่ทราบผู้แนบ'],
+                };
+                if ($type === 'customer') {
+                    [$channel, $detail] = match ($via) {
+                        'line_chat' => ['line', 'ผู้เช่าส่งรูปสลิปในแชทไลน์'],
+                        'line' => ['line', 'ผู้เช่ากดแนบสลิปจากการ์ดในไลน์'],
+                        default => ['web', 'ผู้เช่าแนบที่หน้าชำระเงินบนเว็บไซต์'],
+                    };
+                }
+                if (! in_array($type, ['admin', 'agent'], true)) {
+                    $name = null; // ชื่อบอกเฉพาะแอดมิน/ตัวแทน (ผู้เช่าไม่มีชื่อในรอบ, ระบบเขียนชื่อ "ระบบจับคู่สลิป")
+                }
+            }
+
+            $rounds[] = [
+                'tone' => $tone,
+                'label' => $label,
+                'name' => $name,
+                'channel' => $channel,
+                'channel_detail' => $detail,
+                'at' => ! empty($b['uploaded_at'])
+                    ? \Carbon\Carbon::parse($b['uploaded_at'])->timezone(config('app.timezone'))
+                    : null,
+                'legacy' => false,
+                'files' => count((array) ($b['paths'] ?? [])),
+            ];
+        }
+
+        return $rounds;
+    }
+
     /** ยอดคงเหลือของรายการที่ชำระบางส่วน = ยอดตามใบแจ้งหนี้ - ยอดที่ทีมงานยืนยันแล้ว */
     public function remainingAfterPartial(float $effectiveAmount): float
     {

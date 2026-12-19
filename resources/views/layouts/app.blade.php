@@ -340,6 +340,17 @@
                 </a>
             @endif
 
+            {{-- ประวัติการแจ้งเตือนสลิป (ผู้บริหารโครงการ, ผู้ใช้ 2026-12-19): กระดิ่ง = หน้า slip-alerts.history ดูย้อนหลังแม้รับทราบป๊อปอัปไปแล้ว
+                 ชื่อปุ่มแสดงเฉพาะจอ 1280px ขึ้นไป (แคบกว่านั้นเหลือกระดิ่ง + title/aria-label) --}}
+            @if($isManager)
+                @php $slipHistoryOn = request()->routeIs('slip-alerts.history'); @endphp
+                <a href="{{ route('slip-alerts.history') }}" class="ag-frame-btn ag-bell-btn {{ $slipHistoryOn ? 'is-active' : '' }}"
+                   title="ประวัติการแจ้งเตือนสลิปทั้งหมด" aria-label="ประวัติการแจ้งเตือนสลิป" @if($slipHistoryOn) aria-current="page" @endif>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                    <span class="hidden xl:inline whitespace-nowrap">ประวัติแจ้งเตือน</span>
+                </a>
+            @endif
+
             {{-- ผู้ใช้: โปรไฟล์ / ออกจากระบบ --}}
             <div class="relative" id="user-dropdown-container">
                 <button type="button" id="user-menu-btn" onclick="toggleUserMenu()" class="ag-user-btn" aria-haspopup="true" aria-expanded="false" aria-controls="user-menu" aria-label="เมนูผู้ใช้">
@@ -557,6 +568,11 @@
      class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 pointer-events-none"
      style="max-width: min(calc(100vw - 2rem), 380px); right: max(1rem, env(safe-area-inset-right, 0px))">
 </div>
+
+{{-- ป๊อปอัป "แนบสลิปเข้ามาใหม่" (ผู้เช่า/แอดมินแนบ เรียลไทม์ ปิดด้วยปุ่มรับทราบเท่านั้น รับทราบแยกตามเบราว์เซอร์) - ผู้บริหารโครงการ --}}
+@if($isManager)
+    @include('layouts.partials.slip-alerts')
+@endif
 
 <script>
     // ─── Toast Notification System ────────────────────────────────────────────

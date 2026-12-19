@@ -18,6 +18,7 @@ use App\Http\Controllers\PropertyBillingController;
 use App\Http\Controllers\PropertyInfoController;
 use App\Http\Controllers\RenewalController;
 use App\Http\Controllers\RentalRateController;
+use App\Http\Controllers\SlipAlertController;
 use App\Http\Controllers\TenantInvoiceController;
 
 // Redirect root to dashboard (if logged in) or login (if not)
@@ -41,6 +42,11 @@ Route::get('/sso/{token}', [AuthController::class, 'ssoLogin'])->name('sso.login
 // --- Protected Routes ---
 Route::middleware('auth.agent')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // ป๊อปอัป "แนบสลิปเข้ามาใหม่" (ผู้เช่า/แอดมินแนบ) ทุกหน้า (ผู้ใช้ 2026-12-19) - layout ถามทุก 15 วินาที · อ่านอย่างเดียว รับทราบเก็บในเบราว์เซอร์
+    Route::get('/slip-alerts', [SlipAlertController::class, 'index'])->name('slip-alerts.index');
+    // ประวัติการแจ้งเตือนสลิป (ปุ่มกระดิ่งบนแถบบน, ผู้ใช้ 2026-12-19) - เหตุการณ์ชุดเดียวกับป๊อปอัป ย้อนหลังได้ · เฉพาะผู้บริหารโครงการ
+    Route::get('/slip-alerts/history', [SlipAlertController::class, 'history'])->name('slip-alerts.history');
 
     // วิเคราะห์พอร์ตทรัพย์ - หน้าเดียวกับ happyest /host/portfolio ของทรัพย์ที่ผู้บริหารโครงการคนนี้ดูแล (ดูอย่างเดียว)
     Route::get('/portfolio', [PortfolioController::class, 'index'])->name('portfolio.index');

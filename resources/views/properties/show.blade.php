@@ -953,14 +953,7 @@
                             @if($record->payment_code)
                                 <p class="text-[12px] text-gray-500 font-mono mt-0.5">{{ $record->payment_code }}</p>
                             @endif
-                            @if($record->payment_status === 'pending_verification' && $record->paid_at)
-                                <div class="flex items-center gap-1 mt-1">
-                                    <svg class="w-3 h-3 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
-                                    </svg>
-                                    <p class="text-[12px] text-blue-600">{{ $slipCount > 1 ? "{$slipCount} ไฟล์" : '1 ไฟล์' }} · {{ $record->paid_at->locale('th')->diffForHumans() }}</p>
-                                </div>
-                            @endif
+                            @include('properties.partials.slip-rounds', ['record' => $record])
                             @if($record->payment_status === 'failed' && $record->rejection_reason)
                                 <p class="text-[12px] text-red-600 mt-1 leading-snug">ทีมงานปฏิเสธสลิป: {{ Str::limit($record->rejection_reason, 60) }} · กรุณาแนบสลิปใหม่</p>
                             @endif
@@ -1406,15 +1399,8 @@
                     @endif
                 </div>
 
-                {{-- Slip attachment note (pending_verification) --}}
-                @if($record->payment_status === 'pending_verification' && $record->paid_at)
-                    <div class="flex items-center gap-1.5 mt-3 pl-1">
-                        <svg class="w-3.5 h-3.5 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
-                        </svg>
-                        <p class="text-xs text-blue-600">แนบสลิปแล้ว · {{ $record->paid_at->locale('th')->diffForHumans() }}</p>
-                    </div>
-                @endif
+                {{-- ใครแนบสลิป แนบจากไหน เมื่อไหร่ (ทุกบิลที่มีสลิป) --}}
+                @include('properties.partials.slip-rounds', ['record' => $record, 'class' => 'mt-3 pl-1'])
 
                 {{-- Invoice footer bar (hasInvoice) - รองรับกรณีมีใบแจ้งหนี้เปิดพร้อมกัน 2 ใบ (บริษัท + นักลงทุน) --}}
                 @if($hasInvoice)
