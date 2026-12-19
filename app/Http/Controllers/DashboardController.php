@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\ExpiringContracts;
+use App\Helpers\MenuCounts;
 use App\Helpers\RenewalSteps;
 use App\Helpers\RentIncrease;
+use App\Models\HrPaymentRecord;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
@@ -54,6 +56,15 @@ class DashboardController extends Controller
         $overdueCount = (int) ($tasks['lines']['chase']['n'] ?? 0);
         $overdueAmount = (float) ($tasks['lines']['chase']['amount'] ?? 0);
         $waitInvoiceCount = (int) ($tasks['lines']['noinvoice']['n'] ?? 0);
+
+        // ยังไม่แนบสลิปค่าปรับ = ค่าปรับที่ออกใบแจ้งหนี้แล้วในตัวเลขเมนู "แนบสลิป" (MenuCounts::slip, กติกาเดียวกับ /properties)
+        $lateFeeIds = array_keys(MenuCounts::slip((string) $agentCode)['late_fees'] ?? []);
+        $lateFeeSlips = $lateFeeIds
+            ? HrPaymentRecord::whereIn('id', $lateFeeIds)->whereIn('payment_status', ['pending', 'failed'])
+                ->with(['booking.property', 'booking.customer', 'booking.paymentRecords'])
+                ->orderBy('due_date')->orderBy('id')->get()
+                ->filter(fn ($r) => $r->booking?->property)->values()
+            : collect();
 
         // Monthly paid amounts - last 6 months
         $monthlyData = DB::table('hr_payment_records')
@@ -218,6 +229,7 @@ class DashboardController extends Controller
             'overdueCount',
             'overdueAmount',
             'waitInvoiceCount',
+            'lateFeeSlips',
             'chartMonths',
             'chartAmounts',
             'donutLabels',

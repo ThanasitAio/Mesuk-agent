@@ -269,6 +269,8 @@ class PropertyBillingController extends Controller
         $successMessage = $linkedUtilityRecord
                 ? 'อัพโหลดสลิปรวม (ค่าเช่า + ค่าน้ำ/ไฟ) เรียบร้อยแล้ว รอการตรวจสอบจากทีมงาน'
                 : "แนบสลิป {$record->getBillLabel()} เรียบร้อยแล้ว รอทีมงานตรวจสอบ";
+        // บอกวันที่โอนที่บันทึก (ค่าปรับล่าช้านับถึงวันนี้) ให้เห็นอีกครั้งว่าตรงกับสลิป
+        $successMessage .= ' · วันที่โอน ' . \App\Helpers\ThaiDate::format($paidAt, 'j M Y');
 
         // บอกบิลที่ยังค้างแนบของสัญญาเดียวกัน (ค่าเช่ากับค่าน้ำ/ไฟเป็นคนละบิล ต้องแนบทีละบิล) กันเข้าใจผิดว่าแนบครบแล้ว
         $remaining = $this->remainingSlipLabels($booking, $property, $record->id);
@@ -837,6 +839,8 @@ class PropertyBillingController extends Controller
             $qrPath = $recToInv ? ($owner->bank_qr_code_path ?? null) : ($company->qr_code_image ?? null);
             $qrUrl  = (! $promptpayId && $qrPath) ? $happyestPublic . '/storage/' . $qrPath : null;
 
+            $canUpload = $record->canUploadSlip($booking);
+
             $meta[$record->id] = [
                 'display_label'         => $record->getTypeLabel(),
                 'combo_amount'          => $ownAmount,
@@ -847,7 +851,7 @@ class PropertyBillingController extends Controller
                 'split_company_amount'  => $splitCom,
                 'sep_display_label'     => $record->getTypeLabel(),
                 'own_amount'            => $ownAmount,
-                'can_upload'            => $record->canUploadSlip($booking),
+                'can_upload'            => $canUpload,
                 'is_locked'             => false,
                 'bank_name'             => $recToInv ? ($owner->bank_name ?? null) : ($company->bank_name ?? null),
                 'bank_account'          => $recToInv ? ($owner->bank_account_number ?? null) : ($company->bank_account_number ?? null),
@@ -858,6 +862,8 @@ class PropertyBillingController extends Controller
                 'payment_type'          => $record->payment_type,
                 'has_land_tax'          => (float) ($record->land_tax_amount ?? 0) > 0,
                 'applicable_tags'       => $record->applicableRentalTypeTags(),
+                // popup แนบสลิป: วันครบกำหนด + วันสุดท้ายที่โอนแล้วไม่มีค่าปรับ (เตือนเมื่อเลือกวันที่โอนเลยวันนั้น)
+                'late_fee'              => $canUpload ? $record->lateFeeFreeUntil($booking) : null,
             ];
         }
 

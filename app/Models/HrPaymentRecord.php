@@ -152,6 +152,8 @@ class HrPaymentRecord extends Model
      *   null      = ไม่ต้องแสดง (เช่น คืนเงินแล้ว หรือไม่อยู่ในเงื่อนไขแนบสลิป)
      *
      * $eligible = false เมื่อทรัพย์ว่าง / การจองยังเป็น deposit_confirmed (ไม่นับว่าค้างแนบ เหมือนเดิม)
+     * ยกเว้นค่าปรับที่ออกใบแจ้งหนี้ค่าปรับแล้ว: ผู้เช่าต้องจ่ายตอนนี้ จึงนับว่าต้องแนบเสมอ แม้การจองยังเป็น deposit_confirmed
+     * ทรัพย์ว่าง หรือครบกำหนด (ออกใบ + 7 วัน) เลยสิ้นเดือนไปแล้ว (ผู้ใช้ 2026-12-18 "ถ้ามีการสร้างใบแจ้งหนี้ค่าปรับ ต้องแสดงจำนวน")
      */
     public function slipUiState(HrBooking $booking, bool $eligible = true, ?\Carbon\Carbon $dueUntil = null): ?string
     {
@@ -166,10 +168,11 @@ class HrPaymentRecord extends Model
                 return 'partial';
             case 'pending':
             case 'failed':
-                if (! $eligible) {
+                $issuedLateFee = $this->payment_type === 'late_fee' && $this->hasIssuedLateFeeInvoice($booking);
+                if (! $eligible && ! $issuedLateFee) {
                     return null;
                 }
-                if ($this->due_date && $this->due_date->gt($dueUntil)) {
+                if (! $issuedLateFee && $this->due_date && $this->due_date->gt($dueUntil)) {
                     return 'future';
                 }
                 if ($this->canUploadSlip($booking)) {
@@ -270,6 +273,53 @@ class HrPaymentRecord extends Model
         return $invoices->contains(fn ($inv) => $inv->invoice_type === $invoiceType
             && $inv->status === 'approved'
             && $inv->billing_month === $billingMonth);
+    }
+
+    /**
+     * ค่าปรับรายการนี้มีใบแจ้งหนี้ค่าปรับที่อนุมัติแล้ว (ออกจาก /late-fees หรือแอดมิน) - จับคู่ด้วย key ของบิลต้นทาง
+     * เหมือน resolveInvoiceMatch() · ใช้ invoices/paymentRecords ที่โหลดมากับการจอง ไม่ถามฐานข้อมูลต่อรายการ
+     */
+    public function hasIssuedLateFeeInvoice(HrBooking $booking): bool
+    {
+        if ($this->payment_type !== 'late_fee') {
+            return false;
+        }
+
+        $invoices = ($booking->relationLoaded('invoices') ? $booking->invoices : $booking->invoices()->get())
+            ->where('invoice_type', 'late_fee')
+            ->where('status', 'approved');
+        if ($invoices->isEmpty()) {
+            return false;
+        }
+
+        $source = $this->source_payment_record_id && $booking->relationLoaded('paymentRecords')
+            ? $booking->paymentRecords->firstWhere('id', $this->source_payment_record_id)
+            : null;
+        $key = ($source ?? ($this->source_payment_record_id ? self::find($this->source_payment_record_id) : null))?->lateFeeInvoiceKey();
+
+        return $key ? $invoices->contains(fn ($inv) => $inv->matchesLateFeeKey($key)) : true;
+    }
+
+    /**
+     * วันสุดท้ายที่ลูกค้าโอนแล้วยังไม่มีค่าปรับ (popup แนบสลิปเตือนเมื่อวันที่โอนที่เลือกเลยวันนี้) = grace_end ของ
+     * LateFees::calculate() (สำเนา happyest LateFeeService) ค่าปรับนับถึงวันที่โอน (paid_at) ที่ผู้บริหารกรอก
+     * null = บิลนี้ไม่มีค่าปรับ (ไม่ใช่ค่าเช่า/ค่าน้ำไฟ ไม่มีวันครบกำหนด หรือแอดมินยกเว้นค่าปรับแล้ว)
+     */
+    public function lateFeeFreeUntil(?HrBooking $booking = null): ?array
+    {
+        if (! in_array($this->payment_type, ['monthly_rent', 'utility'], true) || ! $this->due_date || $this->late_fee_waived || $this->late_fee_waived_at) {
+            return null;
+        }
+
+        $calc = \App\Helpers\LateFees::calculate($this, $booking ?? $this->booking);
+
+        return [
+            'due' => $calc['due_date']->toDateString(),
+            'due_label' => \App\Helpers\ThaiDate::format($calc['due_date'], 'j M Y'),
+            'from_issue' => $calc['counted_from_issue'],
+            'free_until' => $calc['grace_end']->toDateString(),
+            'free_until_label' => \App\Helpers\ThaiDate::format($calc['grace_end'], 'j M Y'),
+        ];
     }
 
     public function canUploadSlip(?HrBooking $booking = null, bool $ignoreInvoiceCheck = false): bool

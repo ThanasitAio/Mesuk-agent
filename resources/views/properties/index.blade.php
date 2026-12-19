@@ -159,18 +159,18 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
         $billItems   = $billItemsFor($records, $booking, $slipEligible);
         $actionItems = $billItems->whereIn('state', ['needed', 'rejected']);
 
-        $slipNeeded        = $slipEligible && $actionItems->isNotEmpty();
+        // $billItemsFor ให้ needed/rejected เฉพาะสัญญาที่นับแนบสลิป ยกเว้นค่าปรับที่ออกใบแล้ว (นับเสมอ ดู slipUiState())
+        $slipNeeded        = $actionItems->isNotEmpty();
         $slipPendingVerify = $billItems->where('state', 'verify')->isNotEmpty();
         $lastSlipAt        = $records->whereNotNull('paid_at')->sortByDesc('paid_at')->first()?->paid_at;
-        $pendingSlipHasRent    = $actionItems->whereIn('type', ['monthly_rent', 'late_fee'])->isNotEmpty();
+        $pendingSlipHasRent    = $actionItems->where('type', 'monthly_rent')->isNotEmpty();
         $pendingSlipHasUtility = $actionItems->where('type', 'utility')->isNotEmpty();
+        $pendingSlipLateFees   = $actionItems->where('type', 'late_fee')->count();
 
         // สถานะการแนบสลิปแยกตามเดือนที่ครบกำหนด (due_date) สำหรับตัวกรอง "เดือนการแนบสลิป" -
         // needed = ยังไม่แนบ (นิยามเดียวกับ $slipNeeded) · verify = แนบแล้วรอตรวจ · paid = ชำระแล้ว
         // ค่าน้ำ/ไฟมี due_date พร้อมค่าเช่าของเดือนนั้น จึงอยู่เดือนเดียวกับค่าเช่าที่เรียกเก็บด้วยกัน
-        $neededMonths = $slipEligible
-            ? $actionItems->filter(fn ($i) => $i->due)->map(fn ($i) => $i->due->format('Y-m'))->unique()
-            : collect();
+        $neededMonths = $actionItems->filter(fn ($i) => $i->due)->map(fn ($i) => $i->due->format('Y-m'))->unique();
         $slipMonths = [];
         foreach ($records->filter(fn ($r) => $r->due_date)->groupBy(fn ($r) => $r->due_date->format('Y-m')) as $ym => $monthRecs) {
             $monthStatuses = $monthRecs->pluck('payment_status');
@@ -214,6 +214,7 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
             'slipNeeded'        => $slipNeeded,
             'pendingSlipHasRent' => $pendingSlipHasRent,
             'pendingSlipHasUtility' => $pendingSlipHasUtility,
+            'pendingSlipLateFees' => $pendingSlipLateFees,
             'slipPendingVerify' => $slipPendingVerify,
             'slipMonths'        => $slipMonths,
             'lastSlipAt'        => $lastSlipAt,
@@ -256,6 +257,8 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
         ->pluck('property.id')
         ->unique()
         ->count();
+    // ค่าปรับที่ออกใบแล้วยังไม่แนบ นับเป็นบิล (= "ยังไม่แนบสลิปค่าปรับ" ของหน้าแรก)
+    $totalSlipLateFees = (int) $contractRows->sum('pendingSlipLateFees');
     $totalSlipVerify  = $contractRows->where('slipPendingVerify', true)->count();
 
     // ─── จำนวนแยกตามสถานะพื้นที่จริง (ว่าง / ไม่ว่าง / จอง / โครงการในอนาคต) ───
@@ -293,6 +296,7 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
             'slipNeeded'    => $row->slipNeeded,
             'slipVerifying' => $row->slipPendingVerify,
             'months'        => $row->slipMonths,
+            'lateFee'       => $row->pendingSlipLateFees > 0,
         ])
         ->concat($vacantRows->map(fn ($row) => [
             'type'          => $row->filterType,
@@ -300,13 +304,14 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
             'slipNeeded'    => false,
             'slipVerifying' => false,
             'months'        => [],
+            'lateFee'       => false,
         ]))
         ->values();
 @endphp
 
 <div x-data="{
     search: '',
-    filter: 'all',
+    filter: @js(in_array(request('filter'), ['slip_needed', 'slip_late_fee'], true) ? request('filter') : 'all'),
     slipMonth: '',
     monthLabels: @js($slipMonthOptions),
     rows: @js($allRowsForMatch),
@@ -314,8 +319,10 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
     monthStateOf(months) {
         return (this.slipMonth && months && months[this.slipMonth]) || null;
     },
-    matchRow(type, text, slipNeeded, slipVerifying, months) {
-        if (this.slipMonth) {
+    matchRow(type, text, slipNeeded, slipVerifying, months, lateFee) {
+        if (this.filter === 'slip_late_fee') {
+            if (!lateFee) return false;
+        } else if (this.slipMonth) {
             const st = this.monthStateOf(months);
             if (!st) return false;
             if (this.filter === 'slip_needed' && st !== 'needed') return false;
@@ -324,12 +331,12 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
             if (this.filter === 'slip_needed') return slipNeeded;
             if (this.filter === 'slip_verify') return slipVerifying;
         }
-        if (this.filter !== 'all' && this.filter !== 'slip_needed' && this.filter !== 'slip_verify' && this.filter !== type) return false;
+        if (!['all', 'slip_needed', 'slip_verify', 'slip_late_fee'].includes(this.filter) && this.filter !== type) return false;
         if (!this.search.trim()) return true;
         return text.toLowerCase().includes(this.search.toLowerCase().trim());
     },
     get hasMatches() {
-        return this.rows.some(r => this.matchRow(r.type, r.text, r.slipNeeded, r.slipVerifying, r.months));
+        return this.rows.some(r => this.matchRow(r.type, r.text, r.slipNeeded, r.slipVerifying, r.months, r.lateFee));
     },
     get slipNeededCount() {
         return this.rows.filter(r => this.slipMonth ? this.monthStateOf(r.months) === 'needed' : r.slipNeeded).length;
@@ -440,13 +447,16 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
     </div>
     <div class="flex-1 min-w-0">
         <p class="text-sm font-semibold text-amber-700">ยังไม่แนบสลิป<span x-text="slipMonth ? ' เดือน' + slipMonthLabel : ''"></span> <span class="font-bold"><span x-text="slipNeededCount">{{ $totalSlipNeeded }}</span> อสังหา</span></p>
-        @if($totalSlipNeededRent > 0 || $totalSlipNeededUtility > 0)
+        @if($totalSlipNeededRent > 0 || $totalSlipNeededUtility > 0 || $totalSlipLateFees > 0)
         <div x-show="!slipMonth" class="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 text-[12px] text-amber-700">
             @if($totalSlipNeededRent > 0)
                 <span>ค่าเช่า {{ $totalSlipNeededRent }} อสังหา</span>
             @endif
             @if($totalSlipNeededUtility > 0)
                 <span>ค่าน้ำ/ไฟ {{ $totalSlipNeededUtility }} อสังหา</span>
+            @endif
+            @if($totalSlipLateFees > 0)
+                <span class="font-bold">ค่าปรับ {{ $totalSlipLateFees }} รายการ</span>
             @endif
         </div>
         @endif
@@ -548,6 +558,16 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
             <span x-text="slipVerifyCount" class="text-[10px] font-bold num-badge bg-blue-600 text-white rounded-full min-w-4 h-4 px-1 flex items-center justify-center leading-none flex-shrink-0">{{ $totalSlipVerify }}</span>
         </button>
         @endif
+        @if($totalSlipLateFees > 0)
+        {{-- ใบแจ้งหนี้ค่าปรับออกแล้ว ยังไม่แนบสลิป (ลิงก์จากหน้าแรก ?filter=slip_late_fee) --}}
+        <button @click="filter = 'slip_late_fee'"
+                x-init="filter === 'slip_late_fee' && $nextTick(() => { const bar = $el.parentElement; bar.scrollLeft += $el.getBoundingClientRect().left - bar.getBoundingClientRect().left - 8 })"
+                :class="filter === 'slip_late_fee' ? 'bg-white text-amber-700 shadow-sm' : 'text-gray-600 hover:text-gray-800'"
+                class="flex-shrink-0 px-3 sm:px-3.5 py-2 sm:py-2.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap flex items-center gap-1">
+            ค่าปรับ
+            <span class="text-[10px] font-bold num-badge bg-amber-700 text-white rounded-full min-w-4 h-4 px-1 flex items-center justify-center leading-none flex-shrink-0">{{ $totalSlipLateFees }}</span>
+        </button>
+        @endif
     </div>
 </div>
 
@@ -558,7 +578,7 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
 
     @foreach($contractRows as $row)
     <a href="{{ route('properties.show', $row->property->id) }}?booking={{ $row->bookingId }}"
-       x-show="matchRow('{{ $row->filterType }}', @js($row->searchText), @js($row->slipNeeded), @js($row->slipPendingVerify), @js($row->slipMonths))"
+       x-show="matchRow('{{ $row->filterType }}', @js($row->searchText), @js($row->slipNeeded), @js($row->slipPendingVerify), @js($row->slipMonths), @js($row->pendingSlipLateFees > 0))"
        class="property-row block bg-white rounded-2xl shadow-sm border border-gray-100 p-4 active:bg-gray-50 active:scale-[0.99] transition-all">
 
         <div class="flex items-start gap-3">
@@ -702,7 +722,7 @@ tbody tr.property-row .row-num::before { content: counter(rownum); }
     </x-slot:head>
 
     @foreach($contractRows as $row)
-    <tr x-show="matchRow('{{ $row->filterType }}', @js($row->searchText), @js($row->slipNeeded), @js($row->slipPendingVerify), @js($row->slipMonths))"
+    <tr x-show="matchRow('{{ $row->filterType }}', @js($row->searchText), @js($row->slipNeeded), @js($row->slipPendingVerify), @js($row->slipMonths), @js($row->pendingSlipLateFees > 0))"
         class="property-row hover:bg-gray-50 cursor-pointer group"
         onclick="window.location='{{ route('properties.show', $row->property->id) }}?booking={{ $row->bookingId }}'"
         role="button"

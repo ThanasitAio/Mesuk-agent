@@ -49,7 +49,27 @@
             @csrf
 
             <div class="space-y-1">
-                <x-form.date name="transfer_date" label="วันที่โอน" :value="now()->format('Y-m-d')" :max="now()->format('Y-m-d')" required />
+                {{-- ไม่ใส่วันนี้ไว้ให้: ค่าปรับล่าช้า (happyest) นับถึงวันที่นี้ แนบช้าแล้วไม่แก้วัน = ลูกค้าโดนปรับถึงวันที่แนบ (ผู้ใช้ 2026-12-17)
+                     openSlipModal() ล้างค่าทุกครั้งที่เปิด · ส่งไม่ได้ถ้ายังไม่เลือก · เลยวันผ่อนผัน = เตือนสีเหลืองด้านล่าง --}}
+                <x-form.date name="transfer_date" label="วันที่ลูกค้าโอน (ดูจากสลิป)" value="" :max="now()->format('Y-m-d')"
+                             placeholder="เลือกวันที่ตามสลิป" required x-on:change="transferDate = $event.target.value" />
+
+                <p x-show="dueInfo" x-cloak class="text-[12px] text-gray-500 leading-snug">
+                    ใช้วันที่บนสลิป ไม่ใช่วันที่แนบ · <span x-text="dueInfo && dueInfo.from_issue ? 'ใบแจ้งหนี้ออก' : 'ครบกำหนด'"></span>
+                    <span class="whitespace-nowrap" x-text="dueInfo ? dueInfo.due_label : ''"></span> · โอนถึง <span class="whitespace-nowrap font-semibold text-gray-700" x-text="dueInfo ? dueInfo.free_until_label : ''"></span> ไม่มีค่าปรับ
+                </p>
+
+                <div x-show="lateDays > 0" x-cloak
+                     class="flex items-start gap-2 text-[12px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-2 leading-snug">
+                    <svg class="w-4 h-4 text-amber-600 flex-shrink-0 mt-px" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                    </svg>
+                    <span>
+                        <span class="font-bold">ลูกค้าจะมีค่าปรับล่าช้า <span x-text="lateDays"></span> วัน</span> นับถึงวันที่เลือก
+                        <span x-show="transferDate === today" class="block mt-0.5">คุณเลือกวันนี้: ถ้าลูกค้าโอนก่อนวันนี้ ให้เปลี่ยนเป็นวันที่บนสลิป</span>
+                        <span x-show="transferDate !== today" class="block mt-0.5">ตรวจให้ตรงกับวันที่บนสลิปอีกครั้ง</span>
+                    </span>
+                </div>
 
                 <div x-show="visibleRentalTypeOptions.length > 0">
                     <p class="text-xs font-semibold text-gray-500 mb-1.5">ประเภทค่าเช่า</p>
@@ -216,6 +236,15 @@
             alpineData.submitting        = false;
             alpineData.applicableTags    = (window.billingRecordMeta[recordId] || {}).applicable_tags || [];
             alpineData.rentalTypes       = defaultRentalTypesFor(recordId);
+            alpineData.dueInfo           = (window.billingRecordMeta[recordId] || {}).late_fee || null;
+            alpineData.transferDate      = '';
+        }
+        // วันที่โอนเริ่มว่างทุกครั้ง (บิลก่อนหน้าที่แนบไปในหน้าเดียวกันอาจโอนคนละวัน)
+        const dateInput = document.querySelector('#slip-form [name="transfer_date"]');
+        const datePicker = dateInput && dateInput.closest('[x-data]');
+        if (datePicker && datePicker._x_dataStack) {
+            const picker = Alpine.$data(datePicker);
+            if (picker.fp) picker.fp.clear(); else picker.v = '';
         }
 
         openModal('slip-modal');
@@ -250,6 +279,15 @@
             errorMsg: '',
             rentalTypes: [],
             applicableTags: [],
+            transferDate: '',
+            dueInfo: null,
+            today: @js(now()->toDateString()),
+
+            // จำนวนวันที่ happyest จะคิดค่าปรับ ถ้าวันที่โอนคือวันที่เลือก (= late_days ของ LateFeeService: วันที่โอน - วันสุดท้ายที่ไม่มีค่าปรับ)
+            get lateDays() {
+                if (!this.dueInfo || !this.transferDate) return 0;
+                return Math.max(0, Math.round((Date.parse(this.transferDate) - Date.parse(this.dueInfo.free_until)) / 86400000));
+            },
             rentalTypeOptions: Object.entries(@json(\App\Models\HrPaymentRecord::rentalTypeLabels()))
                 .map(([key, label]) => ({ key, label })),
 
@@ -264,7 +302,9 @@
                 else this.rentalTypes.splice(idx, 1);
             },
 
-            init() {},
+            init() {
+                this.$watch('transferDate', v => { if (v && this.errorMsg === 'เลือกวันที่ลูกค้าโอนตามสลิปก่อน (ไม่ใช่วันที่แนบ)') this.errorMsg = ''; });
+            },
 
             handleDrop(e) {
                 this.isDragging = false;
@@ -318,13 +358,18 @@
 
             submit() {
                 if (this.files.length === 0 || !currentRecordId) return;
+                const transferDateInput = document.querySelector('#slip-form [name="transfer_date"]');
+                const transferDate = transferDateInput ? transferDateInput.value : '';
+                if (!transferDate) {
+                    this.errorMsg = 'เลือกวันที่ลูกค้าโอนตามสลิปก่อน (ไม่ใช่วันที่แนบ)';
+                    return;
+                }
                 this.submitting = true;
                 this.errorMsg   = '';
 
                 const formData = new FormData();
                 formData.append('_token', document.querySelector('meta[name="csrf-token"]').content);
-                const transferDateInput = document.querySelector('#slip-form [name="transfer_date"]');
-                formData.append('transfer_date', transferDateInput ? transferDateInput.value : '');
+                formData.append('transfer_date', transferDate);
                 this.rentalTypes.forEach(t => formData.append('rental_types[]', t));
                 this.files.forEach(f => formData.append('payment_slips[]', f));
 

@@ -81,6 +81,75 @@ class HappyestInvoiceBridge
         return $out;
     }
 
+    /**
+     * ออกใบแจ้งหนี้ค่าปรับล่าช้าเอง (ผู้ใช้ 2026-12-17: "ผู้บริหารโครงการสามารถทำได้เหมือนแอดมินเรื่องการทำใบแจ้งหนี้ค่าปรับ โดยที่ไม่ต้อง
+     * รอบัญชีมาทำ") - POST {HAPPYEST_APP_URL}/api/agent-bridge/late-fees/issue (happyest งาน #331 AgentLateFeeBridgeController,
+     * กติกา happyest .claude/rules/utility-late-fee.md "ผู้บริหารโครงการออกใบค่าปรับเอง") = apply*LateFee() ตัวเดียวกับ popup ของแอดมิน:
+     * ยอดที่ผู้บริหารกรอกออกตามนั้น ใบอนุมัติทันที ผู้ออก = ผู้บริหารคนนี้ (hr_invoices.created_by_agent_id, ใบพิมพ์ "ผู้วางบิล")
+     * ตอบ {ok, message, invoice: {id, code, type, total, due_date}} · ผิดพลาด {ok: false, message} 422/403/404/401/503/500
+     *
+     * @return array{ok: bool, status: int, message: string, invoice: ?array{id: int, code: string, total: float}}
+     */
+    public static function issueLateFee(int $recordId, ?string $startDate, string $endDate, float $amount): array
+    {
+        $base = rtrim(env('HAPPYEST_APP_URL', 'http://127.0.0.1/happyest/public'), '/');
+        $body = json_encode(array_filter([
+            'agent_code' => (string) session('agent_code'),
+            'record_id' => $recordId,
+            'start_date' => $startDate,
+            'end_date' => $endDate,
+            'amount' => round($amount, 2),
+        ], fn ($v) => $v !== null), JSON_UNESCAPED_UNICODE);
+
+        try {
+            $timestamp = (string) time();
+            $response = Http::withHeaders([
+                'Accept' => 'application/json',
+                'User-Agent' => 'Mozilla/5.0 (compatible; MesukAgentInvoiceBridge/1.0)',
+                'X-Bridge-Timestamp' => $timestamp,
+                'X-Bridge-Signature' => hash_hmac('sha256', $timestamp.'.'.$body, self::secret()),
+            ])
+                ->connectTimeout(5)
+                ->timeout(30)
+                ->withBody($body, 'application/json')
+                ->post("{$base}/api/agent-bridge/late-fees/issue");
+        } catch (\Throwable $e) {
+            Log::error('HappyestInvoiceBridge: late fee issue did not complete', ['base' => $base, 'record_id' => $recordId, 'error' => $e->getMessage()]);
+
+            return ['ok' => false, 'status' => 0, 'message' => 'เชื่อมต่อระบบหลักไม่ได้ ยังไม่ได้ออกใบ ลองอีกครั้ง', 'invoice' => null];
+        }
+
+        $json = (array) $response->json();
+        $invoice = (array) ($json['invoice'] ?? []);
+        if ($response->ok() && ($json['ok'] ?? false) && isset($invoice['id'])) {
+            return [
+                'ok' => true,
+                'status' => 200,
+                'message' => (string) ($json['message'] ?? ''),
+                'invoice' => ['id' => (int) $invoice['id'], 'code' => (string) ($invoice['code'] ?? ''), 'total' => (float) ($invoice['total'] ?? $amount)],
+            ];
+        }
+
+        // ข้อความภาษาไทยจาก happyest (422 คิดไปแล้ว/ไม่คิด/ยังไม่เลยกำหนด, 403, 404 ไม่พบรายการ, 503) ส่งต่อให้ผู้บริหาร
+        // ไม่มีข้อความ (หน้า HTML: ระบบหลักยังไม่มี bridge นี้, 500) หรือ 401 ลายเซ็น = จดไว้ + ข้อความกลาง
+        $message = (string) ($json['message'] ?? '');
+        if ($message === '' || in_array($response->status(), [401, 500], true)) {
+            Log::error('HappyestInvoiceBridge: late fee issue refused', [
+                'base' => $base,
+                'record_id' => $recordId,
+                'status' => $response->status(),
+                'body_snippet' => mb_substr(strip_tags($response->body()), 0, 300),
+            ]);
+            $message = match (true) {
+                $message === '' && $response->status() === 404 => 'ระบบหลักยังไม่รองรับการออกใบค่าปรับจากระบบผู้บริหารโครงการ แจ้งทีมงาน',
+                $message !== '' && $response->status() === 500 => $message,
+                default => 'ระบบหลักไม่รับคำขอ (HTTP '.$response->status().') ยังไม่ได้ออกใบ แจ้งทีมงาน',
+            };
+        }
+
+        return ['ok' => false, 'status' => $response->status(), 'message' => $message, 'invoice' => null];
+    }
+
     /** ข้อความหนึ่งบรรทัด: ใบที่ระบบเพิ่งอัปเดต จัดกลุ่มตามหัวข้อที่เปลี่ยน (สูงสุด 3 หัวข้อ) "IRS1, IRS2 (บัญชีรับเงิน)" */
     public static function refreshedText(array $refreshed): string
     {

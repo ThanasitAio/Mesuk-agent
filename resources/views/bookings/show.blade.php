@@ -274,6 +274,7 @@
         'own_amount' => $r['amount'],
         'payment_type' => $r['record']->payment_type,
         'applicable_tags' => $r['record']->applicableRentalTypeTags(),
+        'late_fee' => $r['record']->lateFeeFreeUntil($booking),
     ]])->all()])
 @endif
 @endsection

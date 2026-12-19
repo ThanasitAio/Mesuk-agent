@@ -7,6 +7,7 @@ use App\Http\Controllers\BookingInfoController;
 use App\Http\Controllers\CommissionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeployController;
+use App\Http\Controllers\LateFeeController;
 use App\Http\Controllers\LogController;
 use App\Http\Controllers\MasterMeterReadingController;
 use App\Http\Controllers\MeterPortfolioController;
@@ -77,6 +78,14 @@ Route::middleware('auth.agent')->group(function () {
     Route::delete('/billing/{record}/slip/{index}', [PropertyBillingController::class, 'deleteSlip'])->whereNumber('index')->name('billing.slip.delete');
     Route::post('/properties/{property}/toggle-prepay', [PropertyBillingController::class, 'togglePrePay'])->name('properties.togglePrePay');
     Route::get('/invoices/{invoice}/print', [PropertyBillingController::class, 'printInvoice'])->name('invoices.print');
+
+    // ค่าปรับล่าช้า (ผู้ใช้ 2026-12-17): บิลที่มี/จะมีค่าปรับของทรัพย์ในความดูแล + แก้วันที่โอนของสลิปที่ผู้บริหารแนบ ระหว่างรอทีมงานตรวจ
+    Route::get('/late-fees', [LateFeeController::class, 'index'])->name('late-fees.index');
+    Route::post('/late-fees/{record}/transfer-date', [LateFeeController::class, 'updateTransferDate'])->whereNumber('record')->name('late-fees.transfer-date');
+    Route::post('/late-fees/{record}/issue', [LateFeeController::class, 'issue'])->whereNumber('record')->middleware('throttle:20,1')->name('late-fees.issue');
+    Route::post('/late-fees/{record}/withdraw', [LateFeeController::class, 'withdraw'])->whereNumber('record')->middleware('throttle:20,1')->name('late-fees.withdraw');
+    Route::post('/late-fees/waive', [LateFeeController::class, 'waive'])->middleware('throttle:30,1')->name('late-fees.waive');
+    Route::post('/late-fees/restore', [LateFeeController::class, 'restoreWaive'])->middleware('throttle:30,1')->name('late-fees.restore');
 
     // Meter Readings (บันทึกมิเตอร์)
     Route::get('/meters/export/download', [MeterReadingController::class, 'exportDownload'])->name('meters.export.download');

@@ -139,6 +139,11 @@
 </div>
 @else
 
+{{-- ── ยังไม่แนบสลิปค่าปรับ (ออกใบแจ้งหนี้ค่าปรับแล้ว) ────────────────────────── --}}
+@if($lateFeeSlips->isNotEmpty())
+    @include('dashboard.partials.late-fee-slips')
+@endif
+
 {{-- ── สัญญาใกล้หมด 3 เดือน (เด่นสุด อยู่บนสุด) ─────────────────────────────── --}}
 @include('dashboard.partials.expiring')
 
